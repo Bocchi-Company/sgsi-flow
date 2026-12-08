@@ -326,3 +326,100 @@ def test_word_replacement_preserves_surrounding_runs():
     assert filled == {'[NOME]', '[CARGO]'}
     assert first.text == 'Antes Equipe [CARGO]' and first.bold
     assert second.text == ' depois TI' and second.italic
+
+
+def test_journey_updates_after_recording_context(ctx):
+    _, db, _ = ctx
+    from app.main import app
+
+    with TestClient(app) as client:
+        assert client.get('/jornada', follow_redirects=False).headers['location'] == '/login'
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        client.post('/clientes', data={'csrf_field': csrf, 'name': 'Guia Primeiros Passos'})
+        initial = client.get('/jornada').text
+        assert 'Completar os dados da organização' in initial
+        assert 'Liste os serviços, locais, sistemas e equipes' in initial
+        assert 'Identifique a pessoa ou a área que coordena' in initial
+        assert '93 pendências' in initial
+        assert 'Já tenho documentos da empresa. Como usar?' in initial
+        assert 'Completar os dados da organização' in client.get('/painel').text
+
+        saved_profile = {'csrf_field': csrf, 'name': 'Guia Primeiros Passos',
+                         'scope': 'Serviços prestados na sede', 'owner': 'Gerência de TI'}
+        client.post('/configuracoes', data=saved_profile)
+        with db.connect() as conn:
+            oid = conn.execute("SELECT id FROM organizations WHERE name='Guia Primeiros Passos'").fetchone()['id']
+            ids = {row['item_code']: row['id'] for row in conn.execute(
+                "SELECT item_code,id FROM assessments WHERE org_id=?", (oid,))}
+        first = f'/item/{ids["4.1"]}'
+        second = f'/item/{ids["4.2"]}'
+        guide = client.get('/jornada').text
+        assert 'Completar os dados da organização' not in guide
+        assert f'<a class="btn btn-primary" href="{first}?etapa=resposta">' in guide
+        question = client.get(first).text
+        assert 'O que reunir' in question and 'Análise de contexto datada' in question
+        assert 'Contexto, Requisitos e Escopo do SGSI' in question
+        model = next(doc for doc in db.DOCS if doc['code'] == 'MAN-01')
+        assert '/modelos/' + model['id'] in question
+
+        client.post(first, data={'csrf_field': csrf, 'status': 'em_andamento', 'implementation': 'Contexto discutido com a direção.'})
+        guide = client.get('/jornada').text
+        assert f'<a class="btn btn-primary" href="{first}?etapa=evidencias">' in guide
+        client.post(first + '/evidencias', data={'csrf_field': csrf},
+                    files={'arquivo': ('ata.txt', b'Ata de contexto', 'text/plain')})
+        client.post(first, data={'csrf_field': csrf, 'status': 'concluido', 'implementation': 'Contexto discutido com a direção.'})
+        guide = client.get('/jornada').text
+        assert f'<a class="btn btn-primary" href="{second}?etapa=resposta">' in guide
+
+        control = f'/item/{ids["A.5.1"]}'
+        client.post(control, data={'csrf_field': csrf, 'status': 'em_andamento', 'applicable': 'sim'})
+        assert 'Justificar inclusão · A.5.1' in client.get('/jornada').text
+        assert 'Explique como o controle se relaciona aos riscos' in client.get(control).text
+        client.post(control, data={'csrf_field': csrf, 'status': 'concluido', 'applicable': 'nao',
+                                   'applicability_reason': 'Fora do escopo demonstrativo.'})
+        assert 'Justificar inclusão · A.5.1' not in client.get('/jornada').text
+        assert 'Vincular evidência · A.5.1' not in client.get('/jornada').text
+        assert '92 pendências' in client.get('/jornada').text
+
+
+def test_journey_documents_and_drafts_are_scoped(ctx):
+    _, db, _ = ctx
+    from app.main import app
+
+    with TestClient(app) as client:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        client.post('/clientes', data={'csrf_field': csrf, 'name': 'Jornada Organizacao A'})
+        client.post('/usuarios', data={'csrf_field': csrf, 'name': 'Leitor Guia',
+                                      'email': 'viewer-guide@test.local', 'password': 'viewer-test-guide-password',
+                                      'role': 'viewer'})
+        with db.connect() as conn:
+            oid = conn.execute("SELECT id FROM organizations WHERE name='Jornada Organizacao A'").fetchone()['id']
+            item = conn.execute("SELECT id FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()['id']
+            conn.executemany('''INSERT INTO generated_documents
+                (org_id,template_id,title,file_name,storage_name,doc_version,unfilled,status,created_at)
+                VALUES (?,?,?,?,?,?,?,?,?)''', [
+                    (oid, 'modelo-de-teste', 'Minuta obsoleta da organização A', 'test.docx', 'old.docx', '1', 3, 'rascunho', db.timestamp()),
+                    (oid, 'modelo-de-teste', 'Última minuta da organização A', 'test.docx', 'latest.docx', '2', 1, 'rascunho', db.timestamp()),
+                ])
+        url = f'/item/{item}'
+        response = client.get(url).text
+        client.post(url + '/rascunho', data={
+            'csrf_field': csrf, 'status': 'em_andamento',
+            'assessment_updated_at': field_value(response, 'assessment_updated_at'),
+        })
+        guide = client.get('/jornada').text
+        assert 'Última minuta da organização A' in guide and 'Minuta obsoleta' not in guide
+        assert 'Rascunho disponível' in guide
+        with TestClient(app) as viewer:
+            login(viewer, 'viewer-guide@test.local', 'viewer-test-guide-password')
+            read_only = viewer.get('/jornada').text
+            assert 'Rascunho disponível' not in read_only
+            assert 'Peça ao administrador da organização' in read_only
+            assert 'Preencher dados' not in read_only
+        create_client(client, csrf, 'Jornada Organizacao B')
+        other = client.get('/jornada').text
+        assert 'Última minuta da organização A' not in other
+        assert 'Rascunho disponível' not in other
+        assert f'{url}?etapa=' not in other

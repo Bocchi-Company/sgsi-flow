@@ -42,6 +42,7 @@
       {% if user.role == 'platform' %}<a href="/clientes" class="side-link {% if nav=='clients' %}active{% endif %}"><svg class="ico"><use href="#i-users"/></svg> Clientes</a>{% endif %}
       {% if org %}
       <a href="/painel" class="side-link {% if nav=='dashboard' %}active{% endif %}"><svg class="ico"><use href="#i-grid"/></svg> Visão geral</a>
+      <a href="/jornada" class="side-link{% if nav=='jornada' %} active{% endif %}"{% if nav=='jornada' %} aria-current="page"{% endif %}><svg class="ico"><use href="#i-checks"/></svg> Guia de implementação</a>
       <a href="/itens/requisito" class="side-link {% if nav=='requisitos' %}active{% endif %}"><svg class="ico"><use href="#i-checks"/></svg> Requisitos 4–10 <span class="nav-count">23</span></a>
       <a href="/itens/controle" class="side-link {% if nav=='controles' %}active{% endif %}"><svg class="ico"><use href="#i-shield"/></svg> Controles do Anexo A <span class="nav-count">93</span></a>
       <a href="/riscos" class="side-link {% if nav=='riscos' %}active{% endif %}"><svg class="ico"><use href="#i-risk"/></svg> Gestão de riscos</a>
@@ -52,7 +53,7 @@
       <a href="/relatorio" class="side-link {% if nav=='relatorio' %}active{% endif %}"><svg class="ico"><use href="#i-chart"/></svg> Relatórios & SoA</a>
       <div class="nav-divider"></div>
       <div class="sidebar-section-label secondary-label">ADMINISTRAÇÃO</div>
-      <a href="/configuracoes" class="side-link {% if nav=='settings' %}active{% endif %}"><svg class="ico"><use href="#i-settings"/></svg> Personalização</a>
+      <a href="/configuracoes" class="side-link {% if nav=='settings' %}active{% endif %}"><svg class="ico"><use href="#i-settings"/></svg> Dados da organização</a>
       {% if user.role in ['platform','admin'] %}
       <a href="/usuarios" class="side-link {% if nav=='usuarios' %}active{% endif %}"><svg class="ico"><use href="#i-users"/></svg> Usuários e acessos</a>
       <a href="/auditoria" class="side-link {% if nav=='audit' %}active{% endif %}"><svg class="ico"><use href="#i-clock"/></svg> Histórico de ações</a>

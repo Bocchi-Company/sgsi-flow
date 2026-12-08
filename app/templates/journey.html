@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Guia de implementação{% endblock %}
+{% block content %}
+{% macro task_list(tasks) %}
+  <ul class="journey-tasks">
+    {% for task in tasks %}
+    <li>
+      <div>
+        <h3>{% if task.ref %}<span class="item-badge">{{ task.ref }}</span> {% endif %}{{ task.title }}</h3>
+        <p>{{ task.detail }}</p>
+        {% if task.draft or task.due_date %}
+        <small>{% if task.draft %}Rascunho disponível{% endif %}{% if task.draft and task.due_date %} · {% endif %}{% if task.due_date %}Prazo {{ task.due_date|date_br }}{% endif %}</small>
+        {% endif %}
+      </div>
+      <a class="btn btn-outline" href="{{ task.href }}" aria-label="{{ task.action }} · {{ task.ref or task.title }}">{{ task.action }}</a>
+    </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+<header class="page-heading">
+  <div><h1>Guia de implementação</h1><p>Veja o que reunir e onde registrar cada informação do Sistema de Gestão da Segurança da Informação (SGSI).</p></div>
+</header>
+
+{% if next_stage %}
+{% set task = next_stage.tasks[0] %}
+<section class="panel journey-next" aria-labelledby="journey-next">
+  <p class="journey-kicker">Próximo passo sugerido · {{ next_stage.title }}</p>
+  <h2 id="journey-next">{% if task.ref %}<span class="item-badge">{{ task.ref }}</span> {% endif %}{{ task.title }}</h2>
+  <p>{{ task.detail }}</p>
+  <a class="btn btn-primary" href="{{ task.href }}">{{ task.action }}</a>
+</section>
+{% else %}
+<p class="journey-note">O guia encontrou registros para os pontos acompanhados. Use os relatórios para revisar as informações com sua equipe.</p>
+{% endif %}
+
+<details class="panel journey-help">
+  <summary>Já tenho documentos da empresa. Como usar?</summary>
+  <dl>
+    <dt>Evidência</dt>
+    <dd>É um registro que ajuda a demonstrar uma prática. Vincule políticas vigentes, atas, relatórios ou outros arquivos que a empresa já usa ao requisito correspondente.</dd>
+    <dt>Modelo Word</dt>
+    <dd>Abra um modelo quando precisar criar ou atualizar um documento. Use os dados reais da empresa, revise a minuta e registre a aprovação interna antes de distribuir.</dd>
+    <dt>Declaração de Aplicabilidade (SoA)</dt>
+    <dd>Reúne as decisões sobre os controles do Anexo A e suas justificativas. A aplicação monta uma minuta usando as avaliações registradas.</dd>
+  </dl>
+</details>
+
+<h2 class="journey-section-heading">O que falta registrar ou revisar</h2>
+<p class="journey-note">As etapas são uma sugestão de trabalho. O guia usa os dados cadastrados e a organização avalia a qualidade dos registros.</p>
+<div class="journey-stages">
+  {% for stage in stages %}
+  {% set tasks = stage.tasks[1:] if stage == next_stage else stage.tasks %}
+  <details class="panel journey-stage"{% if stage == next_stage %} open{% endif %}>
+    <summary>
+      <span class="journey-stage-name">{{ stage.title }}</span>
+      <span class="journey-count">{{ stage.tasks|length }} {{ 'pendência' if stage.tasks|length == 1 else 'pendências' }}</span>
+    </summary>
+    <div class="journey-stage-body">
+      <p>{{ stage.purpose }}</p>
+      {% if tasks %}
+      {{ task_list(tasks[:5]) }}
+      {% if tasks|length > 5 %}
+      <details class="journey-more">
+        <summary>Mostrar mais {{ tasks|length - 5 }} {{ 'pendência' if tasks|length == 6 else 'pendências' }}</summary>
+        {{ task_list(tasks[5:]) }}
+      </details>
+      {% endif %}
+      {% elif stage == next_stage %}
+      <p class="journey-note">A pendência desta etapa está destacada no próximo passo acima.</p>
+      {% else %}
+      <p class="journey-note">Nenhuma pendência de registro identificada nesta etapa.</p>
+      {% endif %}
+    </div>
+  </details>
+  {% endfor %}
+</div>
+{% endblock %}

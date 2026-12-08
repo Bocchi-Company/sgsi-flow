@@ -1,6 +1,18 @@
 {% extends "base.html" %}{% block title %}Visão geral{% endblock %}{% block content %}
-<div class="page-heading"><div><div class="eyebrow">PAINEL DE CONTROLE</div><h1>Visão geral do SGSI<span class="heading-dot">.</span></h1><p>Acompanhe a implementação e saiba exatamente o próximo passo.</p></div><a class="btn btn-primary" href="/itens/controle"><svg class="ico"><use href="#i-plus"/></svg> Continuar avaliação</a></div>
-<div class="welcome-banner"><div><span class="banner-kicker"><span class="tiny-pulse"></span> AMBIENTE DO CLIENTE</span><h2>Olá, {{ user.name.split(' ')[0] }}! 👋</h2><p>As atividades de <strong>{{ org.name }}</strong> estão organizadas em uma única jornada. Priorize os itens em aberto, registre sua implementação e vincule as evidências.</p><a href="/relatorio" class="banner-link">Conferir lacunas identificadas <svg class="ico"><use href="#i-arrow"/></svg></a></div><div class="banner-art"><div class="orb orb-1"></div><div class="orb orb-2"></div><svg viewBox="0 0 175 175" aria-hidden="true"><path d="M87 19 145 42v42c0 40-25 61-58 79-33-18-58-39-58-79V42Z" fill="#d9e2ff" opacity=".32" stroke="#dce4ff" stroke-width="3"/><path d="M87 40 126 56v30c0 26-16 45-39 57-23-12-39-31-39-57V56Z" fill="#b9c9ff" opacity=".35"/><path d="m70 88 13 13 27-30" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
+<div class="page-heading">
+  <div><h1>Visão geral do SGSI</h1><p>{{ org.name }}</p></div>
+  <a class="btn btn-outline" href="/jornada">Abrir guia de implementação <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+</div>
+{% if next_task %}
+<section class="panel journey-next" aria-labelledby="next-step-title">
+  <p class="journey-kicker" id="next-step-title">Próximo passo sugerido</p>
+  <h2>{% if next_task.ref %}<span class="item-badge">{{ next_task.ref }}</span> {% endif %}{{ next_task.title }}</h2>
+  <p>{{ next_task.detail }}</p>
+  <a class="btn btn-primary" href="{{ next_task.href }}">{{ next_task.action }}</a>
+</section>
+{% else %}
+<p class="journey-note">O guia encontrou registros para os pontos acompanhados. Confira com a equipe a qualidade e a atualidade das evidências.</p>
+{% endif %}
 <div class="metrics-grid">
   <a class="metric-card" href="/itens/controle"><div class="metric-top"><span class="metric-icon indigo"><svg class="ico"><use href="#i-shield"/></svg></span><span class="metric-pill">ANEXO A</span></div><span class="metric-name">Controles concluídos</span><div class="metric-value">{{ metrics.controle.done }} <span>/ 93</span></div><div class="meter"><span style="width:{{ metrics.controle.percent }}%"></span></div><div class="metric-bottom">{{ metrics.controle.percent }}% de progresso nos controles</div></a>
   <a class="metric-card" href="/itens/requisito"><div class="metric-top"><span class="metric-icon teal"><svg class="ico"><use href="#i-checks"/></svg></span><span class="metric-pill">ISO 27001</span></div><span class="metric-name">Requisitos concluídos</span><div class="metric-value">{{ metrics.requisito.done }} <span>/ 23</span></div><div class="meter teal-meter"><span style="width:{{ metrics.requisito.percent }}%"></span></div><div class="metric-bottom">{{ metrics.requisito.percent }}% dos requisitos 4–10</div></a>
@@ -10,20 +22,14 @@
 <div class="two-column grid-65">
   <section class="panel"><div class="panel-header"><div><h2>Evolução por domínio</h2><p>Andamento dos 93 controles de segurança</p></div><a href="/itens/controle" class="text-link">Ver controles <svg class="ico"><use href="#i-arrow"/></svg></a></div>
     <div class="domain-list">{% for domain in domains %}<div class="domain-row"><div class="domain-icon domain-{{ loop.index }}">A.{{ loop.index + 4 }}</div><div class="domain-info"><div class="domain-text"><strong>{{ domain.title }}</strong><span>{{ domain.done }} de {{ domain.total }} concluídos</span></div><div class="meter domain-meter"><span style="width:{{ domain.percent }}%"></span></div></div><strong class="domain-percent">{{ domain.percent }}%</strong></div>{% endfor %}</div>
-    <div class="info-line"><svg class="ico"><use href="#i-shield"/></svg> Conclusão é registrada pelo cliente com evidência; não significa certificação.</div>
+    <div class="info-line"><svg class="ico"><use href="#i-shield"/></svg> Os indicadores refletem a situação registrada pela organização. A validação das evidências depende de revisão.</div>
   </section>
-  <section class="panel"><div class="panel-header"><div><h2>Seus próximos passos</h2><p>Um caminho simples para começar</p></div></div>
-    <div class="steps-list"><a href="/configuracoes"><span class="step-number">01</span><div><strong>Configure sua organização</strong><p>Escopo, responsáveis, identidade visual e dados do cliente</p></div><svg class="ico"><use href="#i-chevron"/></svg></a>
-      <a href="/itens/requisito"><span class="step-number">02</span><div><strong>Avalie os requisitos</strong><p>Responda às perguntas guiadas da ISO 27001</p></div><svg class="ico"><use href="#i-chevron"/></svg></a>
-      <a href="/itens/controle"><span class="step-number">03</span><div><strong>Anexe evidências</strong><p>Registre o que já existe e o que precisa ser implementado</p></div><svg class="ico"><use href="#i-chevron"/></svg></a>
-      <a href="/modelos"><span class="step-number">04</span><div><strong>Personalize as políticas</strong><p>Gere documentos a partir do toolkit fornecido</p></div><svg class="ico"><use href="#i-chevron"/></svg></a></div>
-  </section>
-</div>
-<div class="two-column grid-65 lower-panels">
-  <section class="panel"><div class="panel-header"><div><h2>Atividades com prazo</h2><p>Priorize os itens com data definida</p></div><a class="text-link" href="/itens/requisito">Ver tudo</a></div>
+  <section class="panel"><div class="panel-header"><div><h2>Atividades com prazo</h2><p>Priorize os itens com data definida</p></div><a class="text-link" href="/jornada">Abrir guia</a></div>
     {% if todo %}<div class="simple-list">{% for item in todo %}<a href="/item/{{ item.id }}" class="simple-row"><span class="item-badge">{{ item.code }}</span><span class="simple-title">{{ item.title }}</span><span class="muted small">{{ item.due_date|date_br }}</span><svg class="ico"><use href="#i-chevron"/></svg></a>{% endfor %}</div>
     {% else %}<div class="empty-small"><svg class="ico"><use href="#i-clock"/></svg><strong>Nenhuma atividade agendada</strong><p>Defina prazos nas avaliações para acompanhar seu cronograma.</p></div>{% endif %}
   </section>
+</div>
+<div class="lower-panels">
   <section class="panel"><div class="panel-header"><div><h2>Atividade recente</h2><p>Registro das últimas atualizações</p></div></div>{% if logs %}<div class="audit-list">{% for log in logs %}<div class="audit-row"><span class="audit-dot"></span><div><strong>{{ log.action.replace('.', ' · ') }}</strong><p>{{ log.user_name or 'Sistema' }} · {{ log.created_at[:10]|date_br }}</p></div></div>{% endfor %}</div>{% else %}<div class="empty-small"><strong>Sua jornada começa aqui</strong><p>As alterações registradas aparecerão neste histórico.</p></div>{% endif %}</section>
 </div>
 {% endblock %}

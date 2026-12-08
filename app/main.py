@@ -11,6 +11,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from . import db
 from .documentos import generate,generate_soa,document_fields,approve_file
+from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
 ROOT=Path(__file__).resolve().parents[1]
 STATUSES={'nao_iniciado':'Não iniciado','em_andamento':'Em andamento','aguardando_evidencia':'Aguardando evidência','em_revisao':'Em revisão','concluido':'Concluído'}
@@ -19,7 +20,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.2.0'
+VERSION = '0.3.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 
 @asynccontextmanager
@@ -261,7 +262,21 @@ def dashboard(req:Request):
         evidence_count=c.execute('SELECT COUNT(*) FROM evidences WHERE org_id=?',(oid,)).fetchone()[0]
         doc_count=c.execute('SELECT COUNT(*) FROM generated_documents WHERE org_id=?',(oid,)).fetchone()[0]
         risk_count=c.execute('SELECT COUNT(*) FROM risks WHERE org_id=? AND status!=?',(oid,'tratado')).fetchone()[0]
-    return page(req,'dashboard.html',u,nav='dashboard',metrics=metrics,domains=domain,todo=todo,logs=logs,evidence_count=evidence_count,doc_count=doc_count,risk_count=risk_count)
+        org = c.execute('SELECT * FROM organizations WHERE id=?', (oid,)).fetchone()
+        stages = build_journey(c, org, u['role'])
+    next_task = next((stage.tasks[0] for stage in stages if stage.tasks), None)
+    return page(req,'dashboard.html',u,nav='dashboard',metrics=metrics,domains=domain,todo=todo,logs=logs,evidence_count=evidence_count,doc_count=doc_count,risk_count=risk_count,next_task=next_task)
+
+
+@app.get('/jornada')
+def journey(req: Request):
+    u = must_login(req)
+    oid = must_org(req, u)
+    with db.connect() as c:
+        org = c.execute('SELECT * FROM organizations WHERE id=?', (oid,)).fetchone()
+        stages = build_journey(c, org, u['role'])
+    next_stage = next((stage for stage in stages if stage.tasks), None)
+    return page(req, 'journey.html', u, nav='jornada', stages=stages, next_stage=next_stage)
 
 @app.get('/itens/{kind}')
 def item_list(req:Request,kind:str,q:str='',group:str='',status:str=''):
@@ -297,9 +312,11 @@ def item_detail(req:Request,item_id:int,etapa:str=''):
             etapa = 'revisao' if evidence or answers['applicable'] == 'nao' else 'evidencias'
     recs=[x.strip(' -•\t') for x in re.split(r'\n\s*-\s*|\n(?=\w)|\s+\-\s+(?=[A-ZÁÉÍÓÚ])',item['evidence_examples']) if x.strip(' -•\t')][:15]
     issues = assessment_issues(item, answers, len(evidence), guided=True)
+    gap = item_task(item, answers, len(evidence), can_edit=can_edit, draft=bool(draft))
     return page(req, 'item_detail.html', u, nav='controles' if item['kind']=='controle' else 'requisitos',
                 item=item, answers=answers, draft=draft, outdated=outdated, step=etapa, steps=ITEM_STEPS,
-                can_edit=can_edit, evidences=evidence, evidence_recs=recs, issues=issues)
+                can_edit=can_edit, evidences=evidence, evidence_recs=recs, issues=issues, gap=gap,
+                practical_help=requirement_help(item), guide_models=suggested_models(item))
 
 def assessment_form(status: str = Form(...), applicable: str = Form('a_definir'),
                     applicability_reason: str = Form(''), implementation: str = Form(''),
@@ -667,8 +684,8 @@ def report(req:Request):
         metrics=summary(c,oid)
     pending=[r for r in records if r['status']!='concluido']
     missing_evidence=[r for r in records if r['status']!='nao_iniciado' and r['evidence_count']==0 and r['applicable']!='nao']
-    undecided=[r for r in records if r['kind']=='controle' and r['applicable']=='a_definir']
-    return page(req,'report.html',u,nav='relatorio',metrics=metrics,pending=pending[:18],no_evidence=missing_evidence[:18],undecided=undecided[:18],pending_n=len(pending),missing_n=len(missing_evidence),undecided_n=len(undecided))
+    soa_pending = [r for r in records if applicability_task(r)]
+    return page(req,'report.html',u,nav='relatorio',metrics=metrics,pending=pending[:18],no_evidence=missing_evidence[:18],soa_pending=soa_pending[:18],pending_n=len(pending),missing_n=len(missing_evidence),soa_pending_n=len(soa_pending))
 
 @app.get('/relatorio/exportar.csv')
 def report_csv(req:Request):

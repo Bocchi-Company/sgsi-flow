@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Guia com próximo passo no painel e pendências organizadas em escopo, riscos, SoA, práticas e revisão de documentos.
+- Orientação prática e exemplos de evidências para cada um dos 23 requisitos do catálogo, com sugestões do toolkit quando relacionadas ao item.
+- Revisão documental considera a última versão de cada modelo gerado. O guia destaca decisões ou justificativas ausentes na SoA e preserva a leitura por cliente e papel.
+- O guia é calculado a partir dos registros existentes e funciona com o banco da versão anterior.
+
 ## 0.2.0
 
 - Questionário de requisitos e controles com etapas para resposta, evidências e revisão. Rascunho persistente por cliente e item, retomada pelo catálogo e verificação de alterações simultâneas antes de sobrescrever ou confirmar.
@@ -14,5 +21,5 @@
 | --- | --- | --- |
 | P0 · Segurança e correção | Ampliar a matriz de autorização e auditoria, fortalecer autenticação e sessões, avaliar formatos de arquivo e varredura antimalware e testar restauração de backups. | Planos de acesso e retenção, ambiente de restauração, critérios de segurança para piloto. |
 | P1 · Fluxo guiado | Assistente de perfil da organização e fila de pendências por responsável. | Modelo de escopo, responsáveis, unidades e ativos. |
-| P2 · Governança | Revisão e versões de documentos e evidências, aprovações técnicas e vínculos formais entre riscos, controles e evidências. | Papéis de revisão, metodologia de risco, política de retenção e revisão dos mapeamentos do toolkit. |
+| P2 · Governança | Inventário de documentos externos, revisão e validade das evidências, fluxos de auditoria interna e ações corretivas, vínculos entre riscos, controles e evidências. | Papéis de revisão, metodologia de risco e política de retenção. |
 | P3 · Operação SaaS | PostgreSQL com isolamento reforçado, armazenamento privado de objetos, monitoração e integrações. | P0 validado, estratégia testada de migração e restauração, infraestrutura e requisitos de privacidade. |

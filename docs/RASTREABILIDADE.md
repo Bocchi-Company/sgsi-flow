@@ -19,3 +19,4 @@
 6. O banco foi mantido em SQLite para execução local rápida e simples; arquitetura de produção precisa evolução de segurança e escala.
 7. O rascunho do questionário tem o mesmo vínculo de cliente e item da avaliação. Só a confirmação atualiza os dados usados pelo painel, CSV, SoA e Word. O upload vincula o arquivo imediatamente.
 8. Na minuta do toolkit, o anexo de origem identifica o campo, o estado do preenchimento e a fonte usada. Os vínculos do catálogo podem incluir no Word as respostas registradas por opção do usuário. A seleção do modelo e os dados da organização permanecem vinculados ao cliente atual.
+9. O guia em `app/orientacao.py` combina os registros do cliente com as perguntas da planilha For-43. Os exemplos práticos dos requisitos e a indicação de modelos pelo código do toolkit servem de apoio ao preenchimento. A escolha do documento, a suficiência das evidências e a avaliação do SGSI dependem da organização.

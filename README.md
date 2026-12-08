@@ -8,6 +8,7 @@
 - Gestão **multiempresa (multi-tenant)**: cada cliente tem seus próprios 116 itens, usuários, evidências, riscos, documentos e histórico.
 - Perfis: administrador da plataforma, administrador do cliente, colaborador (edição) e visualizador (consulta).
 - Painel de progresso, filtros, responsáveis, prazos e situação de cada requisito.
+- Guia de implementação com próximo passo sugerido, informações a reunir, exemplos de evidências e modelos relacionados.
 - Questionário guiado em três etapas, com rascunho por cliente e item, retomada pelo catálogo e revisão antes de confirmar.
 - **23 requisitos das cláusulas 4–10**; perguntas de avaliação por requisito (incluindo análise de mudanças climáticas em 4.1 e 4.2).
 - **93 controles do Anexo A**: 37 organizacionais, 8 de pessoas, 14 físicos e 34 tecnológicos, com descrições e evidências sugeridas da planilha.
@@ -52,6 +53,8 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 Usar uma `SESSION_SECRET` estável para não invalidar sessões ao reiniciar. O primeiro administrador é criado automaticamente quando o banco está vazio. As credenciais **não são enviadas por e-mail**: o administrador transmite a senha inicial por canal seguro e o usuário pode alterá-la em **Minha conta**.
 
 ## Fluxo recomendado ao cliente
+
+Abra **Guia de implementação** no menu lateral. A página acompanha escopo e responsabilidades, riscos, Declaração de Aplicabilidade (SoA), práticas e evidências e revisão de documentos. Ela usa as avaliações confirmadas para mostrar o que falta registrar e indica rascunhos disponíveis aos editores. A ordem é sugerida e todas as etapas podem ser abertas. Use **O que reunir** em cada requisito para identificar as informações e os registros que já existem na empresa.
 
 1. Administrador cria e configura a organização (setor, CNPJ, escopo, responsáveis, aprovador e marca).
 2. Em **Requisitos** ou **Controles**, abra um item e descreva como a organização o implementa. Para controles, indique a aplicabilidade e justifique a decisão. **Salvar rascunho** permite sair e retomar pelo catálogo. O rascunho fica disponível a quem pode editar aquele cliente. Painel, SoA e relatórios continuam usando a avaliação registrada.
@@ -100,4 +103,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.2.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.3.0** · [Changelog e prioridades](CHANGELOG.md)

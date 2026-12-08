@@ -4,7 +4,7 @@
 <div class="two-column detail-grid"><div class="detail-main"><section class="panel"><div class="panel-header"><div><h2>Personalizar documento</h2><p>Campos utilizados na geração do Word</p></div></div><div class="panel-body"><form method="post" action="/modelos/{{ model.id }}/gerar" class="form-stack"><input type="hidden" name="csrf_field" value="{{ csrf }}">
 <div class="input-grid"><div><label for="version">Versão do documento</label><input id="version" name="version" value="1.0" required></div><div><label for="classification">Classificação</label><select id="classification" name="classification"><option>Uso Interno</option><option>Confidencial</option><option>Restrito</option><option>Público</option></select></div></div>
 <div class="form-section-title">Campos do modelo</div>
-<p class="form-intro">Os valores sugeridos são usados se você deixar o campo vazio. Campos sem valor aparecem como pendências na minuta.</p>
+<p class="form-intro">Preencha os campos que você consegue confirmar. Se deixar um campo vazio, o sistema usa a fonte indicada ou lista a informação pendente no anexo da minuta.</p>
 {% for field in fields %}
 <div>
   <label for="field_{{ field.key }}">{{ field.tag }}</label>
@@ -12,8 +12,12 @@
   <small class="field-help" id="field_help_{{ field.key }}">
     {% if field.suggestion %}
       {{ field.suggestion[1] }}{% if field.tag not in ['[1.0]', '[USO INTERNO]', '[Uso Interno / Confidencial / Restrito]'] %} · {{ field.suggestion[0] }}{% endif %}
+    {% elif field.tag in ['[DD/MM/AAAA]', '[DATA]'] %}
+      Confira no documento a que evento a data se refere, como emissão, revisão ou aprovação.
+    {% elif field.tag in ['[NOME]', '[CARGO]', '[NOME — CARGO]'] %}
+      Identifique no documento a função associada a este campo, como elaboração ou revisão.
     {% else %}
-      Informe o valor real para resolver esta pendência do modelo.
+      Consulte o registro interno correspondente e informe o valor confirmado pela organização.
     {% endif %}
   </small>
 </div>
