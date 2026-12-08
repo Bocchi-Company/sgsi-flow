@@ -89,6 +89,10 @@ def governance_tasks(conn, oid):
                        f"/auditorias/{audit['id']}", 'Abrir auditoria', ref='9.2',
                        due_date=audit['scheduled_on'], owner=audit['auditor'],
                        status=governanca.AUDIT_STATUS[audit['status']])
+    yield from governance_followups(conn, oid)
+
+
+def governance_followups(conn, oid):
     for finding in governanca.findings_without_action(conn, oid):
         ref = f"10.2 · {finding['ref']}" if finding['ref'] and finding['ref'] != '10.2' else '10.2'
         yield Task(finding['title'], 'Defina a ação corretiva, o responsável e o prazo para este achado.',

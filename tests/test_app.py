@@ -799,6 +799,9 @@ def test_audit_and_management_review_drive_action_queue(ctx):
         }, follow_redirects=False)
         fid = int(finding.headers['location'].rsplit('-', 1)[1])
         assert 'Defina a ação corretiva' in client.get('/pendencias?q=comunicacao+da+politica+sem+registro').text
+        checklist = client.get('/verificacao?q=10.2').text
+        assert 'Ação a definir · Comunicação da política sem registro' in checklist
+        assert f'{audit}#achado-{fid}' in checklist
 
         action = {'csrf_field': csrf, 'finding_id': fid, 'description': 'Registrar a divulgação no portal interno.',
                   'owner': 'Gestão SGSI', 'due_date': due, 'status': 'aberta', 'correction': 'Aviso distribuído.'}
@@ -821,6 +824,7 @@ def test_audit_and_management_review_drive_action_queue(ctx):
             **audit_form, 'audit_id': aid, 'updated_at': 'obsoleto',
         }).text
         assert 'Registrar a divulgação no portal interno.' not in client.get('/pendencias?q=registrar+a+divulgacao').text
+        assert f'{audit}#acao-{gid}' not in client.get('/verificacao?q=10.2').text
 
         concluded = client.post('/auditorias/salvar', data={
             **audit_form, 'audit_id': aid, 'status': 'concluida', 'result': 'Amostra examinada e achado acompanhado.',
@@ -888,3 +892,120 @@ def test_governance_separates_organizations_and_blocks_viewer_writes(ctx):
         assert 'Auditoria reservada' not in client.get('/pendencias?q=auditoria+reservada').text
         with db.connect() as conn:
             assert conn.execute('PRAGMA foreign_key_check').fetchall() == []
+
+
+def test_requirement_checklist_tracks_confirmed_assessment_and_inventory(ctx):
+    from app.main import app
+
+    _, db, _ = ctx
+    with TestClient(app) as client:
+        assert client.get('/verificacao', follow_redirects=False).headers['location'] == '/login'
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Organização da lista de verificação')
+
+        page = client.get('/verificacao')
+        assert page.status_code == 200 and '23 de 23 requisitos exibidos' in page.text
+        assert page.context['pending'] == 23
+        assert all(item['item_kind'] == 'requisito' for item in page.context['requirements'])
+        assert '/verificacao' in client.get('/jornada').text
+        assert not client.get('/verificacao?q=A.5.1').context['requirements']
+
+        checklist_url = '/verificacao?q=politica'
+        pending = client.get(checklist_url)
+        item, = pending.context['requirements']
+        assert item['item_code'] == '5.2' and item['pending_count'] == 3
+        assert 'Política vigente, registro de aprovação' in pending.text
+        url = f"/item/{item['id']}"
+        assert f'{url}?etapa=resposta' in pending.text and f'{url}?etapa=evidencias' in pending.text
+
+        response = client.get(url + '?etapa=resposta').text
+        client.post(url + '/rascunho', data={
+            'csrf_field': csrf, 'status': 'concluido', 'owner': 'Equipe de Segurança',
+            'implementation': 'A direção publicou a política vigente no portal.',
+            'assessment_updated_at': field_value(response, 'assessment_updated_at'),
+        })
+        draft = client.get(checklist_url)
+        assert 'Retomar rascunho' in draft.text and draft.context['requirements'][0]['pending_count'] == 3
+        assert 'Equipe de Segurança' not in draft.text
+        created = client.post('/inventario', data={
+            'csrf_field': csrf, 'title': 'Política vigente da organização', 'category': 'Política',
+            'assessment_id': item['id'],
+        }, files={'arquivo': ('politica.txt', b'Registro de teste.')}, follow_redirects=False)
+        assert created.status_code == 303
+        with db.connect() as conn:
+            doc = conn.execute('SELECT d.id FROM inventory_documents d JOIN assessments a ON a.org_id=d.org_id '
+                               'WHERE a.id=? AND d.title=?', (item['id'], 'Política vigente da organização')).fetchone()
+        doc_url = f"/inventario/{doc['id']}"
+        review = client.get(url + '?etapa=revisao').text
+        client.post(url + '/confirmar', data={
+            'csrf_field': csrf, 'revision': field_value(review, 'revision'),
+            'inventory_revision': field_value(review, 'inventory_revision'),
+        })
+        checklist = client.get(checklist_url + '&situacao=pendentes')
+        assert checklist.context['requirements'][0]['pending_count'] == 1
+        assert 'Avaliação concluída' in checklist.text and 'Equipe de Segurança' in checklist.text
+        assert f'{doc_url}#dados-do-documento' in checklist.text and 'Versão não informada' in checklist.text
+        assert not client.get(checklist_url + '&situacao=em-dia').context['requirements']
+
+        document = client.get(doc_url)
+        client.post(doc_url, data={
+            'csrf_field': csrf, 'updated_at': field_value(document.text, 'updated_at'),
+            'title': 'Política vigente da organização', 'category': 'Política',
+            'version': '1.0', 'owner': 'Equipe de Segurança', 'review_due': db.local_date().isoformat(),
+        })
+        up_to_date = client.get(checklist_url + '&situacao=em-dia')
+        assert up_to_date.context['requirements'][0]['pending_count'] == 0
+        assert 'Sem pendências' in up_to_date.text
+        assert not client.get(checklist_url + '&situacao=pendentes').context['requirements']
+
+
+def test_requirement_checklist_management_review_and_tenant_access(ctx):
+    from app.main import app
+
+    _, db, _ = ctx
+    with TestClient(app) as client, TestClient(app) as reader:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Verificação com análise restrita')
+        client.post('/usuarios', data={
+            'csrf_field': csrf, 'name': 'Leitor da lista', 'role': 'viewer',
+            'email': 'verificacao-leitor@test.local', 'password': 'verificacao-leitor-password',
+        })
+
+        checklist_url = '/verificacao?q=9.3'
+        initial = client.get(checklist_url)
+        assert '/auditorias/direcao/nova' in initial.text
+        fields = {'csrf_field': csrf, 'title': 'Análise exclusiva da direção',
+                  'held_on': db.local_date().isoformat(), 'participants': 'Diretoria',
+                  'conclusions': 'Acompanhar os indicadores de segurança.'}
+        response = client.post('/auditorias/direcao/salvar', data=fields, follow_redirects=False)
+        url = response.headers['location']
+        before = client.get(checklist_url)
+        assert 'Reunião da direção registrada' in before.text and 'Vincular o arquivo das decisões' in before.text
+        assert url + '#editar-analise' in before.text
+        assert 'id="editar-analise"' in client.get(url).text
+
+        login(reader, 'verificacao-leitor@test.local', 'verificacao-leitor-password')
+        viewer_page = reader.get(checklist_url)
+        assert viewer_page.status_code == 200 and 'Análise exclusiva da direção' in viewer_page.text
+        assert url in viewer_page.text and '#editar-analise' not in viewer_page.text
+        assert '/auditorias/nova' not in reader.get('/verificacao?q=9.2').text
+        assert 'Registrar prática' not in viewer_page.text
+
+        client.post('/inventario', data={'csrf_field': csrf, 'title': 'Ata exclusiva', 'category': 'Ata'},
+                    files={'arquivo': ('decisoes.txt', b'Decisoes da direcao.')})
+        with db.connect() as conn:
+            version = conn.execute('SELECT id FROM inventory_versions WHERE title=?', ('Ata exclusiva',)).fetchone()[0]
+        client.post('/auditorias/direcao/salvar', data={
+            **fields, 'review_id': url.rsplit('/', 1)[1], 'minutes_version_id': version,
+            'updated_at': field_value(client.get(url).text, 'updated_at'),
+        })
+        updated = client.get(checklist_url)
+        assert 'Arquivo das decisões vinculado' in updated.text and 'Vincular o arquivo das decisões' not in updated.text
+        assert updated.context['requirements'][0]['pending_count'] == before.context['requirements'][0]['pending_count'] - 1
+
+        create_client(client, csrf, 'Lista de outra organização')
+        other = client.get(checklist_url)
+        assert 'Análise exclusiva da direção' not in other.text and url not in other.text
+        assert client.get(url).status_code == 404

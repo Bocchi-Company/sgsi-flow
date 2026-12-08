@@ -95,7 +95,7 @@
     </section>
 
     {% if can_edit %}
-    <section class="panel inventory-panel">
+    <section class="panel inventory-panel" id="dados-do-documento">
       <h2>Editar documento</h2>
       <form class="form-stack assessment-form" action="/inventario/{{ document.id }}" method="post" enctype="multipart/form-data">
         <input type="hidden" name="csrf_field" value="{{ csrf }}">

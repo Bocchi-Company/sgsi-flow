@@ -30,6 +30,7 @@
   <div class="assessment-status">
     {% if can_edit %}<span>Situação registrada</span>{% endif %}
     <span class="status-chip status-{{ item.status }} large-chip">{{ item.status|status_name }}</span>
+    {% if not is_control %}<a class="text-link" href="/verificacao?q={{ item.code }}">Ver lista deste requisito</a>{% endif %}
   </div>
 </header>
 

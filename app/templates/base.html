@@ -43,6 +43,7 @@
       {% if org %}
       <a href="/painel" class="side-link {% if nav=='dashboard' %}active{% endif %}"><svg class="ico"><use href="#i-grid"/></svg> Visão geral</a>
       <a href="/jornada" class="side-link{% if nav=='jornada' %} active{% endif %}"{% if nav=='jornada' %} aria-current="page"{% endif %}><svg class="ico"><use href="#i-checks"/></svg> Guia de implementação</a>
+      <a href="/verificacao" class="side-link{% if nav=='verificacao' %} active{% endif %}"{% if nav=='verificacao' %} aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-checks"/></svg> Lista de verificação</a>
       <a href="/pendencias" class="side-link{% if nav=='pendencias' %} active{% endif %}"{% if nav=='pendencias' %} aria-current="page"{% endif %}><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg> Fila de pendências</a>
       <a href="/itens/requisito" class="side-link {% if nav=='requisitos' %}active{% endif %}"><svg class="ico"><use href="#i-checks"/></svg> Requisitos 4–10 <span class="nav-count">23</span></a>
       <a href="/itens/controle" class="side-link {% if nav=='controles' %}active{% endif %}"><svg class="ico"><use href="#i-shield"/></svg> Controles do Anexo A <span class="nav-count">93</span></a>

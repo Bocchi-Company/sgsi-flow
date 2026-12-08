@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- Lista de verificação dos 23 requisitos, com busca por código ou nome, filtro por pendências e links para registrar a prática, vincular evidências e revisar a avaliação.
+- Exibe pendências de documentos vinculados, auditoria interna, análise da direção e ações corretivas a partir dos registros do cliente.
+- Usa o banco e o volume do Docker existentes, sem migração de esquema.
+
 ## 0.7.0
 
 - Programa de auditoria interna com plano, resultado e achados vinculáveis a requisitos e versões do inventário.

@@ -9,6 +9,7 @@
 - Perfis: administrador da plataforma, administrador do cliente, colaborador (edição) e visualizador (consulta).
 - Painel de progresso, filtros, responsáveis, prazos e situação de cada requisito.
 - Guia de implementação com próximo passo sugerido, informações a reunir, exemplos de evidências e modelos relacionados.
+- Lista de verificação dos 23 requisitos com registros existentes, pendências, exemplos e links para resolver cada ponto.
 - Fila de pendências com responsáveis e prazos, busca por código ou contexto e links diretos para a avaliação, o documento ou o risco.
 - Programa de auditoria interna, achados e ações corretivas, análises da direção e acompanhamento de suas decisões.
 - Inventário privado de documentos existentes, com versão, responsável, próxima revisão e vínculos reutilizáveis como evidência.
@@ -79,6 +80,8 @@ Usar uma `SESSION_SECRET` estável para não invalidar sessões ao reiniciar. O 
 
 Abra **Guia de implementação** no menu lateral. A página acompanha escopo e responsabilidades, riscos, Declaração de Aplicabilidade (SoA), práticas e evidências e revisão de documentos. Ela usa as avaliações confirmadas para mostrar o que falta registrar e indica rascunhos disponíveis aos editores. A ordem é sugerida e todas as etapas podem ser abertas. Use **O que reunir** em cada requisito para identificar as informações e os registros que já existem na empresa.
 
+Em **Lista de verificação**, pesquise um requisito pelo código ou nome, ou filtre por situação. Abra o requisito para ver a prática descrita, as evidências vinculadas, a situação da avaliação e os pontos que ainda precisam de ação. Cada ponto informa o que fazer e leva à tela correspondente. A lista também indica dados faltantes ou revisão vencida em documentos vinculados e traz registros de auditoria, direção e ações corretivas quando relacionados ao requisito. No 9.3, por exemplo, a lista mostra se a reunião foi registrada e indica onde vincular a ata. As informações da avaliação vêm da última versão confirmada. A organização avalia a suficiência das evidências e o atendimento aos requisitos.
+
 Abra **Fila de pendências** para distribuir o trabalho. Filtre pelo responsável cadastrado, pelo prazo ou por uma palavra-chave. A fila mostra primeiro os atrasos e os vencimentos dos próximos sete dias. Cada linha leva ao registro em que a equipe acompanha e resolve a ação. A fila é atualizada a partir das avaliações confirmadas, dos registros de risco, das revisões do inventário e das pendências do guia. Um documento que atende vários requisitos aparece uma vez, com as referências vinculadas. Os prazos de revisão usam o fuso `SGSI_TIMEZONE`, com `America/Sao_Paulo` como padrão.
 
 Em **Auditoria e direção**, organize a preparação interna do SGSI.
@@ -141,4 +144,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.7.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.8.0** · [Changelog e prioridades](CHANGELOG.md)

@@ -10,7 +10,7 @@ from fastapi.responses import RedirectResponse,FileResponse,HTMLResponse,Streami
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
-from . import db, governanca, inventario, pendencias
+from . import db, governanca, inventario, pendencias, verificacao
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -21,7 +21,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.7.0'
+VERSION = '0.8.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 
 @asynccontextmanager
@@ -279,6 +279,29 @@ def journey(req: Request):
         stages = build_journey(c, org, u['role'])
     next_stage = next((stage for stage in stages if stage.tasks), None)
     return page(req, 'journey.html', u, nav='jornada', stages=stages, next_stage=next_stage)
+
+
+@app.get('/verificacao')
+def requirement_checklist(req: Request, q: str = '', situacao: str = ''):
+    u = must_login(req)
+    oid = must_org(req, u)
+    with db.connect() as c:
+        c.execute('BEGIN')
+        org = c.execute('SELECT * FROM organizations WHERE id=?', (oid,)).fetchone()
+        requirements = verificacao.build_checklist(c, org, u['role'], db.local_date().isoformat())
+
+    q = q.strip()[:150]
+    search = pendencias.search_key(q)
+    situations = {'pendentes': 'Com pendências', 'em-dia': 'Sem pendências'}
+    situacao = situacao if situacao in situations else ''
+    filtered = [
+        item for item in requirements
+        if (not search or search in pendencias.search_key(f"{item['item_code']} {item['title']}"))
+        and (not situacao or bool(item['pending_count']) == (situacao == 'pendentes'))
+    ]
+    return page(req, 'checklist.html', u, nav='verificacao', requirements=filtered,
+                total=len(requirements), pending=sum(bool(item['pending_count']) for item in requirements),
+                q=q, selected_status=situacao, situations=situations)
 
 
 @app.get('/pendencias')

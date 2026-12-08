@@ -10,7 +10,7 @@
 </header>
 
 {% macro review_form() %}
-<form class="form-stack assessment-form" method="post" action="/auditorias/direcao/salvar">
+<form id="editar-analise" class="form-stack assessment-form" method="post" action="/auditorias/direcao/salvar">
   <input type="hidden" name="csrf_field" value="{{ csrf }}">
   {% if review.id %}<input type="hidden" name="review_id" value="{{ review.id }}"><input type="hidden" name="updated_at" value="{{ review.updated_at }}">{% endif %}
   <div><label for="review-title">Título da análise</label>
