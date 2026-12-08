@@ -21,22 +21,42 @@
 
 > **Importante:** Este é um MVP para **uso interno/piloto**, não um sistema homologado ou certificado. A conclusão no painel não constitui demonstração de conformidade ou certificação ISO 27001. Os modelos gerados são **minutas** e devem ser revisados e aprovados pela empresa.
 
-## Iniciar com Docker (recomendado)
+## Subir com Docker Compose
 
-**Atalho para Ubuntu:** com o Docker Engine e Docker Compose já instalados, execute `./iniciar_ubuntu.sh`. Na primeira execução, informe o e-mail do administrador; a ferramenta gera senha inicial forte e segredo de sessão, configura o arquivo privado `.env`, inicia o serviço e exibe as credenciais uma única vez no terminal. Não compartilhe a senha com terceiros.
+Com Docker Engine e o plugin Docker Compose v2 instalados, abra a pasta do projeto e execute no Ubuntu:
+
+```bash
+./iniciar_ubuntu.sh
+```
+
+Na primeira execução, informe o e-mail do administrador. O assistente cria o `.env` privado com uma senha inicial e uma chave de sessão, constrói a imagem e aguarda o serviço ficar saudável. O Python roda dentro do contêiner. Abra **http://localhost:8000** e entre com as credenciais exibidas no terminal.
 
 **Configuração manual (qualquer sistema com Docker Compose):**
 
-1. Extraia o projeto e abra um terminal na pasta `iso27001_sgsi_web`.
-2. Copie `.env.example` para `.env` e preencha `ADMIN_EMAIL`, `ADMIN_PASSWORD` (ao menos 12 caracteres) e `SESSION_SECRET` (valor aleatório com pelo menos 32 caracteres). Para gerar o segredo: `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+1. Abra um terminal na raiz do repositório, na pasta que contém `docker-compose.yml`.
+2. Copie `.env.example` para `.env` e preencha `ADMIN_EMAIL`, `ADMIN_PASSWORD` (ao menos 12 caracteres) e `SESSION_SECRET` (valor aleatório com pelo menos 32 caracteres).
 3. Execute `chmod 600 .env` (Linux) para restringir o acesso ao arquivo.
-4. Execute `docker compose up --build -d`.
+4. Execute `docker compose up --build -d --wait`.
 5. Abra **http://localhost:8000** e entre com as credenciais configuradas.
 6. Na tela **Clientes**, crie a primeira empresa. Em **Usuários e acessos**, crie o administrador e os colaboradores desse cliente.
 
-A porta está vinculada a `127.0.0.1` por padrão; **não exponha diretamente o servidor sem TLS e análise de segurança**. Os dados são persistidos no volume Docker `sgsi_data`.
+A porta é publicada em `127.0.0.1` por padrão. Em caso de conflito, ajuste `APP_PORT` no `.env`. `APP_BIND_HOST` define o endereço da máquina que recebe as conexões. Em instalações com proxy HTTPS, mantenha a aplicação em uma interface apropriada ao proxy e configure `COOKIE_SECURE=true`.
 
-Para acompanhar logs: `docker compose logs -f web`. Para parar: `docker compose down` (não use `-v`, que remove os dados).
+O banco e os arquivos privados ficam no volume `sgsi_data`. Para atualizar o código, mantenha o `.env` e o nome do projeto Compose da instalação e execute novamente `docker compose up --build -d --wait`. `docker compose ps` mostra o estado do serviço e `docker compose logs -f web` acompanha os logs. `docker compose down` para os contêineres e preserva o volume. A opção `--volumes` remove os dados.
+
+Se a rede corporativa usa uma autoridade certificadora própria no proxy TLS, forneça ao build o certificado validado pelo administrador da rede. Em um arquivo `compose.ca.yml` local, configure:
+
+```yaml
+services:
+  web:
+    build:
+      secrets: [pip_ca]
+secrets:
+  pip_ca:
+    file: /caminho/para/ca-da-rede.pem
+```
+
+Execute `docker compose -f docker-compose.yml -f compose.ca.yml up --build -d --wait`. O certificado é montado apenas durante a instalação das dependências e a verificação TLS permanece ativa.
 
 ## Iniciar sem Docker (Ubuntu, Python 3.12+)
 
@@ -103,4 +123,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.3.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.3.1** · [Changelog e prioridades](CHANGELOG.md)

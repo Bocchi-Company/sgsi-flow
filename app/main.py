@@ -20,7 +20,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.3.0'
+VERSION = '0.3.1'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 
 @asynccontextmanager

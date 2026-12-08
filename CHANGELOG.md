@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1
+
+- Inicialização via Docker Compose com verificação de prontidão e assistente Ubuntu que usa o Python dentro do contêiner.
+- Endereço e porta de publicação configuráveis, com acesso local por padrão.
+- Contexto de build restrito aos arquivos da aplicação e suporte opcional ao certificado do proxy TLS como secret do BuildKit.
+
 ## 0.3.0
 
 - Guia com próximo passo no painel e pendências organizadas em escopo, riscos, SoA, práticas e revisão de documentos.
