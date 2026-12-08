@@ -1283,3 +1283,117 @@ def test_backup_restores_an_empty_volume_and_rejects_invalid_archives(ctx, monke
     with db.connect() as conn:
         assert conn.execute('SELECT name FROM organizations WHERE id=?', (oid,)).fetchone()[0] == 'Empresa restaurada'
         assert conn.execute('PRAGMA foreign_key_check').fetchall() == []
+
+
+def test_getting_started_guides_profile_document_upload_and_next_step(ctx):
+    from app.main import app
+
+    _, db, _ = ctx
+    start = '/primeiros-passos'
+    with TestClient(app) as client:
+        assert client.get(start, follow_redirects=False).headers['location'] == '/login'
+        login(client)
+        assert client.get(start, follow_redirects=False).headers['location'] == '/clientes'
+        csrf = token(client.get('/clientes').text)
+        client.post('/clientes', data={'csrf_field': csrf, 'name': 'Empresa no primeiro acesso', 'sector': 'Tecnologia'})
+        assert f'href="{start}"' in client.get('/painel').text
+        initial = client.get(start)
+        assert initial.status_code == 200 and initial.context['step'] == 'organizacao'
+        assert initial.text.count('Falta informar') == 3
+        form = {'csrf_field': csrf, 'scope': 'Serviços e sistemas da sede.', 'owner': 'Equipe SGSI',
+                'profile_version': field_value(initial.text, 'profile_version')}
+        assert client.post(start + '/organizacao', data={**form, 'csrf_field': 'inválido'}).status_code == 403
+        advance = client.post(start + '/organizacao', data=form, follow_redirects=False)
+        assert advance.headers['location'] == start + '?etapa=documentos'
+
+        partial = client.get(start)
+        assert partial.context['missing_fields'] == ['Aprovador da alta direção']
+        assert form['scope'] in partial.text
+        stale = client.post(start + '/organizacao', data={**form, 'scope': 'Escopo obsoleto.'})
+        assert 'Os dados ou o cliente ativo mudaram' in stale.text and 'Escopo obsoleto.' not in stale.text
+        client.post(start + '/organizacao', data={**form, 'approver': 'Direção',
+                    'profile_version': field_value(partial.text, 'profile_version')})
+        assert client.get(start).context['step'] == 'documentos'
+        org = client.get(start).context['profile']
+        assert org['sector'] == 'Tecnologia'
+
+        guide_url = start + '?etapa=documentos&documento=politica'
+        guide = client.get(guide_url)
+        selected = guide.context['selected_document']
+        assert selected['code'] == '5.2' and 'Política vigente, registro de aprovação' in guide.text
+        assert client.get(start + '?etapa=documentos&documento=desconhecido').status_code == 404
+        upload = client.get(f"/inventario/novo?item={selected['item_id']}&origem=primeiros-passos")
+        assert field_value(upload.text, 'origem') == 'primeiros-passos'
+        fields = {'csrf_field': csrf, 'title': 'Política já usada pela equipe', 'category': 'Política',
+                  'origem': 'primeiros-passos', 'starting_org': field_value(upload.text, 'starting_org'),
+                  'assessment_id': selected['item_id']}
+        invalid_file = client.post('/inventario', data=fields, files={'arquivo': ('politica.txt', b'')})
+        assert 'Arquivo vazio' in invalid_file.text and field_value(invalid_file.text, 'origem') == fields['origem']
+        registered = client.post('/inventario', data=fields, files={'arquivo': ('politica.txt', b'Politica de exemplo.')},
+                                 follow_redirects=False)
+        assert registered.headers['location'] == start + '?etapa=documentos#inventario-inicial'
+        documents = client.get(guide_url)
+        assert 'Já vinculado a 5.2' in documents.text and 'Política já usada pela equipe' in documents.text
+        assert 'Versão não informada' in documents.text and 'Próxima revisão não informada' in documents.text
+        doc, = documents.context['pending_documents']
+        assert doc['link_count'] == 1
+
+        next_url = start + '?etapa=proximos-passos'
+        assert 'Completar os dados de Política já usada pela equipe' in client.get(next_url).text
+        doc_url = f"/inventario/{doc['id']}"
+        client.post(doc_url, data={**fields, 'version': '1.0', 'owner': 'Segurança',
+                    'review_due': db.local_date().isoformat(), 'updated_at': field_value(client.get(doc_url).text, 'updated_at')})
+        next_page = client.get(start)
+        assert next_page.context['step'] == 'proximos-passos'
+        assert next_page.context['suggested_task'].ref == '5.2'
+        assert 'Este requisito já tem evidência vinculada.' in next_page.text
+        assert 'Dados iniciais conferidos' in next_page.text
+        assert next_page.context['pending_document_count'] == 0
+
+
+def test_getting_started_uses_active_organization_and_existing_roles(ctx):
+    from app.main import app
+
+    _, db, _ = ctx
+    url = '/primeiros-passos'
+    with TestClient(app) as client, TestClient(app) as member:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        client.post('/clientes', data={'csrf_field': csrf, 'name': 'Organização inicial restrita',
+                                       'scope': 'Serviços da sede.', 'owner': 'Equipe SGSI'})
+        profile = client.get(url + '?etapa=organizacao')
+        version = field_value(profile.text, 'profile_version')
+        first_id = profile.context['profile']['id']
+        created = client.post('/inventario', data={'csrf_field': csrf, 'title': 'Documento externo da organização',
+                                                  'category': 'Registro', 'version': '1.0', 'owner': 'Equipe'},
+                              files={'arquivo': ('existente.txt', b'Documento existente.')}, follow_redirects=False)
+        assert created.status_code == 303
+        doc_url = created.headers['location']
+        assert doc_url + '#vinculos' in client.get(url + '?etapa=documentos').text
+        for role in ('editor', 'viewer'):
+            client.post('/usuarios', data={'csrf_field': csrf, 'name': f'Papel inicial {role}', 'role': role,
+                                           'email': f'inicio-{role}@test.local', 'password': 'senha-primeiro-acesso'})
+            login(member, f'inicio-{role}@test.local', 'senha-primeiro-acesso')
+            assert member.get(url).context['step'] == 'documentos'
+            readable = member.get(url + '?etapa=organizacao')
+            assert readable.status_code == 200 and 'Salvar e continuar' not in readable.text
+            assert member.post(url + '/organizacao', data={'csrf_field': token(readable.text),
+                                                           'profile_version': version}).status_code == 403
+            example = member.get(url + '?etapa=documentos&documento=escopo').text
+            assert ('Cadastrar arquivo e vincular' in example) == (role == 'editor')
+            assert 'Há dados da empresa a completar' in example
+            member.post('/logout', data={'csrf_field': token(readable.text)})
+
+        create_client(client, csrf, 'Segunda organização para início')
+        other = client.get(url + '?etapa=documentos')
+        assert 'Documento externo da organização' not in other.text and doc_url not in other.text
+        replay = client.post(url + '/organizacao', data={'csrf_field': csrf, 'profile_version': version,
+                                                        'scope': 'Escopo do primeiro cliente.'})
+        assert 'Os dados ou o cliente ativo mudaram' in replay.text
+        stale_upload = client.post('/inventario', data={'csrf_field': csrf, 'origem': 'primeiros-passos',
+                                                       'starting_org': first_id, 'title': 'Arquivo de outro cliente',
+                                                       'category': 'Registro'}, files={'arquivo': ('existente.txt', b'Arquivo.')})
+        assert 'O cliente ativo mudou' in stale_upload.text
+        with db.connect() as conn:
+            assert conn.execute('SELECT COUNT(*) FROM inventory_documents WHERE title=?',
+                                ('Arquivo de outro cliente',)).fetchone()[0] == 0

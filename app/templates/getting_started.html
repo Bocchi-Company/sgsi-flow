@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}Primeiros passos{% endblock %}
+{% block content %}
+{% set can_admin = user.role in ('platform', 'admin') %}
+{% set can_edit = user.role != 'viewer' %}
+<header class="page-heading">
+  <div>
+    <h1>Primeiros passos</h1>
+    <p>Veja por onde começar com os documentos da empresa e o que ainda falta preencher.</p>
+  </div>
+</header>
+
+<nav class="assessment-steps" aria-label="Etapas dos primeiros passos">
+  <ol>
+    {% for key, label in steps.items() %}
+    <li><a href="/primeiros-passos?etapa={{ key }}"{% if key == step %} aria-current="step"{% endif %}><span aria-hidden="true">{{ loop.index }}</span>{{ label }}</a></li>
+    {% endfor %}
+  </ol>
+</nav>
+
+{% if step == 'organizacao' %}
+<section class="panel start-panel" aria-labelledby="profile-heading">
+  <h2 id="profile-heading">Defina o escopo e os responsáveis</h2>
+  <p>Use as informações que a empresa já definiu. Se um documento de escopo já existe, confira nele as áreas e os sistemas abrangidos.</p>
+  {% if can_admin %}
+  <form method="post" action="/primeiros-passos/organizacao" class="form-stack assessment-form">
+    <input type="hidden" name="csrf_field" value="{{ csrf }}">
+    <input type="hidden" name="profile_version" value="{{ profile_version }}">
+    {% for key, (label, hint, limit) in profile_fields.items() %}
+    <div class="start-field">
+      <label for="start-{{ key }}">{{ label }}</label>
+      {% if not profile[key].strip() %}<span class="start-pending">Falta informar</span>{% endif %}
+      {% if key == 'scope' %}
+      <textarea id="start-{{ key }}" name="{{ key }}" rows="4" maxlength="{{ limit }}" aria-describedby="start-help-{{ key }}">{{ profile[key] }}</textarea>
+      {% else %}
+      <input id="start-{{ key }}" name="{{ key }}" value="{{ profile[key] }}" maxlength="{{ limit }}" aria-describedby="start-help-{{ key }}">
+      {% endif %}
+      <small id="start-help-{{ key }}" class="field-help">{{ hint }}</small>
+    </div>
+    {% endfor %}
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">Salvar e continuar</button>
+      <a class="btn btn-outline" href="/primeiros-passos?etapa=documentos">Ver documentos existentes</a>
+    </div>
+  </form>
+  {% else %}
+  {% if missing_fields %}<p>Um administrador pode completar os dados que faltam. Você já pode consultar os documentos e os próximos passos.</p>{% endif %}
+  <dl class="assessment-review start-profile">
+    {% for key, (label, hint, limit) in profile_fields.items() %}
+    <div><dt>{{ label }}</dt><dd>{{ profile[key] if profile[key].strip() else 'Falta informar' }}</dd></div>
+    {% endfor %}
+  </dl>
+  <a class="btn btn-primary" href="/primeiros-passos?etapa=documentos">Ver documentos existentes</a>
+  {% endif %}
+</section>
+{% elif step == 'documentos' %}
+<div class="start-panels">
+  <section class="panel start-panel" aria-labelledby="docs-heading">
+    <h2 id="docs-heading">Qual documento você já tem?</h2>
+    <p>Escolha um tipo para ver onde usar o arquivo que a empresa já preparou.</p>
+    {% if missing_fields and not can_admin %}
+    <p>Há dados da empresa a completar por um administrador. <a class="text-link" href="/primeiros-passos?etapa=organizacao">Ver o que falta</a></p>
+    {% endif %}
+    <form method="get" action="/primeiros-passos" class="form-stack start-doc-form">
+      <input type="hidden" name="etapa" value="documentos">
+      <div>
+        <label for="start-document-type">Tipo de documento</label>
+        <select id="start-document-type" name="documento" required>
+          <option value="">Selecione um tipo</option>
+          {% for key, document in document_options.items() %}
+          <option value="{{ key }}"{% if doc_type == key %} selected{% endif %}>{{ document.label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit">Ver como usar</button>
+    </form>
+    {% if selected_document %}
+    {% set selected = selected_document %}
+    <div class="assessment-prep start-suggestion">
+      <h3>{{ selected.label }}</h3>
+      <p>Esse documento pode ajudar a demonstrar o requisito <strong>{{ selected.code }}</strong>.</p>
+      <p>{{ selected.examples }}</p>
+      {% if linked_count %}
+      <p><strong>Já {{ 'vinculado' if linked_count == 1 else 'vinculados' }} a {{ selected.code }}</strong> ·
+        {% for document in linked_documents %}<a class="text-link" href="/inventario/{{ document.id }}">{{ document.title }}</a>{{ ', ' if not loop.last else '' }}{% endfor %}{% if linked_count > linked_documents|length %} e {{ linked_count - linked_documents|length }} mais{% endif %}
+      </p>
+      {% endif %}
+      <div class="inventory-actions">
+        {% if can_edit %}
+        <a class="btn {{ 'btn-outline' if linked_count else 'btn-primary' }}" href="/inventario/novo?item={{ selected.item_id }}&amp;origem=primeiros-passos">Cadastrar arquivo e vincular</a>
+        <a class="btn {{ 'btn-primary' if linked_count else 'btn-outline' }}" href="/item/{{ selected.item_id }}?etapa=evidencias#documentos-vinculados">Usar um arquivo já cadastrado</a>
+        {% else %}
+        <a class="btn btn-outline" href="/item/{{ selected.item_id }}?etapa=evidencias#documentos-vinculados">Consultar evidências vinculadas</a>
+        {% endif %}
+        <a class="text-link" href="/item/{{ selected.item_id }}?etapa=resposta">Ver o que reunir para este requisito</a>
+      </div>
+    </div>
+    {% endif %}
+    {% if can_edit %}<a class="text-link start-other" href="/inventario/novo?origem=primeiros-passos">Cadastrar outro tipo de documento</a>{% endif %}
+  </section>
+  <section class="panel start-panel" id="inventario-inicial" aria-labelledby="saved-docs-heading">
+    <div class="start-panel-heading">
+      <div>
+        <h2 id="saved-docs-heading">Documentos no inventário</h2>
+        {% if document_count %}
+        <p>{{ document_count }} {{ 'documento cadastrado' if document_count == 1 else 'documentos cadastrados' }} · {{ pending_document_count }} com dados ou vínculos a conferir</p>
+        {% else %}
+        <p>Nenhum arquivo cadastrado no inventário. Escolha um documento conhecido, como a política de segurança, para começar.</p>
+        {% endif %}
+      </div>
+      <a class="btn btn-outline" href="/inventario">Abrir inventário</a>
+    </div>
+    {% if pending_documents %}
+    <ul class="start-doc-list">
+      {% for document in pending_documents %}
+      <li>
+        <div><strong>{{ document.title }}</strong><p>{{ document.gaps|join(' · ') }}</p></div>
+        {% if not document.link_count %}
+        <a class="text-link" href="/inventario/{{ document.id }}#vinculos">{{ 'Escolher requisito ou controle' if can_edit else 'Ver vínculos' }}</a>
+        {% else %}
+        <a class="text-link" href="/inventario/{{ document.id }}{{ '#dados-do-documento' if can_edit else '' }}">{{ 'Revisar dados' if can_edit else 'Ver dados' }}</a>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% if pending_document_count > pending_documents|length %}
+    <p class="field-help">Abra o inventário para consultar os demais documentos.</p>
+    {% endif %}
+    {% endif %}
+  </section>
+</div>
+<div class="inventory-actions start-navigation">
+  <a class="btn btn-outline" href="/primeiros-passos?etapa=organizacao">Voltar aos dados da empresa</a>
+  <a class="btn btn-primary" href="/primeiros-passos?etapa=proximos-passos">Ver próximos passos</a>
+</div>
+{% else %}
+<div class="start-panels">
+  <section class="panel journey-next start-recommendation" aria-labelledby="next-heading">
+    <p class="journey-kicker">Próximo passo sugerido</p>
+    {% if suggested_task %}
+    <h2 id="next-heading">{% if suggested_task.ref %}<span class="item-badge">{{ suggested_task.ref }}</span> {% endif %}{{ suggested_task.title }}</h2>
+    <p>{{ suggested_task.detail }}</p>
+    <a class="btn btn-primary" href="{{ suggested_task.href }}">{{ suggested_task.action }}</a>
+    {% else %}
+    <h2 id="next-heading">Confira a lista de verificação</h2>
+    <p>Revise a situação e as evidências registradas para cada requisito com a equipe.</p>
+    <a class="btn btn-primary" href="/verificacao">Abrir lista de verificação</a>
+    {% endif %}
+  </section>
+  <section class="panel start-panel" aria-labelledby="summary-heading">
+    <h2 id="summary-heading">{{ 'O que falta preencher' if missing_fields or pending_document_count or not document_count else 'Dados iniciais conferidos' }}</h2>
+    <ul class="start-summary">
+      <li><strong>Dados da empresa</strong> · {% if missing_fields %}{{ missing_fields|join(' · ') }}{% else %}Escopo e responsáveis registrados{% endif %} <a class="text-link" href="/primeiros-passos?etapa=organizacao">Conferir dados</a></li>
+      <li><strong>Inventário</strong> · {% if not document_count %}Nenhum documento cadastrado{% elif pending_document_count %}{{ pending_document_count }} {{ 'documento com dados ou vínculo a conferir' if pending_document_count == 1 else 'documentos com dados ou vínculos a conferir' }}{% else %}Documentos cadastrados com dados de revisão e vínculo{% endif %} <a class="text-link" href="/primeiros-passos?etapa=documentos">Conferir documentos</a></li>
+    </ul>
+    <div class="inventory-actions">
+      <a class="btn btn-outline" href="/jornada">Abrir guia de implementação</a>
+      <a class="btn btn-outline" href="/verificacao">Ver o que falta por requisito</a>
+    </div>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

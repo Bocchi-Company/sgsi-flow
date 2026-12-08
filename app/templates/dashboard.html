@@ -1,7 +1,10 @@
 {% extends "base.html" %}{% block title %}Visão geral{% endblock %}{% block content %}
 <div class="page-heading">
   <div><h1>Visão geral do SGSI</h1><p>{{ org.name }}</p></div>
-  <a class="btn btn-outline" href="/jornada">Abrir guia de implementação <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  <div class="inventory-actions">
+    <a class="btn btn-primary" href="/primeiros-passos">Primeiros passos</a>
+    <a class="btn btn-outline" href="/jornada">Abrir guia de implementação <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+  </div>
 </div>
 {% if next_task %}
 <section class="panel journey-next" aria-labelledby="next-step-title">

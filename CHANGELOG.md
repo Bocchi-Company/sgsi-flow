@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0
+
+- Assistente de primeiros passos acessível pela visão geral e pelo guia, com etapas para completar os dados da empresa, aproveitar arquivos existentes e abrir a ação sugerida.
+- Mostra pendências reais do inventário e orienta o cadastro ou reaproveitamento de evidências nos requisitos correspondentes.
+- Usa as avaliações, os documentos e o banco da instalação existente, sem migração de esquema.
+
 ## 0.10.0
 
 - Dossiê de auditoria em ZIP por cliente, com índice local, minuta atual da SoA, evidências aceitas e registros de auditoria, direção e ações.
@@ -70,6 +76,6 @@
 | Prioridade | Trabalho pendente | Dependência |
 | --- | --- | --- |
 | P0 · Segurança e correção | Ampliar a matriz de autorização e auditoria, fortalecer autenticação e sessões, avaliar formatos de arquivo e varredura antimalware e testar restauração de backups. | Planos de acesso e retenção, ambiente de restauração, critérios de segurança para piloto. |
-| P1 · Fluxo guiado | Assistente de perfil da organização. | Modelo de escopo, responsáveis, unidades e ativos. |
+| P1 · Fluxo guiado | Validar os primeiros passos com usuários de uma implantação piloto. | Escopo, responsáveis e documentos do piloto. |
 | P2 · Governança | Revisão da suficiência das evidências, relatórios de auditoria e vínculos entre riscos, controles e evidências. | Papéis de revisão, metodologia de risco e política de retenção. |
 | P3 · Operação SaaS | PostgreSQL com isolamento reforçado, armazenamento privado de objetos, monitoração e integrações. | P0 validado, estratégia testada de migração e restauração, infraestrutura e requisitos de privacidade. |

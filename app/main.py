@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.background import BackgroundTask
-from . import db, dossie, governanca, inventario, pendencias, revisao_evidencias, verificacao
+from . import db, dossie, governanca, inicio, inventario, pendencias, revisao_evidencias, verificacao
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -23,7 +23,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.10.0'
+VERSION = '0.11.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 
 @asynccontextmanager
@@ -270,6 +270,57 @@ def dashboard(req:Request):
         stages = build_journey(c, org, u['role'])
     next_task = next((stage.tasks[0] for stage in stages if stage.tasks), None)
     return page(req,'dashboard.html',u,nav='dashboard',metrics=metrics,domains=domain,todo=todo,logs=logs,evidence_count=evidence_count,doc_count=doc_count,risk_count=risk_count,next_task=next_task)
+
+
+@app.get('/primeiros-passos')
+def getting_started(req: Request, etapa: str = '', documento: str = ''):
+    u = must_login(req)
+    oid = tenant_id(req, u)
+    if oid is None:
+        return redirect('/clientes')
+    if etapa and etapa not in inicio.STEPS:
+        raise HTTPException(404, detail='Etapa não encontrada.')
+    with db.connect() as c:
+        c.execute('BEGIN')
+        org = c.execute('SELECT * FROM organizations WHERE id=?', (oid,)).fetchone()
+        missing_fields = inicio.missing_profile(org)
+        document_count, pending = inicio.inventory_status(c, oid, db.local_date().isoformat())
+        step = etapa or inicio.starting_step(missing_fields, document_count, pending, u['role'])
+        options = inicio.document_options(c, oid) if step == 'documentos' else {}
+        selected = options.get(documento)
+        linked = inventario.linked_documents(c, oid, selected['item_id']) if selected else ()
+        suggested_task = inicio.next_task(c, org, u['role'], missing_fields, pending) if step == 'proximos-passos' else None
+    if documento and documento not in options:
+        raise HTTPException(404, detail='Tipo de documento não encontrado.')
+    return page(req, 'getting_started.html', u, nav='inicio', step=step, steps=inicio.STEPS,
+                profile_fields=inicio.PROFILE_FIELDS, missing_fields=missing_fields,
+                profile_version=inicio.profile_version(org), profile=org, document_count=document_count,
+                pending_documents=pending[:6], pending_document_count=len(pending),
+                document_options=options, doc_type=documento, selected_document=selected,
+                linked_documents=linked[:3], linked_count=len(linked),
+                suggested_task=suggested_task)
+
+
+@app.post('/primeiros-passos/organizacao')
+def save_starting_profile(req: Request, csrf_field: str = Form(...), profile_version: str = Form(..., max_length=64),
+                          scope: str = Form('', max_length=3000), owner: str = Form('', max_length=120),
+                          approver: str = Form('', max_length=120)):
+    u = must_login(req)
+    must_admin(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        org = c.execute('SELECT * FROM organizations WHERE id=?', (oid,)).fetchone()
+        if inicio.profile_version(org) != profile_version:
+            flash(req, 'Os dados ou o cliente ativo mudaram desde que você abriu a página. Confira o cadastro e tente novamente.', 'error')
+            return redirect('/primeiros-passos?etapa=organizacao')
+        values = (scope.strip(), owner.strip(), approver.strip())
+        if values != (org['scope'], org['owner'], org['approver']):
+            c.execute('UPDATE organizations SET scope=?,owner=?,approver=? WHERE id=?', (*values, oid))
+            db.audit(c, oid, u['id'], 'cliente.configuracao_inicial_salva', 'organizacao')
+    flash(req, 'Dados da empresa salvos.', 'success')
+    return redirect('/primeiros-passos?etapa=documentos')
 
 
 @app.get('/jornada')
@@ -693,24 +744,29 @@ def inventory_page(req: Request, q: str = '', pendentes: bool = False, arquivado
 
 
 @app.get('/inventario/novo')
-def inventory_new(req: Request, item: int | None = None):
+def inventory_new(req: Request, item: int | None = None, origem: str = ''):
     u = must_login(req)
     must_write(u)
     oid = must_org(req, u)
     with db.connect() as c:
         selected = enrich(check_item(c, oid, item)) if item is not None else None
     return page(req, 'inventory_new.html', u, nav='inventario', document={}, item=selected,
-                categories=inventario.CATEGORIES)
+                categories=inventario.CATEGORIES, from_start=origem == 'primeiros-passos')
 
 
 @app.post('/inventario')
 async def inventory_create(req: Request, arquivo: UploadFile = File(...),
                            values: dict = Depends(inventory_form), assessment_id: int | None = Form(None),
-                           csrf_field: str = Form(...)):
+                           csrf_field: str = Form(...), origem: str = Form(''),
+                           starting_org: int | None = Form(None)):
     u = must_login(req)
     must_write(u)
     oid = must_org(req, u)
     csrf(req, csrf_field)
+    from_start = origem == 'primeiros-passos'
+    if from_start and starting_org != oid:
+        flash(req, 'O cliente ativo mudou. Confira a empresa antes de cadastrar o documento.', 'error')
+        return redirect('/primeiros-passos?etapa=documentos')
     with db.connect() as c:
         item = enrich(check_item(c, oid, assessment_id)) if assessment_id is not None else None
     try:
@@ -718,7 +774,7 @@ async def inventory_create(req: Request, arquivo: UploadFile = File(...),
         file_fields, data = await inventory_upload(arquivo)
     except ValueError as error:
         return page(req, 'inventory_new.html', u, nav='inventario', document=values, item=item,
-                    categories=inventario.CATEGORIES, form_error=str(error))
+                    categories=inventario.CATEGORIES, form_error=str(error), from_start=from_start)
     now = db.timestamp('microseconds')
     stored = None
     try:
@@ -746,10 +802,11 @@ async def inventory_create(req: Request, arquivo: UploadFile = File(...),
         if stored:
             stored.unlink(missing_ok=True)
         raise
+    flash(req, 'Documento cadastrado e vinculado como evidência.' if item else 'Documento cadastrado no inventário.', 'success')
+    if from_start:
+        return redirect('/primeiros-passos?etapa=documentos#inventario-inicial')
     if item:
-        flash(req, 'Documento cadastrado e vinculado como evidência.', 'success')
         return redirect(f'/item/{assessment_id}?etapa=evidencias#documentos-vinculados')
-    flash(req, 'Documento cadastrado no inventário.', 'success')
     return redirect(f'/inventario/{did}')
 
 

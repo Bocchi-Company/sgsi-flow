@@ -369,3 +369,32 @@ tr[id^="risco-"]:target { background: #edf2ff; }
 .dossier-panel > div { flex: 1 1 325px; }
 .dossier-panel h2 { margin: 0 0 3px; font-size: 17px; }
 .dossier-panel p { margin: 0; color: #405372; }
+
+.start-panels { display: grid; gap: 16px; }
+.start-panel { padding: 18px 22px; overflow-wrap: anywhere; }
+.start-panel h2 { font-size: 17px; margin: 0 0 5px; }
+.start-panel p { color: #405372; margin: 0 0 10px; }
+.start-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.start-panel-heading p { margin-bottom: 0; }
+.start-field .start-pending { margin-left: 7px; color: #704500; background: #fff3d9; border-radius: 5px; padding: 2px 7px; font-size: 12px; }
+.start-profile { grid-template-columns: minmax(0, 1fr); margin-bottom: 15px; }
+.start-doc-form.form-stack { display: grid; grid-template-columns: minmax(0, 340px) auto; justify-content: start; align-items: end; gap: 10px; }
+.start-doc-form .btn { margin: 0; min-height: 41px; }
+.start-suggestion { margin: 14px 0 0; }
+.start-suggestion p strong { display: inline; margin: 0; }
+.start-suggestion .inventory-actions { align-items: center; margin-top: 10px; }
+.start-other { display: inline-block; margin-top: 12px; }
+.start-doc-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.start-doc-list li { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 5px 12px; border-top: 1px solid var(--line); padding: 9px 0; }
+.start-doc-list p { margin: 2px 0 0; font-size: 13px; }
+.start-navigation { margin-top: 14px; }
+.start-recommendation { margin-bottom: 0; }
+.start-summary { padding-left: 20px; margin: 9px 0 15px; }
+.start-summary li { margin-bottom: 8px; }
+.start-panel :is(a, button, input, select, textarea):focus-visible { outline: 2px solid #314b96; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .start-panel { padding: 15px; }
+  .start-doc-form.form-stack { grid-template-columns: minmax(0, 1fr); }
+  .start-doc-form .btn { justify-self: start; }
+  .start-suggestion a { height: auto; white-space: normal; }
+}

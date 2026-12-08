@@ -9,6 +9,7 @@
 - Perfis: administrador da plataforma, administrador do cliente, colaborador (edição) e visualizador (consulta).
 - Painel de progresso, filtros, responsáveis, prazos e situação de cada requisito.
 - Guia de implementação com próximo passo sugerido, informações a reunir, exemplos de evidências e modelos relacionados.
+- Assistente de primeiros passos com dados da empresa, orientação para aproveitar documentos existentes e sugestões a partir dos registros do cliente.
 - Lista de verificação dos 23 requisitos com registros existentes, pendências, exemplos e links para resolver cada ponto.
 - Pareceres por evidência em cada requisito ou controle, com histórico, autor, orientação para complemento e vínculo à cópia revisada.
 - Dossiê de auditoria em ZIP para administradores, com SoA, evidências aceitas e registros de auditoria, direção e ações.
@@ -79,6 +80,10 @@ uvicorn app.main:app --host 127.0.0.1 --port 8000
 Usar uma `SESSION_SECRET` estável para não invalidar sessões ao reiniciar. O primeiro administrador é criado automaticamente quando o banco está vazio. As credenciais **não são enviadas por e-mail**: o administrador transmite a senha inicial por canal seguro e o usuário pode alterá-la em **Minha conta**.
 
 ## Fluxo recomendado ao cliente
+
+Na **Visão geral**, clique em **Primeiros passos**. O assistente começa na etapa mais útil conforme os dados já registrados. Em **Dados da empresa**, administradores podem preencher o escopo do SGSI, o responsável e quem aprova as decisões. É possível salvar uma parte dos dados e completar o restante depois.
+
+Em **Documentos existentes**, selecione um tipo de arquivo que a empresa já tem. Para uma política de segurança, por exemplo, o assistente indica o requisito **5.2** e oferece a opção de vincular um arquivo já cadastrado ou cadastrar e vincular um novo. Confira se o documento serve ao requisito antes de registrar o vínculo. A seção do inventário mostra arquivos que precisam de vínculo, versão, responsável ou próxima revisão. Em **Próximos passos**, veja o que falta no cadastro ou nos arquivos e abra a ação sugerida. Com os dados iniciais preenchidos, o assistente pode sugerir retomar uma avaliação que já tem evidência.
 
 Abra **Guia de implementação** no menu lateral. A página acompanha escopo e responsabilidades, riscos, Declaração de Aplicabilidade (SoA), práticas e evidências e revisão de documentos. Ela usa as avaliações confirmadas para mostrar o que falta registrar e indica rascunhos disponíveis aos editores. A ordem é sugerida e todas as etapas podem ser abertas. Use **O que reunir** em cada requisito para identificar as informações e os registros que já existem na empresa.
 
@@ -180,4 +185,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.10.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.11.0** · [Changelog e prioridades](CHANGELOG.md)
