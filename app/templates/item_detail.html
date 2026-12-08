@@ -69,6 +69,7 @@
     {% if can_edit %}<span>Situação registrada</span>{% endif %}
     <span class="status-chip status-{{ item.status }} large-chip">{{ item.status|status_name }}</span>
     {% if not is_control %}<a class="text-link" href="/verificacao?q={{ item.code }}">Ver lista deste requisito</a>{% endif %}
+    {% if is_control %}<a class="text-link" href="/riscos?controle={{ item.code }}">Ver riscos relacionados</a>{% endif %}
   </div>
 </header>
 

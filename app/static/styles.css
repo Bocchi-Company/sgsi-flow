@@ -398,3 +398,19 @@ tr[id^="risco-"]:target { background: #edf2ff; }
   .start-doc-form .btn { justify-self: start; }
   .start-suggestion a { height: auto; white-space: normal; }
 }
+
+.risk-comparison { display: flex; align-items: stretch; flex-wrap: wrap; gap: 8px; }
+.risk-comparison > div { min-width: 112px; padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+.risk-comparison span, .risk-comparison strong { display: block; }
+.risk-comparison span { color: #405372; font-size: 12px; }
+.risk-comparison strong { color: #243e85; font-size: 17px; }
+.risk-navigation { margin-bottom: 16px; }
+.risk-panel:target { border-color: #8fa9ee; }
+.risk-panel p { color: #405372; }
+.risk-panel .assessment-review { margin: 9px 0 12px; }
+.risk-controls-list { margin: 5px 0 10px; padding-left: 18px; }
+.risk-controls-list small { margin-left: 5px; color: #405372; }
+.risk-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
+.risk-history > summary { cursor: pointer; font-weight: 700; }
+.risk-history .governance-record { margin-top: 10px; }
+.risk-panel :is(input, select, textarea):focus-visible { outline: 2px solid #314b96; outline-offset: 2px; }

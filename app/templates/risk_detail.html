@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+{% from "_governance_forms.html" import version_picker, version_link %}
+{% block title %}{{ risk.title }} · Gestão de riscos{% endblock %}
+{% block content %}
+{% set can_edit = user.role != 'viewer' %}
+{% set can_decide = user.role in ('admin', 'platform') %}
+{% set risk_url = '/riscos/' ~ risk.id %}
+{% macro score_field(name, title) %}
+<div>
+  <label for="residual-{{ name }}">{{ title }}</label>
+  <select id="residual-{{ name }}" name="{{ name }}" required>
+    <option value="">Selecione uma nota</option>
+    {% for n in range(1, 6) %}<option value="{{ n }}">{{ n }}</option>{% endfor %}
+  </select>
+</div>
+{% endmacro %}
+
+<div class="breadcrumb"><a href="/riscos">Gestão de riscos</a></div>
+<header class="page-heading">
+  <div>
+    <h1>{{ risk.title }}</h1>
+    <p>{{ risk.asset or 'Ativo ou processo a informar' }} · {{ risk_statuses[risk.status] }}</p>
+  </div>
+  <div class="risk-comparison" aria-label="Comparação das avaliações">
+    <div><span>Avaliação inicial</span><strong>{{ risk.probability * risk.impact }}/25</strong></div>
+    <div><span>Risco residual</span><strong>{{ ((current.probability * current.impact) ~ '/25') if current else 'A avaliar' }}</strong></div>
+  </div>
+</header>
+<nav class="inventory-actions risk-navigation" aria-label="Etapas de tratamento">
+  <a class="btn btn-outline" href="#plano">Plano de tratamento</a>
+  <a class="btn btn-outline" href="#residual">Risco residual</a>
+  <a class="btn btn-outline" href="#decisao">Decisão do proprietário</a>
+</nav>
+
+<section class="panel governance-panel risk-panel" id="plano" aria-labelledby="plan-heading">
+  <h2 id="plan-heading">Plano de tratamento</h2>
+  <dl class="assessment-review">
+    <div><dt>Tratamento</dt><dd>{{ treatments[risk.treatment] }}</dd></div>
+    <div><dt>Responsável pelo risco</dt><dd>{{ risk.owner or 'A informar' }}</dd></div>
+    <div><dt>Data-alvo</dt><dd>{{ risk.due_date|date_br if risk.due_date else 'A informar' }}</dd></div>
+    {% if risk.threat %}<div><dt>Ameaça ou vulnerabilidade</dt><dd>{{ risk.threat }}</dd></div>{% endif %}
+    <div class="review-wide"><dt>O que será feito</dt><dd class="risk-copy">{{ risk.action_plan or 'Registre as medidas previstas e como o resultado será verificado.' }}</dd></div>
+  </dl>
+  <h3>Controles relacionados na SoA</h3>
+  {% if controls %}
+  <ul class="risk-controls-list">
+    {% for control in controls %}
+    <li><a class="text-link" href="/item/{{ control.id }}">{{ control.item_code }} · {{ control.title }}</a> <small>{{ control.applicable|app_name }}</small></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p>Nenhum controle da SoA vinculado ao plano.</p>{% endif %}
+  {% if can_edit %}
+  <details class="governance-disclosure"{% if not risk.action_plan or not risk.owner %} open{% endif %}>
+    <summary>Editar plano de tratamento</summary>
+    <form method="post" action="{{ risk_url }}/plano" class="form-stack assessment-form">
+      <input type="hidden" name="csrf_field" value="{{ csrf }}">
+      <input type="hidden" name="revision" value="{{ risk.treatment_revision }}">
+      <div class="input-grid">
+        <div>
+          <label for="plan-treatment">Tipo de tratamento</label>
+          <select id="plan-treatment" name="treatment">{% for key, label in treatments.items() %}<option value="{{ key }}"{% if key == risk.treatment %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        </div>
+        <div><label for="plan-owner">Responsável pelo risco</label><input id="plan-owner" name="owner" value="{{ risk.owner }}" maxlength="150"></div>
+      </div>
+      <div>
+        <label for="plan-codes">Códigos dos controles da SoA</label>
+        <input id="plan-codes" name="codes" value="{{ risk.control_codes }}" maxlength="1000" aria-describedby="plan-codes-help">
+        <small class="field-help" id="plan-codes-help">Informe os códigos separados por vírgulas. <a class="text-link" href="/itens/controle">Consultar controles do Anexo A</a></small>
+      </div>
+      <div><label for="plan-action">Plano de ação</label><textarea id="plan-action" name="action_plan" rows="4" maxlength="3000">{{ risk.action_plan }}</textarea></div>
+      <div><label for="plan-date">Data-alvo</label><input id="plan-date" name="due_date" type="date" value="{{ risk.due_date }}"></div>
+      {% if current %}<p class="field-help">Ao alterar o plano, avalie o risco residual novamente. A avaliação anterior fica no histórico.</p>{% endif %}
+      <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar plano</button></div>
+    </form>
+  </details>
+  {% endif %}
+</section>
+<section class="panel governance-panel risk-panel" id="residual" aria-labelledby="residual-heading">
+  <h2 id="residual-heading">Avaliar o risco residual</h2>
+  <p>Use os critérios de probabilidade e impacto da empresa para avaliar o que ainda pode acontecer depois das medidas adotadas.</p>
+  {% if current %}
+  <dl class="assessment-review">
+    <div><dt>Probabilidade residual</dt><dd>{{ current.probability }}/5</dd></div>
+    <div><dt>Impacto residual</dt><dd>{{ current.impact }}/5</dd></div>
+    <div><dt>Avaliado em</dt><dd>{{ current.evaluated_at|datetime_br }}{% if current.evaluator %} · {{ current.evaluator }}{% endif %}</dd></div>
+    <div class="review-wide"><dt>O que foi verificado</dt><dd class="risk-copy">{{ current.verification }}</dd></div>
+  </dl>
+  {{ version_link(version_by_id.get(current.evidence_version_id), 'Baixar evidência avaliada') }}
+  {% else %}
+  <p>{{ 'Registre a avaliação para o plano atual.' if history else 'A avaliação residual ainda precisa ser registrada.' }}</p>
+  {% endif %}
+  {% if can_edit %}
+  {% if risk.action_plan.strip() and risk.owner.strip() %}
+  <details class="governance-disclosure"{% if not current %} open{% endif %}>
+    <summary>{{ 'Registrar nova avaliação residual' if current else 'Registrar avaliação residual' }}</summary>
+    <form method="post" action="{{ risk_url }}/risco-residual" class="form-stack assessment-form">
+      <input type="hidden" name="csrf_field" value="{{ csrf }}">
+      <input type="hidden" name="revision" value="{{ risk.treatment_revision }}">
+      <input type="hidden" name="previous_review" value="{{ current.id if current else 0 }}">
+      <input type="hidden" name="previous_decision" value="{{ current.decision if current else '' }}">
+      <div class="input-grid">
+        {{ score_field('probability', 'Probabilidade residual') }}
+        {{ score_field('impact', 'Impacto residual') }}
+      </div>
+      <div>
+        <label for="residual-verification">O que foi verificado?</label>
+        <textarea id="residual-verification" name="verification" rows="4" maxlength="4000" required aria-describedby="residual-help"></textarea>
+        <small class="field-help" id="residual-help">Descreva as medidas em uso, como foram verificadas e o que ainda pode dar errado.</small>
+      </div>
+      {{ version_picker('evidence_version_id', 'Evidência da verificação', none, versions, 'residual') }}
+      <a class="text-link" href="/inventario">Consultar inventário de documentos</a>
+      <div class="form-actions"><button type="submit" class="btn btn-primary">Salvar avaliação residual</button></div>
+    </form>
+  </details>
+  {% else %}<p><a class="text-link" href="#plano">Informe o plano de ação e o responsável pelo risco</a> para continuar.</p>{% endif %}
+  {% endif %}
+</section>
+<section class="panel governance-panel risk-panel" id="decisao" aria-labelledby="decision-heading">
+  <h2 id="decision-heading">Decisão do proprietário</h2>
+  {% if not current %}
+  <p><a class="text-link" href="#residual">Registre a avaliação residual</a> para documentar a decisão sobre o plano e o risco que permanece.</p>
+  {% elif current.decision %}
+  <h3>{{ decisions[current.decision] }}</h3>
+  <dl class="assessment-review">
+    <div><dt>Quem decidiu</dt><dd>{{ current.decision_owner }}</dd></div>
+    <div><dt>Data da decisão</dt><dd>{{ current.decision_on|date_br }}</dd></div>
+    <div><dt>Registrado por</dt><dd>{{ current.recorder }}</dd></div>
+    <div class="review-wide"><dt>Justificativa</dt><dd class="risk-copy">{{ current.justification }}</dd></div>
+  </dl>
+  {% if current.decision == 'reavaliar' %}<a class="btn btn-outline" href="#plano">Rever o plano de tratamento</a>{% endif %}
+  {% else %}
+  <p>O proprietário do risco decide se aprova o plano e aceita o risco residual ou se é preciso reavaliar o tratamento.</p>
+  {% if can_decide %}
+  <form method="post" action="{{ risk_url }}/decisao" class="form-stack assessment-form">
+    <input type="hidden" name="csrf_field" value="{{ csrf }}">
+    <input type="hidden" name="review_id" value="{{ current.id }}">
+    <div><label for="decision-value">Decisão</label>
+      <select id="decision-value" name="decision" required>
+        <option value="">Selecione uma decisão</option>
+        <option value="aceito">Aprovar plano e aceitar risco residual</option>
+        <option value="reavaliar">Solicitar reavaliação do tratamento</option>
+      </select>
+    </div>
+    <div class="input-grid">
+      <div><label for="decision-owner">Nome de quem decidiu</label><input id="decision-owner" name="decision_owner" maxlength="150" required></div>
+      <div><label for="decision-date">Data da decisão</label><input id="decision-date" name="decision_on" type="date" max="{{ today }}" value="{{ today }}" required></div>
+    </div>
+    <div><label for="decision-reason">Justificativa</label><textarea id="decision-reason" name="justification" rows="4" maxlength="4000" required></textarea></div>
+    <div class="form-actions"><button type="submit" class="btn btn-primary">Registrar decisão</button></div>
+  </form>
+  {% else %}<p>Um administrador registra a decisão do proprietário.</p>{% endif %}
+  {% endif %}
+</section>
+
+{% set prior = history|rejectattr('id', 'equalto', current.id if current else 0)|list %}
+{% if prior %}
+<details class="panel governance-panel risk-panel risk-history">
+  <summary>Histórico de avaliações e decisões</summary>
+  {% for review in prior %}
+  <article class="governance-record">
+    <h3>{{ review.probability * review.impact }}/25 · {{ decisions.get(review.decision, 'Avaliação sem decisão') }}</h3>
+    <p class="governance-meta">{{ review.evaluated_at|datetime_br }}{% if review.evaluator %} · {{ review.evaluator }}{% endif %}</p>
+    <p class="risk-copy"><strong>Plano avaliado</strong> · {{ treatments[review.treatment] }} · {{ review.owner }}{% if review.control_codes %} · {{ review.control_codes }}{% endif %}</p>
+    <p class="risk-copy">{{ review.action_plan }}</p>
+    <p class="risk-copy"><strong>Verificação</strong> · {{ review.verification }}</p>
+    {% if review.decision %}<p class="risk-copy"><strong>Decisão</strong> · {{ review.decision_owner }} · {{ review.decision_on|date_br }} · {{ review.justification }}</p>{% endif %}
+    {{ version_link(version_by_id.get(review.evidence_version_id), 'Baixar evidência avaliada') }}
+  </article>
+  {% endfor %}
+</details>
+{% endif %}
+{% endblock %}

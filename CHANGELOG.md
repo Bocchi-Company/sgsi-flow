@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0
+
+- Gestão do tratamento com plano, controles da SoA, avaliação de risco residual e evidência vinculada a uma versão do inventário.
+- Decisão do proprietário com data, justificativa, histórico e acompanhamento na fila de pendências.
+- Referências de riscos na SoA em Word. A migração 6 preserva os riscos existentes no volume Docker.
+
 ## 0.11.0
 
 - Assistente de primeiros passos acessível pela visão geral e pelo guia, com etapas para completar os dados da empresa, aproveitar arquivos existentes e abrir a ação sugerida.

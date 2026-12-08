@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.background import BackgroundTask
-from . import db, dossie, governanca, inicio, inventario, pendencias, revisao_evidencias, verificacao
+from . import db, dossie, governanca, inicio, inventario, pendencias, revisao_evidencias, riscos, verificacao
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -23,7 +23,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.11.0'
+VERSION = '0.12.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 
 @asynccontextmanager
@@ -1120,17 +1120,20 @@ def soa_controls(c, oid):
                     WHERE e.org_id=a.org_id AND e.assessment_id=a.id) evidence_count
         FROM assessments a WHERE a.org_id=? AND a.item_kind='controle' ORDER BY a.id
     ''', (oid,))]
+    links = riscos.soa_links(c, oid)
     for r in rows:
         r['applicable_label']=APPLICABLE.get(r['applicable'],'-')
         r['status_label']=STATUSES.get(r['status'],'-')
+        r['linked_risks'] = links[r['item_code']]
     return rows
 
 
 @app.post('/exportar/soa')
 def export_soa(req:Request,csrf_field:str=Form(...)):
     u=must_login(req);must_write(u);oid=must_org(req,u);csrf(req,csrf_field)
-    org=org_row(oid)
     with db.connect() as c:
+        c.execute('BEGIN')
+        org = c.execute('SELECT * FROM organizations WHERE id=?', (oid,)).fetchone()
         rows = soa_controls(c, oid)
     count=sum(r['applicable']=='a_definir' or not r['applicability_reason'].strip() for r in rows)
     dest=db.STORAGE_PATH/f'org-{oid}'/'documents'
@@ -1145,19 +1148,23 @@ def export_soa(req:Request,csrf_field:str=Form(...)):
     return redirect('/documentos')
 
 @app.get('/riscos')
-def risks_page(req:Request):
+def risks_page(req: Request, controle: str = ''):
     u=must_login(req);oid=must_org(req,u)
     with db.connect() as c:
-        risks=[dict(x) for x in c.execute('SELECT * FROM risks WHERE org_id=? ORDER BY (probability*impact) DESC,id DESC',(oid,)).fetchall()]
-    for r in risks:r['score']=r['probability']*r['impact']
-    return page(req,'risks.html',u,nav='riscos',risks=risks)
+        risks = riscos.list_risks(c, oid)
+    if controle:
+        if not riscos.known_controls([controle]):
+            raise HTTPException(404, detail='Controle não encontrado.')
+        risks = [risk for risk in risks if controle in riscos.control_codes(risk['control_codes'])]
+    return page(req, 'risks.html', u, nav='riscos', risks=risks, selected_control=controle,
+                treatments=riscos.TREATMENTS, risk_statuses=riscos.STATUSES, decisions=riscos.DECISIONS)
 
 @app.post('/riscos')
 def add_risk(req:Request,title:str=Form(...),asset:str=Form(''),threat:str=Form(''),probability:int=Form(...),
     impact:int=Form(...),treatment:str=Form(...),control_codes:str=Form(''),action_plan:str=Form(''),owner:str=Form(''),
     due_date:str=Form(''),csrf_field:str=Form(...)):
     u=must_login(req);must_write(u);oid=must_org(req,u);csrf(req,csrf_field)
-    if not title.strip() or probability not in range(1,6) or impact not in range(1,6) or treatment not in ('mitigar','aceitar','evitar','transferir'):
+    if not title.strip() or probability not in range(1,6) or impact not in range(1,6) or treatment not in riscos.TREATMENTS:
         raise HTTPException(400)
     if due_date:
         try:date.fromisoformat(due_date)
@@ -1167,17 +1174,149 @@ def add_risk(req:Request,title:str=Form(...),asset:str=Form(''),threat:str=Form(
           VALUES (?,?,?,?,?,?,?,?,?,?,?,?)''',(oid,title.strip()[:200],asset[:300],threat[:500],probability,impact,treatment,
              control_codes[:500],action_plan[:3000],owner[:150],due_date,db.timestamp()))
         db.audit(c,oid,u['id'],'risco.criado',f'risco:{cur.lastrowid}',title[:200])
-    flash(req,'Risco registrado. A pontuação é preliminar e requer critérios formalizados.','success')
-    return redirect('/riscos')
+    flash(req, 'Risco registrado. Confira o plano de tratamento para seguir.', 'success')
+    return redirect(f'/riscos/{cur.lastrowid}')
+
+
+def risk_or_404(conn, oid, risk_id):
+    risk = conn.execute('SELECT * FROM risks WHERE org_id=? AND id=?', (oid, risk_id)).fetchone()
+    if not risk:
+        raise HTTPException(404, detail='Risco não encontrado neste cliente.')
+    return risk
+
+
+@app.get('/riscos/{risk_id}')
+def risk_detail(req: Request, risk_id: int):
+    u = must_login(req)
+    oid = must_org(req, u)
+    with db.connect() as c:
+        c.execute('BEGIN')
+        risk = risk_or_404(c, oid, risk_id)
+        history = riscos.reviews(c, oid, risk_id)
+        current = riscos.current_review(history, risk)
+        controls = riscos.linked_controls(c, oid, risk['control_codes'])
+        versions = governanca.versions_for_link(c, oid)
+    return page(req, 'risk_detail.html', u, nav='riscos', risk=risk, history=history, current=current,
+                controls=controls, versions=versions, version_by_id={version['id']: version for version in versions},
+                treatments=riscos.TREATMENTS, risk_statuses=riscos.STATUSES, decisions=riscos.DECISIONS,
+                today=db.local_date().isoformat())
+
+
+@app.post('/riscos/{risk_id}/plano')
+def save_risk_plan(req: Request, risk_id: int, revision: int = Form(...), csrf_field: str = Form(...),
+                   treatment: str = Form(...), codes: str = Form('', max_length=1000),
+                   action_plan: str = Form('', max_length=3000), owner: str = Form('', max_length=150),
+                   due_date: str = Form('', max_length=10)):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    target = f'/riscos/{risk_id}#plano'
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        risk = risk_or_404(c, oid, risk_id)
+        if risk['treatment_revision'] != revision:
+            flash(req, 'O plano foi atualizado em outra sessão. Confira o plano atual antes de salvar.', 'error')
+            return redirect(target)
+        parsed = riscos.control_codes(codes)
+        if treatment not in riscos.TREATMENTS or (due_date and not governanca.is_date(due_date)):
+            flash(req, 'Confira a decisão de tratamento e a data-alvo.', 'error')
+            return redirect(target)
+        if parsed != riscos.known_controls(parsed):
+            flash(req, 'Use códigos existentes na lista de controles, como A.5.15, separados por vírgula.', 'error')
+            return redirect(target)
+        fields = (treatment, ', '.join(parsed), action_plan.strip(), owner.strip(), due_date)
+        if fields != (risk['treatment'], ', '.join(riscos.control_codes(risk['control_codes'])),
+                      risk['action_plan'], risk['owner'], risk['due_date']):
+            c.execute('''UPDATE risks SET treatment=?,control_codes=?,action_plan=?,owner=?,due_date=?,
+                         treatment_revision=treatment_revision+1,status='em_tratamento',updated_at=?
+                         WHERE org_id=? AND id=?''', (*fields, db.timestamp(), oid, risk_id))
+            db.audit(c, oid, u['id'], 'risco.plano_atualizado', f'risco:{risk_id}')
+    flash(req, 'Plano de tratamento salvo.', 'success')
+    return redirect(target)
+
+
+@app.post('/riscos/{risk_id}/risco-residual')
+def evaluate_residual_risk(req: Request, risk_id: int, revision: int = Form(...), previous_review: int = Form(...),
+                           probability: int = Form(..., ge=1, le=5), impact: int = Form(..., ge=1, le=5),
+                           verification: str = Form(..., max_length=4000),
+                           evidence_version_id: int | None = Form(None), csrf_field: str = Form(...),
+                           previous_decision: str = Form('')):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    target = f'/riscos/{risk_id}#residual'
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        risk = risk_or_404(c, oid, risk_id)
+        current = riscos.current_review(riscos.reviews(c, oid, risk_id), risk)
+        if (risk['treatment_revision'] != revision or (current['id'] if current else 0) != previous_review
+                or (current['decision'] if current else '') != previous_decision):
+            flash(req, 'O plano ou a avaliação foi atualizado em outra sessão. Confira os dados atuais.', 'error')
+            return redirect(target)
+        if not risk['action_plan'].strip() or not risk['owner'].strip() or not verification.strip():
+            flash(req, 'Informe o plano, o responsável pelo risco e o que foi verificado antes de avaliar o risco residual.', 'error')
+            return redirect(target)
+        check_governance_version(c, oid, evidence_version_id)
+        review = c.execute('''
+            INSERT INTO risk_reviews (org_id,risk_id,treatment_revision,probability,impact,verification,
+                evidence_version_id,treatment,control_codes,action_plan,owner,evaluated_at,evaluated_by)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+        ''', (oid, risk_id, revision, probability, impact, verification.strip(), evidence_version_id,
+              risk['treatment'], risk['control_codes'], risk['action_plan'], risk['owner'], db.timestamp(), u['id']))
+        c.execute("UPDATE risks SET status='em_tratamento',updated_at=? WHERE org_id=? AND id=?",
+                  (db.timestamp(), oid, risk_id))
+        db.audit(c, oid, u['id'], 'risco.residual_avaliado', f'risco:{risk_id}', f'avaliacao:{review.lastrowid}')
+    flash(req, 'Risco residual avaliado. Registre a decisão do proprietário do risco.', 'success')
+    return redirect(f'/riscos/{risk_id}#decisao')
+
+
+@app.post('/riscos/{risk_id}/decisao')
+def save_risk_decision(req: Request, risk_id: int, review_id: int = Form(...), decision: str = Form(...),
+                       decision_owner: str = Form(..., max_length=150), decision_on: str = Form(..., max_length=10),
+                       justification: str = Form(..., max_length=4000), csrf_field: str = Form(...)):
+    u = must_login(req)
+    must_admin(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    target = f'/riscos/{risk_id}#decisao'
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        risk = risk_or_404(c, oid, risk_id)
+        current = riscos.current_review(riscos.reviews(c, oid, risk_id), risk)
+        if not current or current['id'] != review_id or current['decision']:
+            flash(req, 'A avaliação mudou ou já recebeu uma decisão. Confira o registro atual.', 'error')
+            return redirect(target)
+        if (decision not in riscos.DECISIONS or not decision_owner.strip() or not justification.strip()
+                or not governanca.is_date(decision_on) or decision_on > db.local_date().isoformat()):
+            flash(req, 'Informe a decisão, o nome de quem decidiu, a data e a justificativa.', 'error')
+            return redirect(target)
+        c.execute('''UPDATE risk_reviews SET decision=?,decision_owner=?,decision_on=?,justification=?,
+                     recorded_at=?,recorded_by=? WHERE org_id=? AND risk_id=? AND id=?''',
+                  (decision, decision_owner.strip(), decision_on, justification.strip(),
+                   db.timestamp(), u['id'], oid, risk_id, review_id))
+        c.execute('UPDATE risks SET status=?,updated_at=? WHERE org_id=? AND id=?',
+                  ('tratado' if decision == 'aceito' else 'em_tratamento', db.timestamp(), oid, risk_id))
+        db.audit(c, oid, u['id'], 'risco.decisao_registrada', f'risco:{risk_id}', f'avaliacao:{review_id} {decision}')
+    flash(req, 'Decisão do proprietário registrada.', 'success')
+    return redirect(target)
+
 
 @app.post('/riscos/{risk_id}/status')
 def risk_status(req:Request,risk_id:int,status:str=Form(...),csrf_field:str=Form(...)):
     u=must_login(req);must_write(u);oid=must_org(req,u);csrf(req,csrf_field)
-    if status not in ('aberto','em_tratamento','tratado'):raise HTTPException(400)
+    if status not in riscos.STATUSES:raise HTTPException(400)
     with db.connect() as c:
-        r=c.execute('SELECT id FROM risks WHERE id=? AND org_id=?',(risk_id,oid)).fetchone()
-        if not r:raise HTTPException(404)
-        c.execute('UPDATE risks SET status=?,updated_at=? WHERE id=? AND org_id=?',(status,db.timestamp(),risk_id,oid))
+        c.execute('BEGIN IMMEDIATE')
+        risk = risk_or_404(c, oid, risk_id)
+        current = riscos.current_review(riscos.reviews(c, oid, risk_id), risk)
+        if status == 'tratado' and current and current['decision'] != 'aceito':
+            flash(req, 'Registre a decisão do proprietário para concluir este tratamento.', 'error')
+            return redirect(f'/riscos/{risk_id}#decisao')
+        reopen = int(status != 'tratado' and current is not None and current['decision'] == 'aceito')
+        c.execute('UPDATE risks SET status=?,updated_at=?,treatment_revision=treatment_revision+? WHERE id=? AND org_id=?',
+                  (status, db.timestamp(), reopen, risk_id, oid))
         db.audit(c,oid,u['id'],'risco.atualizado',f'risco:{risk_id}',status)
     return redirect('/riscos')
 

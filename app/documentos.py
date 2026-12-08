@@ -313,6 +313,18 @@ def generate_soa(org,items,outpath):
         for c,value in zip(cells,[row['code']+' '+row['title'],row['applicable_label'],row['applicability_reason'] or 'Pendente de justificativa',row['status_label'],str(row['evidence_count'])]):
             c.text=value
     for t in doc.tables:set_table_style(t,[7.3,2.6,9.4,3.2,2.8])
+    linked_controls = [row for row in items if row.get('linked_risks')]
+    if linked_controls:
+        add_safe_heading(doc, 'Riscos relacionados aos controles', 2)
+        for row in linked_controls:
+            add_safe_heading(doc, f"{row['code']} {row['title']}", 3)
+            for risk in row['linked_risks']:
+                parts = [risk['title'], risk['status']]
+                if risk['residual_score'] is not None:
+                    parts.extend((f"Risco residual {risk['residual_score']}/25", risk['decision']))
+                if risk['decision_on']:
+                    parts.extend((risk['decision_owner'], date.fromisoformat(risk['decision_on']).strftime('%d/%m/%Y')))
+                doc.add_paragraph(' · '.join(parts))
     outpath.parent.mkdir(parents=True,exist_ok=True)
     doc.save(outpath)
     return outpath

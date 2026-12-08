@@ -130,6 +130,8 @@ def has_history(conn, oid, document_id):
             UNION ALL
             SELECT 1 FROM assessment_evidence_reviews r WHERE r.org_id=v.org_id AND r.version_id=v.id
             UNION ALL
+            SELECT 1 FROM risk_reviews r WHERE r.org_id=v.org_id AND r.evidence_version_id=v.id
+            UNION ALL
             SELECT 1 FROM internal_audits a WHERE a.org_id=v.org_id AND a.report_version_id=v.id
             UNION ALL
             SELECT 1 FROM audit_findings f WHERE f.org_id=v.org_id AND f.evidence_version_id=v.id

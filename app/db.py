@@ -352,6 +352,36 @@ MIGRATIONS = {
             JOIN inventory_documents d ON d.org_id=l.org_id AND d.id=l.document_id
             JOIN inventory_current_versions v ON v.org_id=l.org_id AND v.document_id=l.document_id;
     ''',
+    6: '''
+        ALTER TABLE risks ADD COLUMN treatment_revision INTEGER NOT NULL DEFAULT 1;
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_risks_org_id ON risks(org_id,id);
+        CREATE TABLE IF NOT EXISTS risk_reviews (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            org_id INTEGER NOT NULL,
+            risk_id INTEGER NOT NULL,
+            treatment_revision INTEGER NOT NULL,
+            probability INTEGER NOT NULL CHECK (probability BETWEEN 1 AND 5),
+            impact INTEGER NOT NULL CHECK (impact BETWEEN 1 AND 5),
+            verification TEXT NOT NULL,
+            evidence_version_id INTEGER,
+            treatment TEXT NOT NULL,
+            control_codes TEXT NOT NULL,
+            action_plan TEXT NOT NULL,
+            owner TEXT NOT NULL,
+            evaluated_at TEXT NOT NULL,
+            evaluated_by INTEGER NOT NULL REFERENCES users(id),
+            decision TEXT NOT NULL DEFAULT '' CHECK (decision IN ('','aceito','reavaliar')),
+            decision_owner TEXT NOT NULL DEFAULT '',
+            decision_on TEXT NOT NULL DEFAULT '',
+            justification TEXT NOT NULL DEFAULT '',
+            recorded_at TEXT NOT NULL DEFAULT '',
+            recorded_by INTEGER REFERENCES users(id),
+            FOREIGN KEY (org_id,risk_id) REFERENCES risks(org_id,id) ON DELETE CASCADE,
+            FOREIGN KEY (org_id,evidence_version_id) REFERENCES inventory_versions(org_id,id) ON DELETE RESTRICT
+        );
+        CREATE INDEX IF NOT EXISTS idx_risk_reviews_risk ON risk_reviews(org_id,risk_id,treatment_revision,id);
+        CREATE INDEX IF NOT EXISTS idx_risk_reviews_evidence ON risk_reviews(org_id,evidence_version_id);
+    ''',
 }
 
 

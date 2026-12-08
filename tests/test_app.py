@@ -258,7 +258,7 @@ def test_draft_migration_preserves_legacy_assessments(ctx, monkeypatch, tmp_path
     db.init_db()
     db.init_db()
     with db.connect() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 5
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 6
         assert conn.execute("SELECT implementation FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()[0] == 'Registro pré-existente'
         assert conn.execute('SELECT COUNT(*) FROM assessments WHERE org_id=?', (oid,)).fetchone()[0] == 116
         assert conn.execute('SELECT COUNT(*) FROM assessment_drafts').fetchone()[0] == 0
@@ -664,7 +664,7 @@ def test_inventory_migration_imports_existing_copy_without_adding_confirmations(
     db.init_db()
     db.init_db()
     with db.connect() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 5
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 6
         revision = conn.execute('SELECT * FROM inventory_versions WHERE org_id=? AND document_id=?', (oid, did)).fetchone()
         assert revision['revision'] == 1 and revision['version'] == '2.0'
         assert revision['created_by'] is None and revision['storage_name'] == 'legado.txt'
@@ -1397,3 +1397,143 @@ def test_getting_started_uses_active_organization_and_existing_roles(ctx):
         with db.connect() as conn:
             assert conn.execute('SELECT COUNT(*) FROM inventory_documents WHERE title=?',
                                 ('Arquivo de outro cliente',)).fetchone()[0] == 0
+
+
+def test_risk_residual_decision_soa_and_history(ctx):
+    from app.main import app
+
+    _, db, _ = ctx
+    today = db.local_date().isoformat()
+    with TestClient(app) as client:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Organização de tratamento de riscos')
+        result = client.post('/riscos', data={
+            'csrf_field': csrf, 'title': 'Conta ativa após desligamento', 'asset': 'Diretório corporativo',
+            'probability': 4, 'impact': 5, 'treatment': 'mitigar',
+        }, follow_redirects=False)
+        url = result.headers['location']
+        detail = client.get(url)
+        assert detail.status_code == 200 and '20/25' in detail.text
+        incomplete = {'csrf_field': csrf, 'revision': 1, 'previous_review': 0, 'probability': 2, 'impact': 3,
+                      'verification': 'Registros de desligamento verificados.'}
+        assert 'Informe o plano, o responsável pelo risco' in client.post(url + '/risco-residual', data=incomplete).text
+        plan = {'csrf_field': csrf, 'revision': 1, 'treatment': 'mitigar', 'codes': 'A.5.18',
+                'action_plan': 'Conferir a revogação de contas na lista de desligamentos.',
+                'owner': 'Responsável de acessos', 'due_date': today}
+        assert 'Use códigos existentes' in client.post(url + '/plano', data={**plan, 'codes': 'A.99.99'}).text
+        saved_plan = client.post(url + '/plano', data=plan)
+        assert 'Plano de tratamento salvo' in saved_plan.text and 'A.5.18' in saved_plan.text
+        assert 'O plano foi atualizado' in client.post(url + '/plano', data=plan).text
+
+        payload = b'Comprovacao de revogacao da conta.'
+        evidence = client.post('/inventario', data={'csrf_field': csrf, 'title': 'Amostra de revogação',
+                                                   'category': 'Registro', 'version': '1.0'},
+                               files={'arquivo': ('revogacao.txt', payload)}, follow_redirects=False)
+        doc_path = evidence.headers['location']
+        with db.connect() as conn:
+            version = conn.execute('SELECT id FROM inventory_versions WHERE document_id=?',
+                                   (doc_path.rsplit('/', 1)[1],)).fetchone()[0]
+        evaluation = {**incomplete, 'revision': 2, 'evidence_version_id': version}
+        evaluated = client.post(url + '/risco-residual', data=evaluation)
+        assert '6/25' in evaluated.text and 'Risco residual avaliado' in evaluated.text
+        assert 'O plano ou a avaliação foi atualizado' in client.post(url + '/risco-residual', data=evaluation).text
+        review_id = field_value(evaluated.text, 'review_id')
+        proof = f'{doc_path}/versoes/{version}/baixar'
+        assert proof in evaluated.text and client.get(proof).content == payload
+        assert 'Aguardando decisão' in client.get('/pendencias?q=conta+ativa').text
+        assert 'Registre a decisão do proprietário' in client.post(url + '/status', data={
+            'csrf_field': csrf, 'status': 'tratado',
+        }).text
+
+        decision = {'csrf_field': csrf, 'review_id': review_id, 'decision': 'aceito',
+                    'decision_owner': 'Marina da Segurança', 'decision_on': today,
+                    'justification': 'A equipe confere as revogações e registra as exceções.'}
+        assert client.post(url + '/decisao', data={**decision, 'csrf_field': 'inválido'}).status_code == 403
+        invalid = client.post(url + '/decisao', data={**decision, 'decision_on': '2099-01-01'})
+        assert 'Informe a decisão, o nome de quem decidiu' in invalid.text
+        accepted = client.post(url + '/decisao', data=decision)
+        assert 'Risco residual aceito' in accepted.text and decision['decision_owner'] in accepted.text
+        assert 'Nenhuma pendência encontrada' in client.get('/pendencias?q=conta+ativa').text
+        assert 'já recebeu uma decisão' in client.post(url + '/decisao', data=decision).text
+        assert 'O plano ou a avaliação foi atualizado' in client.post(url + '/risco-residual', data={
+            **evaluation, 'previous_review': review_id,
+        }).text
+        assert 'Conta ativa após desligamento' in client.get('/riscos?controle=A.5.18').text
+        assert 'Conta ativa após desligamento' not in client.get('/riscos?controle=A.5.1').text
+
+        client.post('/exportar/soa', data={'csrf_field': csrf})
+        with db.connect() as conn:
+            doc_id = conn.execute("SELECT id FROM generated_documents WHERE template_id='SOA' ORDER BY id DESC LIMIT 1").fetchone()[0]
+        soa = Document(io.BytesIO(client.get(f'/documentos/{doc_id}/baixar').content))
+        report = '\n'.join(p.text for p in soa.paragraphs)
+        assert 'Riscos relacionados aos controles' in report and 'A.5.18' in report and 'Risco residual 6/25' in report
+        assert decision['decision_owner'] in report
+
+        archived = client.post(doc_path + '/excluir', data={'csrf_field': csrf})
+        assert 'Documento arquivado' in archived.text
+        assert client.get(proof).content == payload
+        reopened = client.post(url + '/plano', data={**plan, 'revision': 2, 'action_plan': 'Aumentar a amostra verificada.'})
+        assert 'Registre a avaliação para o plano atual.' in reopened.text
+        assert 'Histórico de avaliações e decisões' in reopened.text and decision['justification'] in reopened.text
+        assert proof in reopened.text and 'Em tratamento' in client.get('/pendencias?q=conta+ativa').text
+        new_review = client.post(url + '/risco-residual', data={**incomplete, 'revision': 3})
+        assert field_value(new_review.text, 'review_id') != review_id
+        rework = client.post(url + '/decisao', data={
+            **decision, 'review_id': field_value(new_review.text, 'review_id'), 'decision': 'reavaliar',
+            'justification': 'Amplie a amostra antes de decidir.',
+        })
+        assert 'Tratamento a reavaliar' in rework.text and 'Tratamento a reavaliar' in client.get('/pendencias?q=conta+ativa').text
+
+
+def test_risk_reviews_enforce_tenant_and_role(ctx):
+    from app.main import app
+
+    _, db, _ = ctx
+    with TestClient(app) as client, TestClient(app) as editor, TestClient(app) as viewer:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Riscos privados de um cliente')
+        for role in ('editor', 'viewer'):
+            client.post('/usuarios', data={'csrf_field': csrf, 'name': f'Perfil de risco {role}', 'role': role,
+                                           'email': f'risco-{role}@test.local', 'password': 'senha-perfil-de-riscos'})
+        risk_form = {'csrf_field': csrf, 'title': 'Risco restrito de operação', 'probability': 3, 'impact': 5,
+                     'treatment': 'mitigar', 'action_plan': 'Conferir a execução do plano.', 'owner': 'Gestão de TI'}
+        url = client.post('/riscos', data=risk_form, follow_redirects=False).headers['location']
+        fields = {'csrf_field': csrf, 'revision': 1, 'previous_review': 0, 'probability': 2, 'impact': 3,
+                  'verification': 'Executamos as verificações.'}
+
+        login(editor, 'risco-editor@test.local', 'senha-perfil-de-riscos')
+        editor_page = editor.get(url)
+        editor_csrf = token(editor_page.text)
+        assert editor_page.status_code == 200 and 'Salvar avaliação residual' in editor_page.text
+        evaluated = editor.post(url + '/risco-residual', data={**fields, 'csrf_field': editor_csrf})
+        assert '6/25' in evaluated.text and 'Registrar decisão' not in evaluated.text
+        decision = {'csrf_field': editor_csrf, 'review_id': field_value(client.get(url).text, 'review_id'),
+                    'decision': 'aceito', 'decision_owner': 'Gestão de TI', 'decision_on': db.local_date().isoformat(),
+                    'justification': 'Aceite registrado pela equipe.'}
+        assert editor.post(url + '/decisao', data=decision).status_code == 403
+
+        login(viewer, 'risco-viewer@test.local', 'senha-perfil-de-riscos')
+        viewer_page = viewer.get(url)
+        assert viewer_page.status_code == 200 and 'Salvar avaliação residual' not in viewer_page.text
+        assert viewer.post(url + '/risco-residual', data={**fields, 'csrf_field': token(viewer_page.text)}).status_code == 403
+
+        create_client(client, csrf, 'Riscos de outro cliente')
+        assert client.get(url).status_code == 404
+        assert client.post(url + '/risco-residual', data=fields).status_code == 404
+        assert client.post(url + '/decisao', data={**decision, 'csrf_field': csrf}).status_code == 404
+        client.post('/inventario', data={'csrf_field': csrf, 'title': 'Evidência de outro cliente', 'category': 'Registro'},
+                    files={'arquivo': ('restrito.txt', b'Sem permissao cruzada.')})
+        with db.connect() as conn:
+            foreign_version = conn.execute("SELECT id FROM inventory_versions WHERE title='Evidência de outro cliente'").fetchone()[0]
+        new_url = client.post('/riscos', data={**risk_form, 'title': 'Outro risco'}, follow_redirects=False).headers['location']
+        wrong_review = client.post(new_url + '/decisao', data={**decision, 'csrf_field': csrf})
+        assert 'A avaliação mudou ou já recebeu uma decisão' in wrong_review.text
+        only_org = editor.post(url + '/risco-residual', data={**fields, 'csrf_field': editor_csrf,
+                                                             'previous_review': decision['review_id'],
+                                                             'evidence_version_id': foreign_version})
+        assert only_org.status_code == 404
+        assert 'Evidência de outro cliente' not in editor.get(url).text
+        with db.connect() as conn:
+            assert conn.execute('PRAGMA foreign_key_check').fetchall() == []

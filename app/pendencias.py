@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import date
 import unicodedata
 
-from . import governanca, inventario, revisao_evidencias
+from . import governanca, inventario, revisao_evidencias, riscos
 from .orientacao import DOCUMENT_STAGE, RISK_STAGE, Task, build_journey
 
 PERIODS = {
@@ -73,14 +73,9 @@ def inventory_tasks(conn, oid, today):
 
 
 def risk_tasks(conn, oid):
-    for risk in conn.execute('''
-        SELECT id,title,action_plan,owner,due_date,status FROM risks
-        WHERE org_id=? AND status!='tratado' ORDER BY id
-    ''', (oid,)):
-        action_plan = risk['action_plan'].strip() or 'Confira a decisão de tratamento e atualize a situação do risco.'
-        yield Task(risk['title'], action_plan, f"/riscos#risco-{risk['id']}", 'Abrir risco',
-                   due_date=risk['due_date'], owner=risk['owner'],
-                   status='Em tratamento' if risk['status'] == 'em_tratamento' else 'Aberto')
+    for risk, detail, url, status in riscos.open_work(conn, oid):
+        yield Task(risk['title'], detail, url, 'Abrir risco', ref='8.3',
+                   due_date=risk['due_date'], owner=risk['owner'], status=status)
 
 
 def governance_tasks(conn, oid):

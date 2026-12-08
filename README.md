@@ -21,7 +21,7 @@
 - **93 controles do Anexo A**: 37 organizacionais, 8 de pessoas, 14 físicos e 34 tecnológicos, com descrições e evidências sugeridas da planilha.
 - Upload e download privado de PDF, PNG, JPG, DOCX, XLSX, CSV e TXT de até 12 MB, com hash SHA-256, descrição, autoria e registro de ações.
 - Decisão de aplicabilidade, com justificativa obrigatória para exclusão de controle; geração de **Declaração de Aplicabilidade (SoA)** em Word.
-- Registro básico de riscos (probabilidade × impacto, plano de tratamento, proprietário, controles relacionados).
+- Tratamento de riscos com avaliação inicial e residual, plano, controles da SoA, evidência versionada e decisão do proprietário.
 - Biblioteca de **158 modelos DOCX**, incluindo **39 políticas**, do toolkit original; campos editáveis, substituição de placeholders, limpeza das caixas de orientação e anexo de contexto e rastreabilidade.
 - Geração de versões DOCX personalizadas, download, origem dos campos preenchidos, lista de pendências e aprovação administrativa manual.
 - Exportação CSV, histórico das principais alterações, cadastro e marca própria do cliente (nome, escopo, logo, cor).
@@ -109,7 +109,7 @@ Documentos com histórico de versões, revisões ou uso em avaliações são arq
 1. Administrador cria e configura a organização (setor, CNPJ, escopo, responsáveis, aprovador e marca).
 2. Em **Requisitos** ou **Controles**, abra um item e descreva como a organização o implementa. Para controles, indique a aplicabilidade e justifique a decisão. **Salvar rascunho** permite sair e retomar pelo catálogo. O rascunho fica disponível a quem pode editar aquele cliente. Painel, SoA e relatórios continuam usando a avaliação registrada.
 3. Em **Evidências**, anexe os arquivos pertinentes. O arquivo fica imediatamente vinculado ao item. Em **Revisar**, confira a resposta, resolva as pendências e clique em **Confirmar avaliação**. Para concluir um item aplicável, registre a prática e anexe pelo menos uma evidência. Um controle não aplicável requer justificativa. Um novo acesso retoma em evidências quando faltam anexos e segue para revisão quando há anexo cadastrado ou o controle foi marcado como não aplicável.
-4. Registra riscos e planos, relacionando códigos dos controles às decisões de tratamento.
+4. Em **Gestão de riscos**, registre a avaliação inicial, o responsável e o plano de ação. Relacione os códigos dos controles usados. A tela do controle leva aos riscos vinculados e a SoA em Word inclui essas referências. Depois de executar o tratamento, informe a probabilidade e o impacto residuais, descreva o que foi verificado e vincule a cópia da evidência no inventário, quando disponível. Um administrador registra o nome, a data e a justificativa da decisão do proprietário do risco. O proprietário pode aprovar o plano e aceitar o risco residual ou solicitar reavaliação. As avaliações aguardando decisão aparecem na fila. Alterações do plano ou novas avaliações preservam os registros anteriores no histórico.
 5. Na biblioteca, escolha um modelo, confira as fontes indicadas e preencha as particularidades. Os campos vazios com valor sugerido usam a fonte exibida. Campos genéricos de nomes, cargos e datas precisam de preenchimento explícito quando o contexto não determina o valor. O Word inclui um anexo com origem dos valores e campos pendentes. É possível incluir as respostas já registradas dos itens vinculados ao modelo, mediante seleção no formulário.
 6. Revisa campos pendentes e o conteúdo efetivo, emite nova versão caso necessário e registra a aprovação (não substitui assinatura formal).
 7. Exporta a SoA e o relatório CSV para acompanhamento e auditoria.
@@ -132,7 +132,7 @@ app/assets/cronograma_original.xlsx Planilha de referência original
 
 ## Atualizar o banco do piloto
 
-Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. A migração 3 inicia o histórico com a cópia armazenada de cada documento. A migração 4 adiciona os registros de auditoria e direção. A migração 5 adiciona os pareceres de evidências. As avaliações, evidências e versões existentes são preservadas e os arquivos sem parecer aparecem como **Aguardando revisão**. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`.
+Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. A migração 3 inicia o histórico com a cópia armazenada de cada documento. A migração 4 adiciona os registros de auditoria e direção. A migração 5 adiciona os pareceres de evidências. A migração 6 adiciona as avaliações residuais e decisões de risco, preservando os riscos existentes. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`.
 
 ## Backup e restauração no Docker
 
@@ -175,7 +175,7 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - **Revisão independente de segurança e privacidade** antes da hospedagem na internet. Usar HTTPS com proxy confiável; configurar `COOKIE_SECURE=true`, autenticação mais forte (MFA/SSO), rotação de chaves, políticas de sessão, proteção por IP/WAF e monitoramento.
 - SQLite e armazenamento local são adequados ao piloto **em uma única instância**. A rotina de backup neste README atende a essa configuração. Para operação comercial em escala, migrar para PostgreSQL com isolamento reforçado (RLS), armazenamento criptografado privado e validar a estratégia de recuperação dessa infraestrutura.
 - Evidências podem conter dados pessoais ou sigilosos. Definir base legal, retenção, descarte, permissões, criptografia em repouso, antivírus e trilha de acesso alinhados à LGPD. **O MVP não inclui antivírus**, assinatura digital, fluxo de revisão em múltiplas etapas, MFA, backups automáticos nem interpretação automática do conteúdo probatório.
-- A pontuação de riscos é um exemplo de matriz 5×5, **não** substitui a definição e aprovação da metodologia de riscos da empresa. Ainda não há risco residual, inventário integrado de ativos, aceite formal e teste de eficácia automatizado.
+- A pontuação de riscos usa uma matriz 5×5. A empresa define os critérios, avalia as evidências e informa a decisão do proprietário. O inventário integrado de ativos e os testes automatizados de eficácia estão fora do fluxo atual.
 - A biblioteca traz documentos do usuário. Verifique os direitos de uso e revisão dos modelos; não os redistribua publicamente sem a autorização do titular.
 - As relações de políticas e controles ajudam na navegação e **precisam de validação pelo responsável técnico**. Campos com o mesmo marcador no modelo reutilizam a mesma resposta. Confira cada ocorrência no Word quando datas, nomes ou cargos tiverem funções diferentes no documento.
 - Não estão incluídos assinatura eletrônica juridicamente verificada, notificações automáticas, integrações de terceiros, workflows de aprovação avançados, testes de continuidade/auditoria ou conectores externos.
@@ -185,4 +185,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.11.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.12.0** · [Changelog e prioridades](CHANGELOG.md)
