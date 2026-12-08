@@ -182,6 +182,64 @@ MIGRATIONS = {
             SELECT l.org_id,l.assessment_id,d.original_name,l.created_at FROM inventory_links l
             JOIN inventory_documents d ON d.org_id=l.org_id AND d.id=l.document_id;
     ''',
+    3: '''
+        CREATE TABLE IF NOT EXISTS inventory_versions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            org_id INTEGER NOT NULL,
+            document_id INTEGER NOT NULL,
+            revision INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            version TEXT NOT NULL,
+            original_name TEXT NOT NULL,
+            storage_name TEXT NOT NULL,
+            file_size INTEGER NOT NULL,
+            sha256 TEXT NOT NULL,
+            created_by INTEGER REFERENCES users(id),
+            created_at TEXT NOT NULL,
+            UNIQUE (org_id,id),
+            UNIQUE (org_id,document_id,revision),
+            FOREIGN KEY (org_id,document_id) REFERENCES inventory_documents(org_id,id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS inventory_version_reviews (
+            org_id INTEGER NOT NULL,
+            version_id INTEGER NOT NULL,
+            reviewed_by INTEGER NOT NULL REFERENCES users(id),
+            reviewed_at TEXT NOT NULL,
+            note TEXT NOT NULL DEFAULT '',
+            PRIMARY KEY (org_id,version_id),
+            FOREIGN KEY (org_id,version_id) REFERENCES inventory_versions(org_id,id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS inventory_archives (
+            org_id INTEGER NOT NULL,
+            document_id INTEGER NOT NULL,
+            archived_by INTEGER NOT NULL REFERENCES users(id),
+            archived_at TEXT NOT NULL,
+            PRIMARY KEY (org_id,document_id),
+            FOREIGN KEY (org_id,document_id) REFERENCES inventory_documents(org_id,id) ON DELETE CASCADE
+        );
+        CREATE TABLE IF NOT EXISTS assessment_inventory_history (
+            org_id INTEGER NOT NULL,
+            assessment_id INTEGER NOT NULL,
+            version_id INTEGER NOT NULL,
+            recorded_at TEXT NOT NULL,
+            recorded_by INTEGER NOT NULL REFERENCES users(id),
+            assessment_status TEXT NOT NULL,
+            PRIMARY KEY (org_id,assessment_id,recorded_at,version_id),
+            FOREIGN KEY (org_id,assessment_id) REFERENCES assessments(org_id,id) ON DELETE CASCADE,
+            FOREIGN KEY (org_id,version_id) REFERENCES inventory_versions(org_id,id) ON DELETE RESTRICT
+        );
+        CREATE INDEX IF NOT EXISTS idx_assessment_history_version ON assessment_inventory_history(org_id,version_id);
+        CREATE VIEW IF NOT EXISTS inventory_current_versions AS
+            SELECT v.* FROM inventory_versions v WHERE v.revision=(
+                SELECT MAX(latest.revision) FROM inventory_versions latest
+                WHERE latest.org_id=v.org_id AND latest.document_id=v.document_id
+            );
+        INSERT OR IGNORE INTO inventory_versions
+            (org_id,document_id,revision,title,version,original_name,storage_name,file_size,sha256,created_at)
+            SELECT org_id,id,1,title,version,original_name,storage_name,file_size,sha256,
+                strftime('%Y-%m-%dT%H:%M:%f+00:00','now')
+            FROM inventory_documents;
+    ''',
 }
 
 

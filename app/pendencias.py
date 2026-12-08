@@ -63,6 +63,8 @@ def inventory_tasks(conn, oid, today):
         gaps = inventario.gaps(doc, today.isoformat())
         codes = refs[doc['id']]
         detail = ', '.join(gaps) + '.' if gaps else 'Confira se a versão atual continua em uso e registre a próxima revisão.'
+        if not doc['reviewed_at']:
+            detail += ' A cópia atual tem revisão pendente.'
         yield Task(doc['title'], detail, f"/inventario/{doc['id']}", 'Abrir documento',
                    ref=' · '.join(codes), due_date=doc['review_due'],
                    owner=doc['owner'], status='Dados a revisar' if gaps else 'Revisão programada')

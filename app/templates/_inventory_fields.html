@@ -15,6 +15,7 @@
   <div>
     <label for="document-version">Versão</label>
     <input id="document-version" name="version" maxlength="50" value="{{ document.version or '' }}">
+    {% if document.id %}<small class="field-help">Alterar o identificador registra uma nova cópia no histórico.</small>{% endif %}
   </div>
 </div>
 <div class="input-grid">
@@ -33,6 +34,6 @@
   <input id="document-file" name="arquivo" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.csv,.txt" aria-describedby="document-file-help"{% if not document.id %} required{% endif %}>
   <small class="field-help" id="document-file-help">
     PDF, PNG, JPG, DOCX, XLSX, CSV ou TXT · até 12 MB.
-    {% if document.id %}Ao substituir o arquivo, os vínculos existentes passam a apontar para a nova cópia.{% endif %}
+    {% if document.id %}Ao substituir o arquivo, os vínculos ativos passam a apontar para a nova cópia. As cópias anteriores ficam no histórico.{% endif %}
   </small>
 </div>

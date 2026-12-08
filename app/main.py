@@ -21,7 +21,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.5.0'
+VERSION = '0.6.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 
 @asynccontextmanager
@@ -40,6 +40,7 @@ views=Jinja2Templates(directory=str(ROOT/'app'/'templates'))
 views.env.filters['status_name']=lambda x:STATUSES.get(x,x)
 views.env.filters['app_name']=lambda x:APPLICABLE.get(x,x)
 views.env.filters['date_br']=lambda x:('-' if not x else (x[8:10]+'/'+x[5:7]+'/'+x[:4] if len(x)>=10 and x[4]=='-' else x))
+views.env.filters['datetime_br'] = lambda value: datetime.fromisoformat(value).astimezone(db.LOCAL_TIMEZONE).strftime('%d/%m/%Y às %H:%M:%S')
 
 @app.middleware('http')
 async def security_headers(request,call_next):
@@ -361,6 +362,7 @@ def item_detail(req:Request,item_id:int,etapa:str=''):
             if draft and not outdated:
                 etapa = 'revisao' if evidence_count or answers['applicable'] == 'nao' else 'evidencias'
         available = inventario.available_documents(c, oid, item_id) if can_edit and etapa == 'evidencias' else []
+        inventory_history = inventario.assessment_history(c, oid, item_id) if etapa in ('evidencias', 'revisao') else []
     recs=[x.strip(' -•\t') for x in re.split(r'\n\s*-\s*|\n(?=\w)|\s+\-\s+(?=[A-ZÁÉÍÓÚ])',item['evidence_examples']) if x.strip(' -•\t')][:15]
     issues = assessment_issues(item, answers, evidence_count, guided=True)
     gap = item_task(item, answers, evidence_count, can_edit=can_edit, draft=bool(draft))
@@ -368,7 +370,8 @@ def item_detail(req:Request,item_id:int,etapa:str=''):
                 item=item, answers=answers, draft=draft, outdated=outdated, step=etapa, steps=ITEM_STEPS,
                 can_edit=can_edit, evidences=evidence, evidence_recs=recs, issues=issues, gap=gap,
                 practical_help=requirement_help(item), guide_models=suggested_models(item),
-                inventory_documents=linked, available_inventory=available, evidence_count=evidence_count)
+                inventory_documents=linked, available_inventory=available, evidence_count=evidence_count,
+                inventory_history=inventory_history, inventory_review_key=inventario.evidence_revision(linked))
 
 def assessment_form(status: str = Form(...), applicable: str = Form('a_definir'),
                     applicability_reason: str = Form(''), implementation: str = Form(''),
@@ -434,6 +437,7 @@ def write_assessment(c, oid, uid, item, answers):
         applicability_reason=:applicability_reason, implementation=:implementation, owner=:owner,
         due_date=:due_date, notes=:notes, completed_at=:completed_at, updated_by=:uid, updated_at=:now
         WHERE id=:item_id AND org_id=:oid''', values)
+    inventario.record_assessment_versions(c, oid, item['id'], uid, answers['status'], now)
     db.audit(c, oid, uid, 'item.atualizado', f"{item['item_kind']}:{item['item_code']}",
              f"status={answers['status']}; aplicabilidade={answers['applicable']}")
 
@@ -485,7 +489,8 @@ def save_item_draft(req: Request, item_id: int, answers: dict = Depends(assessme
 
 
 @app.post('/item/{item_id}/confirmar')
-def confirm_item(req: Request, item_id: int, revision: str = Form(...), csrf_field: str = Form(...)):
+def confirm_item(req: Request, item_id: int, revision: str = Form(...), csrf_field: str = Form(...),
+                 inventory_revision: str = Form('', max_length=64)):
     u = must_login(req);must_write(u);oid = must_org(req,u);csrf(req,csrf_field)
     review_url = f'/item/{item_id}?etapa=revisao'
     with db.connect() as c:
@@ -494,6 +499,9 @@ def confirm_item(req: Request, item_id: int, revision: str = Form(...), csrf_fie
         draft = get_assessment_draft(c, oid, item_id)
         if not draft or revision != draft['revision'] or draft['assessment_updated_at'] != item['updated_at']:
             flash(req, 'A avaliação ou o rascunho mudou. Confira os dados antes de confirmar.', 'error')
+            return redirect(review_url)
+        if inventory_revision and inventory_revision != inventario.evidence_revision(inventario.linked_documents(c, oid, item_id)):
+            flash(req, 'Os documentos vinculados mudaram. Confira as versões atuais antes de confirmar.', 'error')
             return redirect(review_url)
         answers = json.loads(draft['answers'])
         issues = assessment_issues(item, answers, assessment_evidence_count(c, oid, item_id), guided=True)
@@ -564,11 +572,23 @@ def delete_evidence(req:Request,evid_id:int,csrf_field:str=Form(...)):
     flash(req,'Evidência removida.','success')
     return redirect(ret)
 
-def inventory_document_or_404(conn, oid, document_id):
-    row = conn.execute('SELECT * FROM inventory_documents WHERE org_id=? AND id=?', (oid, document_id)).fetchone()
-    if not row:
+def inventory_document_or_404(conn, oid, document_id, *, include_archived=False):
+    row = conn.execute('''
+        SELECT d.*,a.archived_at FROM inventory_documents d
+        LEFT JOIN inventory_archives a ON a.org_id=d.org_id AND a.document_id=d.id
+        WHERE d.org_id=? AND d.id=?
+    ''', (oid, document_id)).fetchone()
+    if not row or (row['archived_at'] and not include_archived):
         raise HTTPException(404, detail='Documento não encontrado neste cliente.')
     return dict(row)
+
+
+def inventory_version_or_404(conn, oid, document_id, version_id):
+    version = conn.execute('SELECT * FROM inventory_versions WHERE org_id=? AND document_id=? AND id=?',
+                           (oid, document_id, version_id)).fetchone()
+    if not version:
+        raise HTTPException(404, detail='Versão não encontrada neste cliente.')
+    return version
 
 
 def inventory_form(title: str = Form(..., max_length=180), category: str = Form(...),
@@ -589,16 +609,18 @@ async def inventory_upload(arquivo):
 
 
 @app.get('/inventario')
-def inventory_page(req: Request, q: str = '', pendentes: bool = False):
+def inventory_page(req: Request, q: str = '', pendentes: bool = False, arquivados: bool = False):
     u = must_login(req)
     oid = must_org(req, u)
     today = db.local_date().isoformat()
     with db.connect() as c:
-        documents = [dict(doc, gaps=inventario.gaps(doc, today)) for doc in inventario.list_documents(c, oid)]
+        documents = [dict(doc, gaps=inventario.gaps(doc, today))
+                     for doc in inventario.list_documents(c, oid, archived=arquivados)]
     query = q.strip().casefold()
     shown = [doc for doc in documents if (not pendentes or doc['gaps']) and
              (not query or query in f"{doc['title']} {doc['category']} {doc['owner']} {doc['original_name']}".casefold())]
-    return page(req, 'inventory.html', u, nav='inventario', documents=shown, q=q, pendentes=pendentes)
+    return page(req, 'inventory.html', u, nav='inventario', documents=shown, q=q,
+                pendentes=pendentes, arquivados=arquivados)
 
 
 @app.get('/inventario/novo')
@@ -647,6 +669,7 @@ async def inventory_create(req: Request, arquivo: UploadFile = File(...),
                         :file_size,:sha256,:uid,:now,:now)''',
                 {**values, **file_fields, 'oid': oid, 'uid': u['id'], 'now': now})
             did = row.lastrowid
+            inventario.add_version(c, oid, did, u['id'], {**values, **file_fields}, now)
             db.audit(c, oid, u['id'], 'inventario.cadastrado', f'documento:{did}')
             if item:
                 inventario.link(c, oid, u['id'], did, assessment_id)
@@ -683,14 +706,17 @@ def inventory_link(req: Request, document_id: int = Form(...), assessment_id: in
 def inventory_detail(req: Request, document_id: int):
     u = must_login(req)
     oid = must_org(req, u)
-    can_edit = u['role'] != 'viewer'
     with db.connect() as c:
-        document = inventory_document_or_404(c, oid, document_id)
+        document = inventory_document_or_404(c, oid, document_id, include_archived=True)
+        can_edit = u['role'] != 'viewer' and not document['archived_at']
         links = [enrich(dict(row)) for row in inventario.linked_assessments(c, oid, document_id)]
         choices = [enrich(dict(row)) for row in inventario.available_assessments(c, oid, document_id)] if can_edit else []
+        versions = inventario.versions(c, oid, document_id)
+        has_history = inventario.has_history(c, oid, document_id)
     return page(req, 'inventory_detail.html', u, nav='inventario', document=document, links=links,
                 choices=choices, categories=inventario.CATEGORIES, can_edit=can_edit,
-                gaps=inventario.gaps(document, db.local_date().isoformat()))
+                gaps=inventario.gaps(document, db.local_date().isoformat()), versions=versions,
+                has_history=has_history, can_review=can_edit and u['role'] in ('platform', 'admin'))
 
 
 @app.post('/inventario/{document_id}')
@@ -711,7 +737,6 @@ async def inventory_update(req: Request, document_id: int, values: dict = Depend
         flash(req, str(error), 'error')
         return redirect(url)
     stored = None
-    previous_path = None
     try:
         with db.connect() as c:
             c.execute('BEGIN IMMEDIATE')
@@ -722,24 +747,26 @@ async def inventory_update(req: Request, document_id: int, values: dict = Depend
             file_fields = document
             if new_file:
                 file_fields, data = new_file
-                previous_path = inventario.storage_path(oid, document['storage_name'])
                 target = inventario.storage_path(oid, file_fields['storage_name'])
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with target.open('xb') as output:
                     stored = target
                     output.write(data)
+            now = db.timestamp('microseconds')
+            updated = {**file_fields, **values}
             c.execute('''UPDATE inventory_documents SET title=:title,category=:category,version=:version,owner=:owner,
                  review_due=:review_due,original_name=:original_name,storage_name=:storage_name,
                  file_size=:file_size,sha256=:sha256,updated_at=:now WHERE org_id=:oid AND id=:did''',
-                 {**file_fields, **values, 'now': db.timestamp('microseconds'), 'oid': oid, 'did': document_id})
-            action = 'inventario.arquivo_substituido' if new_file else 'inventario.atualizado'
+                 {**updated, 'now': now, 'oid': oid, 'did': document_id})
+            action = 'inventario.atualizado'
+            if new_file or document['version'] != values['version']:
+                inventario.add_version(c, oid, document_id, u['id'], updated, now)
+                action = 'inventario.versao_registrada'
             db.audit(c, oid, u['id'], action, f'documento:{document_id}', values['version'])
     except Exception:
         if stored:
             stored.unlink(missing_ok=True)
         raise
-    if previous_path:
-        previous_path.unlink(missing_ok=True)
     flash(req, 'Documento atualizado.', 'success')
     return redirect(url)
 
@@ -756,6 +783,45 @@ def inventory_download(req: Request, document_id: int):
         db.audit(c, oid, u['id'], 'inventario.baixado', f'documento:{document_id}')
     return FileResponse(path, filename=document['original_name'], media_type='application/octet-stream',
                         content_disposition_type='attachment')
+
+
+@app.get('/inventario/{document_id}/versoes/{version_id}/baixar')
+def inventory_version_download(req: Request, document_id: int, version_id: int):
+    u = must_login(req)
+    oid = must_org(req, u)
+    with db.connect() as c:
+        version = inventory_version_or_404(c, oid, document_id, version_id)
+        path = inventario.storage_path(oid, version['storage_name'])
+        if not path.is_file():
+            raise HTTPException(404, detail='Arquivo indisponível.')
+        db.audit(c, oid, u['id'], 'inventario.versao_baixada', f'documento:{document_id}', f'versao:{version_id}')
+    return FileResponse(path, filename=version['original_name'], media_type='application/octet-stream',
+                        content_disposition_type='attachment')
+
+
+@app.post('/inventario/{document_id}/versoes/{version_id}/revisar')
+def inventory_version_review(req: Request, document_id: int, version_id: int,
+                             csrf_field: str = Form(...), note: str = Form('', max_length=1000)):
+    u = must_login(req)
+    must_admin(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        inventory_document_or_404(c, oid, document_id)
+        version = inventory_version_or_404(c, oid, document_id, version_id)
+        if not inventario.storage_path(oid, version['storage_name']).is_file():
+            raise HTTPException(404, detail='Arquivo indisponível para revisão.')
+        saved = c.execute('''
+            INSERT INTO inventory_version_reviews (org_id,version_id,reviewed_by,reviewed_at,note)
+            VALUES (?,?,?,?,?) ON CONFLICT (org_id,version_id) DO NOTHING
+        ''', (oid, version_id, u['id'], db.timestamp('microseconds'), note.strip()))
+        if saved.rowcount:
+            db.audit(c, oid, u['id'], 'inventario.versao_revisada', f'documento:{document_id}', f'versao:{version_id}')
+            flash(req, 'Revisão registrada para esta versão.', 'success')
+        else:
+            flash(req, 'Esta versão já tem uma revisão registrada.')
+    return redirect(f'/inventario/{document_id}#versao-{version_id}')
 
 
 @app.post('/inventario/{document_id}/desvincular')
@@ -796,8 +862,18 @@ def inventory_delete(req: Request, document_id: int, csrf_field: str = Form(...)
         if any(is_last_required_evidence(c, oid, item) for item in linked):
             flash(req, 'Há uma avaliação concluída que depende deste arquivo. Vincule outra evidência ou atualize a situação da avaliação.', 'error')
             return redirect(f'/inventario/{document_id}#vinculos')
-        c.execute('DELETE FROM inventory_documents WHERE org_id=? AND id=?', (oid, document_id))
-        db.audit(c, oid, u['id'], 'inventario.excluido', f'documento:{document_id}')
+        archived = inventario.has_history(c, oid, document_id)
+        if archived:
+            c.execute('INSERT INTO inventory_archives (org_id,document_id,archived_by,archived_at) VALUES (?,?,?,?)',
+                      (oid, document_id, u['id'], db.timestamp('microseconds')))
+            c.execute('DELETE FROM inventory_links WHERE org_id=? AND document_id=?', (oid, document_id))
+            db.audit(c, oid, u['id'], 'inventario.arquivado', f'documento:{document_id}')
+        else:
+            c.execute('DELETE FROM inventory_documents WHERE org_id=? AND id=?', (oid, document_id))
+            db.audit(c, oid, u['id'], 'inventario.excluido', f'documento:{document_id}')
+    if archived:
+        flash(req, 'Documento arquivado. O histórico permanece disponível.', 'success')
+        return redirect(f'/inventario/{document_id}#historico')
     inventario.storage_path(oid, document['storage_name']).unlink(missing_ok=True)
     flash(req, 'Documento excluído do inventário.', 'success')
     return redirect('/inventario')

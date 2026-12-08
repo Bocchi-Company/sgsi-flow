@@ -82,7 +82,9 @@ Abra **Fila de pendências** para distribuir o trabalho. Filtre pelo responsáve
 
 Em **Inventário de documentos**, cadastre a política, ata, planilha ou outro arquivo que a empresa já utiliza. Registre tipo, versão, responsável e próxima revisão conforme os dados disponíveis. Vincule o mesmo arquivo aos requisitos e controles pertinentes a partir do inventário ou da etapa **Evidências**. O guia mostra ausência de evidência na tarefa de avaliação e indica versão, responsável, data ausente ou revisão vencida em **Documentos e revisão**, por requisito ou controle. Um vínculo entra na contagem de evidências. A equipe confere se o arquivo é suficiente e atual antes de confirmar a avaliação.
 
-O inventário acompanha a cópia atual e seus dados. Ao substituir o arquivo, os vínculos passam a apontar para a nova cópia. O evento fica registrado na auditoria. A exclusão ou remoção de vínculo é bloqueada quando retiraria a última evidência de uma avaliação aplicável concluída.
+Ao substituir o arquivo ou alterar o identificador da versão, o inventário cria uma nova cópia no histórico. Os vínculos ativos passam a apontar para a cópia atual. Administradores podem registrar a revisão de cada cópia, com data, responsável e observação opcional. O histórico da avaliação mostra as cópias do inventário que estavam vinculadas a cada confirmação após a atualização e dá acesso ao arquivo correspondente.
+
+Documentos com histórico de versões, revisões ou uso em avaliações são arquivados ao serem retirados do inventário ativo. As cópias históricas permanecem disponíveis em **Ver arquivados**. A remoção é bloqueada quando retiraria a última evidência de uma avaliação aplicável concluída.
 
 1. Administrador cria e configura a organização (setor, CNPJ, escopo, responsáveis, aprovador e marca).
 2. Em **Requisitos** ou **Controles**, abra um item e descreva como a organização o implementa. Para controles, indique a aplicabilidade e justifique a decisão. **Salvar rascunho** permite sair e retomar pelo catálogo. O rascunho fica disponível a quem pode editar aquele cliente. Painel, SoA e relatórios continuam usando a avaliação registrada.
@@ -108,7 +110,7 @@ app/assets/cronograma_original.xlsx Planilha de referência original
 
 ## Atualizar o banco do piloto
 
-Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. Na inicialização, as migrações criam as tabelas de rascunhos e do inventário. A migração 2 adiciona os vínculos de documentos aos requisitos e controles, preservando as avaliações e evidências existentes. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`.
+Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. Na inicialização, a migração 3 registra a cópia armazenada de cada documento do inventário como início de seu histórico. As avaliações e evidências existentes são preservadas. As confirmações feitas na nova versão passam a registrar as cópias vinculadas. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`, que passa a abrigar também as versões anteriores.
 
 ## Testes
 
@@ -131,4 +133,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.5.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.6.0** · [Changelog e prioridades](CHANGELOG.md)

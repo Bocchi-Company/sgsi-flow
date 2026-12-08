@@ -256,3 +256,17 @@ tr[id^="risco-"]:target { background: #edf2ff; }
   .queue-row { grid-template-columns: minmax(0, 1fr); gap: 9px; }
   .queue-row .btn { justify-self: start; }
 }
+
+.inventory-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.inventory-history-list { display: grid; gap: 9px; padding: 0; margin: 0; list-style: none; }
+.inventory-history-list > li { border: 1px solid var(--line); border-radius: 9px; }
+.inventory-history-list > li:target { border-color: #8fa9ee; }
+.inventory-version > summary, .assessment-inventory-history > summary { cursor: pointer; padding: 11px 12px; color: #314b76; font-weight: 650; }
+.inventory-version > summary span + span { margin-left: 6px; font-size: 12px; }
+.inventory-version-content { padding: 0 12px 12px; overflow-wrap: anywhere; }
+.inventory-version-content .inventory-hash { margin: 7px 0; }
+.inventory-version-content p { margin: 6px 0; font-size: 13px; }
+.inventory-version-content .assessment-form textarea { min-height: 62px; }
+.assessment-inventory-history { margin-top: 16px; border: 1px solid var(--line); border-radius: 9px; }
+.assessment-inventory-history section { padding: 6px 12px 12px; }
+.assessment-inventory-history section h3, .assessment-inventory-history section p { margin: 2px 0 6px; font-size: 13px; }

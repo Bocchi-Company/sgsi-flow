@@ -258,7 +258,7 @@ def test_draft_migration_preserves_legacy_assessments(ctx, monkeypatch, tmp_path
     db.init_db()
     db.init_db()
     with db.connect() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 2
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 3
         assert conn.execute("SELECT implementation FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()[0] == 'Registro pré-existente'
         assert conn.execute('SELECT COUNT(*) FROM assessments WHERE org_id=?', (oid,)).fetchone()[0] == 116
         assert conn.execute('SELECT COUNT(*) FROM assessment_drafts').fetchone()[0] == 0
@@ -500,9 +500,17 @@ def test_inventory_drives_requirement_gaps_and_evidence(ctx):
         assert 'Ata da avaliação de contexto' not in client.get('/inventario?pendentes=true').text
 
         client.post(first + '/evidencias', data={'csrf_field': csrf}, files={'arquivo': ('evidencia.txt', b'Outro registro')})
-        assert 'Documento excluído' in client.post(detail + '/excluir', data={'csrf_field': csrf}).text
+        assert 'Documento arquivado' in client.post(detail + '/excluir', data={'csrf_field': csrf}).text
         assert client.get(detail + '/baixar').status_code == 404
         assert 'Outro registro' not in client.get(second + '?etapa=evidencias').text
+        history = client.get(first + '?etapa=evidencias').text
+        assert 'Versões registradas nas avaliações' in history
+        with db.connect() as conn:
+            v1 = conn.execute('SELECT id FROM inventory_versions WHERE org_id=? AND document_id=? AND revision=1',
+                              (oid, document['id'])).fetchone()['id']
+        assert f'{detail}/versoes/{v1}/baixar' in history
+        assert client.get(f'{detail}/versoes/{v1}/baixar').content == original
+        assert 'Ata da avaliação de contexto' in client.get('/inventario?arquivados=true').text
 
 
 def test_inventory_isolated_by_organization_and_role(ctx):
@@ -635,3 +643,118 @@ def test_queue_shows_shared_document_once(ctx):
         assert 'Nenhuma pendência encontrada' in client.get('/pendencias', params=params).text
         upcoming = client.get('/pendencias', params={**params, 'prazo': 'futuras'}).text
         assert upcoming.count('queue-row') == 1 and 'Revisão programada' in upcoming
+
+
+def test_inventory_migration_imports_existing_copy_without_adding_confirmations(ctx, monkeypatch, tmp_path):
+    _, db, _ = ctx
+    monkeypatch.setattr(db, 'DB_PATH', tmp_path / 'legacy.sqlite3')
+    monkeypatch.setattr(db, 'STORAGE_PATH', tmp_path / 'uploads')
+    with db.connect() as conn:
+        conn.executescript(db.DDL + db.MIGRATIONS[1] + db.MIGRATIONS[2] + 'PRAGMA user_version=2;')
+        oid = db.create_org(conn, 'Cliente com inventário anterior', 'cliente-inventario-anterior')
+        item = conn.execute("SELECT id FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()['id']
+        did = conn.execute('''INSERT INTO inventory_documents
+            (org_id,title,category,version,original_name,storage_name,file_size,sha256,created_at,updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?)''',
+            (oid,'Ata legada','Ata','2.0','ata.txt','legado.txt',14,'integridade legada',db.timestamp(),db.timestamp())).lastrowid
+        conn.execute('INSERT INTO inventory_links VALUES (?,?,?,?)', (oid, did, item, db.timestamp()))
+    path = db.STORAGE_PATH / f'org-{oid}' / 'inventory' / 'legado.txt'
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b'Arquivo legado')
+    db.init_db()
+    db.init_db()
+    with db.connect() as conn:
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 3
+        revision = conn.execute('SELECT * FROM inventory_versions WHERE org_id=? AND document_id=?', (oid, did)).fetchone()
+        assert revision['revision'] == 1 and revision['version'] == '2.0'
+        assert revision['created_by'] is None and revision['storage_name'] == 'legado.txt'
+        assert conn.execute('SELECT COUNT(*) FROM inventory_versions').fetchone()[0] == 1
+        assert conn.execute('SELECT COUNT(*) FROM assessment_inventory_history').fetchone()[0] == 0
+        assert conn.execute('SELECT COUNT(*) FROM assessment_evidence').fetchone()[0] == 1
+        assert conn.execute('PRAGMA foreign_key_check').fetchall() == []
+    assert path.read_bytes() == b'Arquivo legado'
+
+
+def test_inventory_reviews_and_assessments_retain_exact_version(ctx):
+    _, db, _ = ctx
+    from app.main import app
+
+    with TestClient(app) as client, TestClient(app) as editor:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Versões e revisão')
+        client.post('/usuarios', data={'csrf_field': csrf, 'name': 'Editor das versões', 'role': 'editor',
+                                       'email': 'version-editor@test.local', 'password': 'version-editor-password'})
+        with db.connect() as conn:
+            oid = conn.execute("SELECT id FROM organizations WHERE name='Versões e revisão'").fetchone()['id']
+            iid = conn.execute("SELECT id FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()['id']
+        fields = {'csrf_field': csrf, 'title': 'Ata com versões', 'category': 'Ata', 'version': '1.0'}
+        original = b'Arquivo apresentado inicialmente.'
+        result = client.post('/inventario', data={**fields, 'assessment_id': iid},
+                             files={'arquivo': ('ata.txt', original)})
+        assert 'Documento cadastrado e vinculado' in result.text
+        with db.connect() as conn:
+            did = conn.execute('SELECT id FROM inventory_documents WHERE org_id=?', (oid,)).fetchone()['id']
+            v1 = conn.execute('SELECT id FROM inventory_versions WHERE org_id=? AND document_id=?',
+                              (oid, did)).fetchone()['id']
+        url = f'/inventario/{did}'
+        review_url = f'{url}/versoes/{v1}/revisar'
+        login(editor, 'version-editor@test.local', 'version-editor-password')
+        page = editor.get(url).text
+        assert 'Histórico de versões' in page and 'Registrar revisão' not in page
+        assert editor.post(review_url, data={'csrf_field': token(page), 'note': 'Revisão proibida'}).status_code == 403
+        assert client.post(review_url, data={'csrf_field': 'errado', 'note': 'Token incorreto'}).status_code == 403
+        ok = client.post(review_url, data={'csrf_field': csrf, 'note': 'Conferida com a ata da direção.'})
+        assert 'Revisão registrada para esta versão' in ok.text
+        repeat = client.post(review_url, data={'csrf_field': csrf, 'note': 'Tentativa de substituir a revisão.'})
+        assert 'Esta versão já tem uma revisão registrada' in repeat.text
+        assert 'Conferida com a ata da direção.' in repeat.text and 'Tentativa de substituir a revisão.' not in repeat.text
+
+        item = f'/item/{iid}'
+        form = client.get(item + '?etapa=resposta').text
+        client.post(item + '/rascunho', data={'csrf_field': csrf, 'status': 'concluido',
+                    'implementation': 'Ata conferida com a direção.',
+                    'assessment_updated_at': field_value(form, 'assessment_updated_at')})
+        first_review = client.get(item + '?etapa=revisao').text
+        params = {'csrf_field': csrf, 'revision': field_value(first_review, 'revision'),
+                  'inventory_revision': field_value(first_review, 'inventory_revision')}
+        client.post(item + '/confirmar', data=params)
+        assert f'{url}/versoes/{v1}/baixar' in client.get(item + '?etapa=evidencias').text
+
+        form = client.get(item + '?etapa=resposta').text
+        client.post(item + '/rascunho', data={'csrf_field': csrf, 'status': 'concluido',
+                    'implementation': 'Ata conferida e atualizada.',
+                    'assessment_updated_at': field_value(form, 'assessment_updated_at')})
+        stale_review = client.get(item + '?etapa=revisao').text
+        params = {'csrf_field': csrf, 'revision': field_value(stale_review, 'revision'),
+                  'inventory_revision': field_value(stale_review, 'inventory_revision')}
+        updated_at = field_value(client.get(url).text, 'updated_at')
+        replacement = b'Arquivo atualizado em outra sessao.'
+        edit = {**fields, 'version': '2.0', 'updated_at': updated_at}
+        client.post(url, data=edit, files={'arquivo': ('atualizada.txt', replacement)})
+        assert client.get(f'{url}/versoes/{v1}/baixar').content == original
+        stale = client.post(item + '/confirmar', data=params)
+        assert 'Os documentos vinculados mudaram' in stale.text
+
+        latest = client.get(item + '?etapa=revisao').text
+        assert 'Cópia 2 · Versão 2.0' in latest
+        client.post(item + '/confirmar', data={**params, 'inventory_revision': field_value(latest, 'inventory_revision')})
+        with db.connect() as conn:
+            versions = conn.execute('SELECT id FROM inventory_versions WHERE org_id=? AND document_id=? ORDER BY revision',
+                                    (oid, did)).fetchall()
+            v2 = versions[1]['id']
+            rows = conn.execute('SELECT version_id FROM assessment_inventory_history WHERE org_id=? ORDER BY recorded_at',
+                                (oid,)).fetchall()
+            assert [row['version_id'] for row in rows] == [v1, v2]
+            assert conn.execute('SELECT COUNT(*) FROM inventory_version_reviews WHERE org_id=?', (oid,)).fetchone()[0] == 1
+        assert client.get(url + '/baixar').content == replacement
+        assert 'Revisão pendente' in client.get(url).text
+
+        fields = {**edit, 'updated_at': field_value(client.get(url).text, 'updated_at'), 'owner': 'Segurança'}
+        client.post(url, data=fields)
+        with db.connect() as conn:
+            assert conn.execute('SELECT COUNT(*) FROM inventory_versions WHERE org_id=?', (oid,)).fetchone()[0] == 2
+
+        create_client(client, csrf, 'Versões de outro cliente')
+        assert client.get(f'{url}/versoes/{v1}/baixar').status_code == 404
+        assert client.post(review_url, data={'csrf_field': csrf, 'note': 'Outra organização'}).status_code == 404

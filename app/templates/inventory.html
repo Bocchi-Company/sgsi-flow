@@ -6,13 +6,17 @@
     <h1>Inventário de documentos</h1>
     <p>Consulte os arquivos que a organização já usa e os dados que precisam de revisão.</p>
   </div>
-  {% if user.role != 'viewer' %}<a href="/inventario/novo" class="btn btn-primary">Cadastrar documento</a>{% endif %}
+  <div class="inventory-actions">
+    <a href="{{ '/inventario' if arquivados else '/inventario?arquivados=true' }}" class="btn btn-outline">{{ 'Ver ativos' if arquivados else 'Ver arquivados' }}</a>
+    {% if user.role != 'viewer' and not arquivados %}<a href="/inventario/novo" class="btn btn-primary">Cadastrar documento</a>{% endif %}
+  </div>
 </header>
 
 <form class="panel filters inventory-filters" method="get" action="/inventario">
   <div class="inventory-search"><label for="inventory-search" class="field-help">Buscar por nome, tipo ou responsável</label>
     <input id="inventory-search" type="search" name="q" value="{{ q }}"></div>
-  <label class="inventory-check"><input type="checkbox" name="pendentes" value="true"{% if pendentes %} checked{% endif %}> Só com pendências</label>
+  {% if arquivados %}<input type="hidden" name="arquivados" value="true">
+  {% else %}<label class="inventory-check"><input type="checkbox" name="pendentes" value="true"{% if pendentes %} checked{% endif %}> Só com pendências</label>{% endif %}
   <button class="btn btn-outline" type="submit">Filtrar</button>
 </form>
 
@@ -25,11 +29,12 @@
         {% for document in documents %}
         <tr>
           <td><a class="text-link" href="/inventario/{{ document.id }}">{{ document.title }}</a>
-            <small>{{ document.category }}{% if document.version %} · Versão {{ document.version }}{% endif %}</small></td>
+            <small>{{ document.category }}{% if document.version %} · Versão {{ document.version }}{% endif %} · Cópia {{ document.revision }}</small>
+            {% if not document.archived_at %}<small class="{{ '' if document.reviewed_at else 'inventory-pending' }}">{{ 'Revisada' if document.reviewed_at else 'Revisão pendente' }}</small>{% endif %}</td>
           <td>{{ document.owner or 'Não informado' }}</td>
           <td>{{ document.review_due|date_br }}</td>
           <td>{{ document.link_count }}</td>
-          <td>{% if document.gaps %}<span class="inventory-pending">{{ document.gaps|join(' · ') }}</span>{% else %}Dados preenchidos{% endif %}</td>
+          <td>{% if document.archived_at %}Arquivado em {{ document.archived_at|date_br }}{% elif document.gaps %}<span class="inventory-pending">{{ document.gaps|join(' · ') }}</span>{% else %}Dados preenchidos{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -40,7 +45,9 @@
 <div class="panel empty-small">
   {% if q or pendentes %}
   <strong>Nenhum documento encontrado com esses filtros.</strong>
-  <a class="text-link" href="/inventario">Limpar filtros</a>
+  <a class="text-link" href="{{ '/inventario?arquivados=true' if arquivados else '/inventario' }}">Limpar filtros</a>
+  {% elif arquivados %}
+  <strong>Nenhum documento arquivado.</strong>
   {% else %}
   <strong>Nenhum documento no inventário.</strong>
   <p>Use políticas, procedimentos, atas ou planilhas que a organização já mantém.</p>

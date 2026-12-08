@@ -224,6 +224,17 @@
       {% else %}
       {{ answer_summary() }}
       <p><a class="text-link" href="{{ item_url }}?etapa=evidencias">{{ evidence_count }} {{ 'evidência vinculada' if evidence_count == 1 else 'evidências vinculadas' }}</a></p>
+      {% if inventory_documents %}
+      <h3 class="subheading">Cópias vinculadas nesta avaliação</h3>
+      <ul class="assessment-files">
+        {% for document in inventory_documents %}
+        <li class="evidence-item"><div class="assessment-file-info">
+          <strong>{{ document.title }}</strong>
+          <small>Cópia {{ document.revision }}{% if document.version %} · Versão {{ document.version }}{% endif %}</small>
+        </div><a class="icon-button" href="/inventario/{{ document.id }}/versoes/{{ document.version_id }}/baixar" aria-label="Baixar {{ document.title }} · cópia {{ document.revision }}"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg></a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
       {% if draft and issues %}
       <div class="assessment-notice">
         <strong>Pendências para salvar a avaliação</strong>
@@ -238,6 +249,7 @@
         <form method="post" action="{{ item_url }}/confirmar">
           <input type="hidden" name="csrf_field" value="{{ csrf }}">
           <input type="hidden" name="revision" value="{{ draft.revision }}">
+          <input type="hidden" name="inventory_revision" value="{{ inventory_review_key }}">
           <button type="submit" class="btn btn-primary">Confirmar avaliação</button>
         </form>
         {% elif not draft %}
@@ -245,6 +257,25 @@
         {% endif %}
       </div>
       {% endif %}
+      {% endif %}
+      {% if inventory_history %}
+      <details class="assessment-inventory-history" id="historico-de-evidencias">
+        <summary>Versões registradas nas avaliações</summary>
+        {% for recorded_at, documents in inventory_history %}
+        <section>
+          <h3>{{ recorded_at|datetime_br }}</h3>
+          <p>{{ documents[0].assessment_status|status_name }}{% if documents[0].recorded_by_name %} · {{ documents[0].recorded_by_name }}{% endif %}</p>
+          <ul class="assessment-files">
+            {% for version in documents %}
+            <li class="evidence-item"><div class="assessment-file-info">
+              <strong>{{ version.title }}</strong>
+              <small>Cópia {{ version.revision }}{% if version.version %} · Versão {{ version.version }}{% endif %} · {{ version.original_name }}</small>
+            </div><a class="icon-button" href="/inventario/{{ version.document_id }}/versoes/{{ version.id }}/baixar" aria-label="Baixar {{ version.title }} · cópia registrada {{ version.revision }}"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg></a></li>
+            {% endfor %}
+          </ul>
+        </section>
+        {% endfor %}
+      </details>
       {% endif %}
     </div>
   </section>

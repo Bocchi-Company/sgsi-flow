@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0
+
+- Histórico de arquivos e identificadores de versão no inventário, com download privado de cada cópia.
+- Revisão registrada por administradores, vinculada à cópia revisada, com data e observação opcional.
+- Avaliações registram as versões do inventário vinculadas no momento da confirmação. O arquivamento preserva o histórico e as cópias consultáveis.
+- Migração SQLite 3 inicia o histórico com os arquivos que já estão armazenados no inventário.
+
 ## 0.5.0
 
 - Fila com próximos passos das avaliações, revisões de documentos e riscos em aberto.
@@ -40,5 +47,5 @@
 | --- | --- | --- |
 | P0 · Segurança e correção | Ampliar a matriz de autorização e auditoria, fortalecer autenticação e sessões, avaliar formatos de arquivo e varredura antimalware e testar restauração de backups. | Planos de acesso e retenção, ambiente de restauração, critérios de segurança para piloto. |
 | P1 · Fluxo guiado | Assistente de perfil da organização. | Modelo de escopo, responsáveis, unidades e ativos. |
-| P2 · Governança | Histórico de versões, revisão da suficiência das evidências, fluxos de auditoria interna e ações corretivas, vínculos entre riscos, controles e evidências. | Papéis de revisão, metodologia de risco e política de retenção. |
+| P2 · Governança | Revisão da suficiência das evidências, fluxos de auditoria interna e ações corretivas, vínculos entre riscos, controles e evidências. | Papéis de revisão, metodologia de risco e política de retenção. |
 | P3 · Operação SaaS | PostgreSQL com isolamento reforçado, armazenamento privado de objetos, monitoração e integrações. | P0 validado, estratégia testada de migração e restauração, infraestrutura e requisitos de privacidade. |

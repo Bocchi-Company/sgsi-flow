@@ -3,8 +3,11 @@
 {% block content %}
 <div class="breadcrumb"><a href="/inventario">Inventário de documentos</a></div>
 <header class="page-heading">
-  <div><h1>{{ document.title }}</h1><p>{{ document.category }}{% if document.version %} · Versão {{ document.version }}{% endif %}</p></div>
-  <a class="btn btn-primary" href="/inventario/{{ document.id }}/baixar"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Baixar arquivo</a>
+  <div><h1>{{ document.title }}</h1><p>{{ document.category }}{% if document.version %} · Versão {{ document.version }}{% endif %}{% if document.archived_at %} · Arquivado{% endif %}</p></div>
+  <div class="inventory-actions">
+    <a class="btn btn-outline" href="#historico">Ver versões</a>
+    {% if not document.archived_at %}<a class="btn btn-primary" href="/inventario/{{ document.id }}/baixar"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg> Baixar arquivo</a>{% endif %}
+  </div>
 </header>
 
 <div class="two-column detail-grid">
@@ -28,8 +31,10 @@
         </li>
         {% endfor %}
       </ul>
-      {% else %}
+      {% elif not document.archived_at %}
       <p class="field-help">Vincule o documento aos itens que ele ajuda a demonstrar.</p>
+      {% else %}
+      <p class="field-help">As cópias registradas em avaliações continuam disponíveis no histórico de cada item.</p>
       {% endif %}
       {% if can_edit and choices %}
       <form class="form-stack assessment-form" method="post" action="/inventario/vinculos">
@@ -51,6 +56,42 @@
         <div class="form-actions"><button class="btn btn-outline" type="submit">Vincular ao item</button></div>
       </form>
       {% endif %}
+    </section>
+
+    <section class="panel inventory-panel" id="historico" aria-labelledby="versions-title">
+      <h2 id="versions-title">Histórico de versões</h2>
+      <ul class="inventory-history-list">
+        {% for version in versions %}
+        <li id="versao-{{ version.id }}">
+          <details class="inventory-version"{% if loop.first %} open{% endif %}>
+            <summary>
+              <span><strong>Cópia {{ version.revision }}</strong>{% if version.version %} · Versão {{ version.version }}{% endif %}{% if loop.first and not document.archived_at %} · Atual{% endif %}</span>
+              <span class="{{ 'inventory-pending' if not version.reviewed_at else '' }}">{{ 'Revisada' if version.reviewed_at else 'Revisão pendente' }}</span>
+            </summary>
+            <div class="inventory-version-content">
+              <p><strong>{{ version.original_name }}</strong><br>
+                {% if version.author_name %}Registrada por {{ version.author_name }} em {{ version.created_at|datetime_br }}
+                {% else %}Cópia importada do inventário anterior{% endif %}
+              </p>
+              {% if version.reviewed_at %}
+              <p><strong>Revisão registrada</strong> · {{ version.reviewer_name or 'Responsável registrado' }} · {{ version.reviewed_at|datetime_br }}</p>
+              {% if version.review_note %}<p>{{ version.review_note }}</p>{% endif %}
+              {% endif %}
+              <details class="inventory-hash"><summary>Ver SHA-256</summary><code>{{ version.sha256 }}</code></details>
+              <a class="btn btn-outline btn-small" href="/inventario/{{ document.id }}/versoes/{{ version.id }}/baixar" aria-label="Baixar cópia {{ version.revision }}">Baixar cópia</a>
+              {% if can_review and not version.reviewed_at %}
+              <form class="form-stack assessment-form" method="post" action="/inventario/{{ document.id }}/versoes/{{ version.id }}/revisar">
+                <input type="hidden" name="csrf_field" value="{{ csrf }}">
+                <div><label for="review-note-{{ version.id }}">Observação da revisão <span class="field-help">(opcional)</span></label>
+                  <textarea id="review-note-{{ version.id }}" name="note" rows="2" maxlength="1000"></textarea></div>
+                <div class="form-actions"><button class="btn btn-outline" type="submit">Registrar revisão</button></div>
+              </form>
+              {% endif %}
+            </div>
+          </details>
+        </li>
+        {% endfor %}
+      </ul>
     </section>
 
     {% if can_edit %}
@@ -83,9 +124,9 @@
       <details class="inventory-hash"><summary>Ver SHA-256</summary><code>{{ document.sha256 }}</code></details>
     </section>
     {% if can_edit %}
-    <form method="post" action="/inventario/{{ document.id }}/excluir" data-confirm="Excluir o arquivo do inventário e remover seus vínculos?">
+    <form method="post" action="/inventario/{{ document.id }}/excluir" data-confirm="{{ 'Arquivar o documento, preservar seu histórico e remover os vínculos ativos?' if has_history else 'Excluir o arquivo do inventário e remover seus vínculos?' }}">
       <input type="hidden" name="csrf_field" value="{{ csrf }}">
-      <button type="submit" class="btn btn-outline warning-text">Excluir documento</button>
+      <button type="submit" class="btn btn-outline warning-text">{{ 'Arquivar documento' if has_history else 'Excluir documento' }}</button>
     </form>
     {% endif %}
   </aside>
