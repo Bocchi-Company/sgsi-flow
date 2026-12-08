@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% block title %}Gerar {{ model.title }}{% endblock %}{% block content %}
+<div class="breadcrumb"><a href="/modelos">Biblioteca de modelos</a><svg class="ico"><use href="#i-chevron"/></svg><span>{{ model.code }}</span></div>
+<div class="page-heading"><div><div class="eyebrow">ASSISTENTE DE DOCUMENTOS · {{ model.code }}</div><h1>{{ model.title }}<span class="heading-dot">.</span></h1><p>Preencha os dados específicos do cliente. O arquivo Word manterá a estrutura do template original.</p></div><span class="header-stat">{{ model.category }}</span></div>
+<div class="two-column detail-grid"><div class="detail-main"><section class="panel"><div class="panel-header"><div><h2>Personalizar documento</h2><p>Campos utilizados na geração do Word</p></div></div><div class="panel-body"><form method="post" action="/modelos/{{ model.id }}/gerar" class="form-stack"><input type="hidden" name="csrf_field" value="{{ csrf }}">
+<div class="input-grid"><div><label for="version">Versão do documento</label><input id="version" name="version" value="1.0" required></div><div><label for="classification">Classificação</label><select id="classification" name="classification"><option>Uso Interno</option><option>Confidencial</option><option>Restrito</option><option>Público</option></select></div></div>
+<div class="form-section-title">Campos do modelo</div>
+<p class="form-intro">Os valores sugeridos são usados se você deixar o campo vazio. Campos sem valor aparecem como pendências na minuta.</p>
+{% for field in fields %}
+<div>
+  <label for="field_{{ field.key }}">{{ field.tag }}</label>
+  <input id="field_{{ field.key }}" name="field_{{ field.key }}" maxlength="1000" aria-describedby="field_help_{{ field.key }}"{% if user.role == 'viewer' %} readonly{% endif %}>
+  <small class="field-help" id="field_help_{{ field.key }}">
+    {% if field.suggestion %}
+      {{ field.suggestion[1] }}{% if field.tag not in ['[1.0]', '[USO INTERNO]', '[Uso Interno / Confidencial / Restrito]'] %} · {{ field.suggestion[0] }}{% endif %}
+    {% else %}
+      Informe o valor real para resolver esta pendência do modelo.
+    {% endif %}
+  </small>
+</div>
+{% else %}<div class="tip-text">Este documento não possui campos padronizados entre colchetes.</div>{% endfor %}
+<div class="form-section-title">Particularidades e diretrizes do cliente</div><label for="implementation">Descreva processos, decisões, sistemas e exceções reais da organização</label><textarea name="implementation" id="implementation" rows="6" placeholder="Ex.: O uso de dispositivos pessoais é permitido somente com autorização formal. A área de TI realiza revisão de acessos trimestral…"></textarea><small class="field-help">Este conteúdo será inserido como anexo ao documento, junto com a rastreabilidade dos controles relacionados. Evite inserir informações não verificadas.</small>
+{% if user.role!='viewer' %}
+{% if links %}<label class="checkbox-inline"><input type="checkbox" name="include_answers" value="sim"> Incluir as respostas registradas dos itens relacionados no anexo da minuta</label>{% endif %}
+<div class="form-actions"><button type="submit" class="btn btn-primary"><svg class="ico"><use href="#i-download"/></svg> Gerar Word personalizado</button><a class="btn btn-ghost" href="/modelos">Cancelar</a></div>{% endif %}
+</form></div></section></div>
+<aside class="detail-aside"><section class="panel aside-status"><h3>Dados da organização</h3><div><span>Cliente</span><strong>{{ org.name }}</strong></div><div><span>Setor</span><strong>{{ org.sector or 'Não informado' }}</strong></div><div><span>Escopo</span><strong>{{ (org.scope or 'Não definido')[:180] }}</strong></div><div><span>Responsável</span><strong>{{ org.owner or 'Não definido' }}</strong></div><div><span>Aprovador</span><strong>{{ org.approver or 'Não definido' }}</strong></div><a class="text-link" href="/configuracoes">Editar dados da empresa <svg class="ico"><use href="#i-arrow"/></svg></a></section>
+<section class="panel guidance-panel"><h3>Requisitos relacionados</h3>{% if links %}<div class="linked-list">{% for r in links %}<a href="/item/{{ r.id }}"><span class="item-badge">{{ r.code }}</span><span>{{ r.title }}</span></a>{% endfor %}</div>{% else %}<p>Modelo auxiliar sem vínculos de controles mapeados automaticamente.</p>{% endif %}</section>
+<section class="panel hint-panel"><h3>Importante</h3><p>O sistema gera uma <strong>minuta</strong>. Revise o conteúdo, elimine campos pendentes, valide a implantação real e registre aprovação antes de distribuir como política oficial.</p></section>
+</aside></div>
+{% endblock %}

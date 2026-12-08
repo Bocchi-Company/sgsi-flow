@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block title %}Entrar{% endblock %}
+{% block auth %}
+<div class="login-layout">
+  <div class="login-side">
+    <a href="/login" class="brand login-brand"><span class="brand-symbol"><svg class="ico"><use href="#i-shield"/></svg></span><span><strong>SGSI<span class="brand-dot">Flow</span></strong><small>GOVERNANÇA & SEGURANÇA</small></span></a>
+    <div class="login-hero"><div class="login-eyebrow">SEGURANÇA DA INFORMAÇÃO, SIMPLIFICADA</div><h1>Conformidade começa<br>com <em>clareza.</em></h1><p>Organize seu SGSI, acompanhe os 93 controles do Anexo A e transforme evidências em documentos prontos para revisão.</p>
+      <div class="login-visual"><div class="visual-top"><span>VISÃO GERAL DO SGSI</span><span class="visual-live">● SEU AMBIENTE</span></div><div class="visual-title">Sua jornada de implementação</div><div class="visual-rings"><div class="ring ring-1"><span>93<small>controles</small></span></div><div class="ring ring-2"><span>23<small>requisitos</small></span></div><div class="ring ring-3"><span>39<small>políticas</small></span></div></div><div class="visual-line"><span></span><span></span><span></span><span></span><span></span><span></span></div></div>
+    </div>
+    <div class="login-side-footer">ISO/IEC 27001:2022 · Jornada guiada por evidências</div>
+  </div>
+  <div class="login-form-side"><div class="login-form-wrap"><div class="login-icon"><svg class="ico"><use href="#i-lock"/></svg></div><div class="login-mini">BEM-VINDO DE VOLTA</div><h2>Acesse sua conta</h2><p>Entre com suas credenciais para continuar a implementação do SGSI.</p>
+  {% if alert %}<div class="alert alert-{{ alert.level }}">{{ alert.text }}</div>{% endif %}
+  <form action="/login" method="post" class="form-stack"><input type="hidden" name="csrf_field" value="{{ csrf }}">
+    <label for="email">E-mail corporativo</label><input id="email" name="email" type="email" placeholder="voce@empresa.com.br" required autocomplete="username" autofocus>
+    <label for="password">Senha</label><input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Sua senha de acesso">
+    <button type="submit" class="btn btn-primary btn-block">Entrar no ambiente <svg class="ico"><use href="#i-arrow"/></svg></button>
+  </form>
+  <div class="login-help"><svg class="ico"><use href="#i-shield"/></svg> Acesso exclusivo aos usuários cadastrados pelo administrador.</div>
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>{% block title %}SGSI Flow{% endblock %} • ISO 27001</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="/static/app.js"></script>
+  <style>{% if org %}:root{--brand:{{ org.primary_color }};}{% endif %}</style>
+</head>
+<body class="{% if not user %}auth-body{% else %}app-body{% endif %}">
+<svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-checks" viewBox="0 0 24 24"><path d="m3 6 2 2 4-4M13 6h8M3 14l2 2 4-4M13 14h8M3 21h18"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M13 2v7h7M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 10h18"/></symbol>
+  <symbol id="i-risk" viewBox="0 0 24 24"><path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5M12 18h.01"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m6 7H2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.2 2.2m8.4 8.4 2.2 2.2m0-12.8-2.2 2.2m-8.4 8.4-2.2 2.2"/><circle cx="12" cy="12" r="4"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 4a4 4 0 0 1 0 8M18 15a6 6 0 0 1 4 6"/></symbol>
+  <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="m12 16 0-13m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 18v3h16v-3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4.5 4.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
+{% if user %}
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <a class="brand" href="/painel">
+      <span class="brand-symbol"><svg class="ico"><use href="#i-shield"/></svg></span>
+      <span><strong>SGSI<span class="brand-dot">Flow</span></strong><small>GOVERNANÇA & SEGURANÇA</small></span>
+    </a>
+    <div class="sidebar-section-label">ESPAÇO DE TRABALHO</div>
+    <nav class="side-nav" aria-label="Navegação principal">
+      {% if user.role == 'platform' %}<a href="/clientes" class="side-link {% if nav=='clients' %}active{% endif %}"><svg class="ico"><use href="#i-users"/></svg> Clientes</a>{% endif %}
+      {% if org %}
+      <a href="/painel" class="side-link {% if nav=='dashboard' %}active{% endif %}"><svg class="ico"><use href="#i-grid"/></svg> Visão geral</a>
+      <a href="/itens/requisito" class="side-link {% if nav=='requisitos' %}active{% endif %}"><svg class="ico"><use href="#i-checks"/></svg> Requisitos 4–10 <span class="nav-count">23</span></a>
+      <a href="/itens/controle" class="side-link {% if nav=='controles' %}active{% endif %}"><svg class="ico"><use href="#i-shield"/></svg> Controles do Anexo A <span class="nav-count">93</span></a>
+      <a href="/riscos" class="side-link {% if nav=='riscos' %}active{% endif %}"><svg class="ico"><use href="#i-risk"/></svg> Gestão de riscos</a>
+      <div class="nav-divider"></div>
+      <div class="sidebar-section-label secondary-label">DOCUMENTAÇÃO</div>
+      <a href="/modelos" class="side-link {% if nav=='modelos' %}active{% endif %}"><svg class="ico"><use href="#i-folder"/></svg> Biblioteca de modelos</a>
+      <a href="/documentos" class="side-link {% if nav=='documentos' %}active{% endif %}"><svg class="ico"><use href="#i-file"/></svg> Documentos gerados</a>
+      <a href="/relatorio" class="side-link {% if nav=='relatorio' %}active{% endif %}"><svg class="ico"><use href="#i-chart"/></svg> Relatórios & SoA</a>
+      <div class="nav-divider"></div>
+      <div class="sidebar-section-label secondary-label">ADMINISTRAÇÃO</div>
+      <a href="/configuracoes" class="side-link {% if nav=='settings' %}active{% endif %}"><svg class="ico"><use href="#i-settings"/></svg> Personalização</a>
+      {% if user.role in ['platform','admin'] %}
+      <a href="/usuarios" class="side-link {% if nav=='usuarios' %}active{% endif %}"><svg class="ico"><use href="#i-users"/></svg> Usuários e acessos</a>
+      <a href="/auditoria" class="side-link {% if nav=='audit' %}active{% endif %}"><svg class="ico"><use href="#i-clock"/></svg> Histórico de ações</a>
+      {% endif %}
+      {% endif %}
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="security-note"><span class="mini-shield"><svg class="ico"><use href="#i-lock"/></svg></span><div><strong>Ambiente privado</strong><small>Dados separados por cliente</small></div></div>
+      <a class="side-link account-link {% if nav=='account' %}active{% endif %}" href="/conta"><span class="avatar">{{ user.name[:1] | upper }}</span><span class="name-ellipsis"><strong>{{ user.name }}</strong><small>{{ {'platform':'Admin plataforma','admin':'Admin cliente','editor':'Colaborador','viewer':'Leitura'}.get(user.role,user.role) }}</small></span></a>
+      <form action="/logout" method="post"><input type="hidden" name="csrf_field" value="{{ csrf }}"><button type="submit" class="logout-button"><svg class="ico"><use href="#i-logout"/></svg> Sair</button></form>
+    </div>
+  </aside>
+  <main class="main-panel">
+    <header class="topbar">
+      <button type="button" class="icon-button mobile-menu" data-nav-toggle aria-label="Abrir menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+      <div class="topbar-left"><span class="crumb-root">WORKSPACE</span><svg class="ico crumb-arrow"><use href="#i-chevron"/></svg><strong>{% if org %}{{ org.name }}{% else %}Administração{% endif %}</strong></div>
+      <div class="topbar-right">
+        {% if org %}<span class="top-org"><span class="org-dot"></span>{{ org.name }}</span>{% endif %}
+        <a class="top-avatar" href="/conta" aria-label="Minha conta">{{ user.name[:1] | upper }}</a>
+      </div>
+    </header>
+    <div class="page-container">
+      {% if alert %}<div class="alert alert-{{ alert.level }}" role="status"><span>{{ alert.text }}</span><button type="button" data-dismiss aria-label="Fechar">×</button></div>{% endif %}
+      {% block content %}{% endblock %}
+      <footer class="site-footer"><span>SGSI Flow · Plataforma de apoio à implementação ISO/IEC 27001:2022</span><span>Documentos requerem validação e aprovação da organização.</span></footer>
+    </div>
+  </main>
+</div>
+{% else %}{% block auth %}{% endblock %}{% endif %}
+</body>
+</html>

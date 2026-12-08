@@ -1,0 +1,164 @@
+"""Persistent local DB with organization-scoped records and audit events."""
+import os, json, sqlite3, hashlib, hmac, secrets
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+DB_PATH=Path(os.environ.get('DATABASE_PATH',str(ROOT/'data'/'sgsi.sqlite3')))
+STORAGE_PATH=Path(os.environ.get('STORAGE_DIR',str(ROOT/'data'/'uploads')))
+CATALOG=json.loads((ROOT/'app'/'data'/'catalog.json').read_text(encoding='utf8'))
+CATALOG_BY_KEY={(d['kind'],d['code']):d for d in CATALOG}
+DOCS=json.loads((ROOT/'app'/'data'/'documents.json').read_text(encoding='utf8'))
+DOCS_BY_ID={x['id']:x for x in DOCS}
+
+
+def timestamp(timespec='seconds'):
+    return datetime.now(timezone.utc).isoformat(timespec=timespec)
+
+
+@contextmanager
+def connect():
+    DB_PATH.parent.mkdir(parents=True,exist_ok=True)
+    c=sqlite3.connect(str(DB_PATH),timeout=20)
+    c.row_factory=sqlite3.Row
+    c.execute('PRAGMA foreign_keys=ON')
+    c.execute('PRAGMA busy_timeout=20000')
+    try:
+        yield c
+        c.commit()
+    except:
+        c.rollback()
+        raise
+    finally:
+        c.close()
+
+
+def hash_password(password):
+    salt=secrets.token_bytes(16)
+    value=hashlib.pbkdf2_hmac('sha256',password.encode('utf-8'),salt,600000)
+    return f'pbkdf2_sha256$600000${salt.hex()}${value.hex()}'
+
+
+def verify_password(password,encoded):
+    try:
+        algorithm, count, salt, val=encoded.split('$')
+        if algorithm!='pbkdf2_sha256':return False
+        derived=hashlib.pbkdf2_hmac('sha256',password.encode('utf-8'),bytes.fromhex(salt),int(count))
+        return hmac.compare_digest(derived,bytes.fromhex(val))
+    except (ValueError,TypeError):return False
+
+
+def audit(c,org_id,user_id,event,resource,detail=''):
+    c.execute('INSERT INTO audit_log (org_id, user_id, action, resource, detail, created_at) VALUES (?,?,?,?,?,?)',
+              (org_id,user_id,event,resource,str(detail)[:2000],timestamp()))
+
+
+def create_org(c,name,slug,sector='',cnpj='',scope='',owner='',approver='',color='#3f6ff5'):
+    cur=c.execute('''INSERT INTO organizations (name,slug,sector,cnpj,scope,owner,approver,primary_color,created_at)
+          VALUES (?,?,?,?,?,?,?,?,?)''',(name,slug,sector,cnpj,scope,owner,approver,color,timestamp()))
+    oid=cur.lastrowid
+    c.executemany('''INSERT INTO assessments (org_id,item_kind,item_code,status,applicable,updated_at)
+        VALUES (?,?,?,?,?,?)''',[(oid,x['kind'],x['code'],'nao_iniciado','a_definir',timestamp()) for x in CATALOG])
+    return oid
+
+
+DDL='''
+CREATE TABLE IF NOT EXISTS organizations (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, slug TEXT UNIQUE NOT NULL,
+ sector TEXT NOT NULL DEFAULT '', cnpj TEXT NOT NULL DEFAULT '', scope TEXT NOT NULL DEFAULT '',
+ owner TEXT NOT NULL DEFAULT '', approver TEXT NOT NULL DEFAULT '', address TEXT NOT NULL DEFAULT '',
+ contact_email TEXT NOT NULL DEFAULT '', review_cycle TEXT NOT NULL DEFAULT 'Anual',
+ primary_color TEXT NOT NULL DEFAULT '#3f6ff5', logo_path TEXT NOT NULL DEFAULT '',
+ created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS users (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, org_id INTEGER REFERENCES organizations(id),
+ email TEXT UNIQUE NOT NULL, name TEXT NOT NULL, password_hash TEXT NOT NULL,
+ role TEXT NOT NULL CHECK(role IN ('platform','admin','editor','viewer')),
+ active INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS assessments (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, org_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+ item_kind TEXT NOT NULL CHECK(item_kind IN ('controle','requisito')),
+ item_code TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'nao_iniciado',
+ applicable TEXT NOT NULL DEFAULT 'a_definir', applicability_reason TEXT NOT NULL DEFAULT '',
+ implementation TEXT NOT NULL DEFAULT '', owner TEXT NOT NULL DEFAULT '',
+ due_date TEXT NOT NULL DEFAULT '', completed_at TEXT NOT NULL DEFAULT '',
+ notes TEXT NOT NULL DEFAULT '', updated_by INTEGER, updated_at TEXT NOT NULL,
+ UNIQUE(org_id,item_kind,item_code)
+);
+CREATE TABLE IF NOT EXISTS evidences (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,
+ org_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+ assessment_id INTEGER NOT NULL REFERENCES assessments(id) ON DELETE CASCADE,
+ original_name TEXT NOT NULL, storage_name TEXT NOT NULL, mime TEXT NOT NULL,
+ file_size INTEGER NOT NULL, sha256 TEXT NOT NULL,
+ note TEXT NOT NULL DEFAULT '', uploaded_by INTEGER REFERENCES users(id), created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS risks (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, org_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+ title TEXT NOT NULL, asset TEXT NOT NULL DEFAULT '', threat TEXT NOT NULL DEFAULT '',
+ probability INTEGER NOT NULL, impact INTEGER NOT NULL, treatment TEXT NOT NULL,
+ control_codes TEXT NOT NULL DEFAULT '', action_plan TEXT NOT NULL DEFAULT '',
+ owner TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'aberto', due_date TEXT NOT NULL DEFAULT '',
+ updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS generated_documents (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, org_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+ template_id TEXT NOT NULL, title TEXT NOT NULL, file_name TEXT NOT NULL,
+ storage_name TEXT NOT NULL, doc_version TEXT NOT NULL, unfilled INTEGER NOT NULL,
+ status TEXT NOT NULL DEFAULT 'rascunho', approved_by INTEGER REFERENCES users(id),
+ approved_at TEXT NOT NULL DEFAULT '', created_by INTEGER REFERENCES users(id),
+ created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS audit_log (
+ id INTEGER PRIMARY KEY AUTOINCREMENT,org_id INTEGER REFERENCES organizations(id),
+ user_id INTEGER REFERENCES users(id),action TEXT NOT NULL,resource TEXT NOT NULL,
+ detail TEXT NOT NULL DEFAULT '',created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS login_failures (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, identity TEXT NOT NULL, happened_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_assessments_org ON assessments(org_id,item_kind,status);
+CREATE INDEX IF NOT EXISTS idx_evidence_org ON evidences(org_id,assessment_id);
+CREATE INDEX IF NOT EXISTS idx_document_org ON generated_documents(org_id);
+CREATE INDEX IF NOT EXISTS idx_audit_org ON audit_log(org_id,created_at);
+CREATE INDEX IF NOT EXISTS idx_risk_org ON risks(org_id);
+CREATE INDEX IF NOT EXISTS idx_failures_identity ON login_failures(identity,happened_at);
+'''
+
+MIGRATIONS = {
+    1: '''
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_assessments_org_id ON assessments(org_id,id);
+        CREATE TABLE IF NOT EXISTS assessment_drafts (
+            org_id INTEGER NOT NULL,
+            assessment_id INTEGER NOT NULL,
+            answers TEXT NOT NULL,
+            revision TEXT NOT NULL,
+            assessment_updated_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            PRIMARY KEY (org_id,assessment_id),
+            FOREIGN KEY (org_id,assessment_id) REFERENCES assessments(org_id,id) ON DELETE CASCADE
+        );
+    ''',
+}
+
+
+def init_db():
+    STORAGE_PATH.mkdir(parents=True,exist_ok=True)
+    with connect() as c:
+        c.executescript(DDL)
+        for version, migration in MIGRATIONS.items():
+            if c.execute('PRAGMA user_version').fetchone()[0] < version:
+                c.executescript(f'BEGIN IMMEDIATE; {migration} PRAGMA user_version={version}; COMMIT;')
+        email=os.environ.get('ADMIN_EMAIL','').lower().strip()
+        password=os.environ.get('ADMIN_PASSWORD','')
+        if email and password and len(password)>=12:
+            exist=c.execute('SELECT id FROM users WHERE email=?',(email,)).fetchone()
+            if not exist:
+                c.execute('INSERT INTO users(org_id,email,name,password_hash,role,created_at) VALUES (NULL,?,?,?,?,?)',
+                          (email,'Administrador da plataforma',hash_password(password),'platform',timestamp()))
+                print(f'[SETUP] Conta de administrador criada: {email}')
+        elif c.execute("SELECT COUNT(*) FROM users WHERE role='platform'").fetchone()[0]==0:
+            print('[SETUP] Sem administrador: configure ADMIN_EMAIL e ADMIN_PASSWORD (mínimo 12 caracteres), reinicie.')

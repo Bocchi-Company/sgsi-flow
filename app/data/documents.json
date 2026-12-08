@@ -1,0 +1,3980 @@
+[
+  {
+    "id": "5c74ef9ea53114",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/03 - Fun├º├Áes, Responsabilidades e Autoridades do SGSI.docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-03",
+    "title": "Funções, Responsabilidades e Autoridades do SGSI",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[NOME DO RESPONSÁVEL PELO SGSI]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[OUTRA AUTORIDADE]",
+      "[RESPONSÁVEL E DESCRIÇÃO]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "4e517aba74a81d",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/10 - Plano de Resposta a Incidentes de Vazamento de Dados.docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-10",
+    "title": "Plano de Resposta a Incidentes de Vazamento de Dados",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[preencher conforme a regulamentação vigente da ANPD]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[E-MAIL / TELEFONE]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.24",
+      "A.5.28",
+      "A.5.34"
+    ]
+  },
+  {
+    "id": "3930d050a1d8a8",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/11 - Plano de Resposta a Incidentes de Nega├º├úo de Servi├ºo.docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-11",
+    "title": "Plano de Resposta a Incidentes de Negação de Serviço",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[E-MAIL / TELEFONE]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.24",
+      "A.5.28"
+    ]
+  },
+  {
+    "id": "7299160fb31ace",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/01 - Contexto, Requisitos e Escopo do SGSI.docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-01",
+    "title": "Contexto, Requisitos e Escopo do SGSI",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[SETOR / RAMO DE ATUAÇÃO]",
+      "[DESCREVER ÁREAS DE ATUAÇÃO E MERCADOS]",
+      "[DESCREVER A MISSÃO DA ORGANIZAÇÃO]",
+      "[DESCREVER A VISÃO DA ORGANIZAÇÃO]",
+      "[LISTAR OS PRINCIPAIS VALORES]",
+      "[ex.: LGPD (Lei nº 13.709/2018), Marco Civil da Internet, normas setoriais]",
+      "[ex.: cláusulas de confidencialidade e SLA com clientes]",
+      "[ex.: ameaças cibernéticas, evolução tecnológica, concorrência]",
+      "[DESCREVER]",
+      "[descrever departamentos e funções relevantes para a segurança da informação]",
+      "[nível de maturidade e conscientização em segurança da informação]",
+      "[equipes, ferramentas e capacidades disponíveis]",
+      "[ex.: Garantir a confidencialidade, integridade e disponibilidade da informação]",
+      "[ex.: Assegurar a conformidade legal e regulatória (LGPD e demais)]",
+      "[ex.: Reduzir em X% o número de incidentes de segurança no período]",
+      "[ex.: Elevar o nível de conscientização dos colaboradores]",
+      "[DESCREVER PROCESSOS, SERVIÇOS, UNIDADES E LOCAIS COBERTOS]",
+      "[ex.: bases de dados de clientes, sistemas internos, documentos, infraestrutura de TI]",
+      "[ex.: desenvolvimento de software, atendimento ao cliente, gestão de infraestrutura]",
+      "[ex.: unidades, processos ou serviços expressamente fora do escopo, com a respectiva justificativa]",
+      "[DESCREVER O MÉTODO — identificação, análise, avaliação e tratamento de riscos]",
+      "[DEFINIR OS CRITÉRIOS — ex.: matriz de probabilidade × impacto e nível de risco tolerável]",
+      "[ACRESCENTAR OUTROS BENEFÍCIOS ESPECÍFICOS DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[NOME / CARGO]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO — ex.: POL-SGSI-001]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[Ex.: Clientes]",
+      "[Ex.: proteção de dados pessoais, disponibilidade do serviço]",
+      "[Ex.: Órgãos reguladores]",
+      "[Ex.: conformidade com a LGPD e normas setoriais]",
+      "[Ex.: Colaboradores]",
+      "[Ex.: ambiente seguro, clareza de responsabilidades]",
+      "[ex.: aprovar a política, prover recursos, conduzir a análise crítica]",
+      "[ex.: coordenar a operação do SGSI e a gestão de riscos]",
+      "[ex.: deliberar sobre riscos, incidentes e melhorias]",
+      "[ex.: cumprir as políticas e reportar incidentes]",
+      "[OUTRO PAPEL]",
+      "[RESPONSABILIDADES]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "d003948d86dbb5",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/07 - Plano de Continuidade de TIC.docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-07",
+    "title": "Plano de Continuidade de TIC",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: RTO 4h / RPO 1h]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE CONTINUIDADE DE NEGÓCIOS]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[E-MAIL / TELEFONE]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.29",
+      "A.5.30"
+    ]
+  },
+  {
+    "id": "fb29cb2d8db915",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/05 - Plano de Tratamento de Riscos (PTR).docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-05",
+    "title": "Plano de Tratamento de Riscos (PTR)",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: 1 a 5 para probabilidade e impacto]",
+      "[ex.: riscos com pontuação ≤ 6 são aceitos mediante registro]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[RISCO]",
+      "[NÍVEL]",
+      "[OPÇÃO]",
+      "[CONTROLES (Anexo A)]",
+      "[RESP.]",
+      "[PRAZO]",
+      "[STATUS]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.15"
+    ]
+  },
+  {
+    "id": "8a3914f93daf54",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/12 - Plano de A├º├úo de Auditoria Interna.docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-12",
+    "title": "Plano de Ação de Auditoria Interna",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DESCREVER]",
+      "[NOME — auditor líder]",
+      "[ex.: anualmente]",
+      "[RESPONSÁVEL PELA AUDITORIA INTERNA / COMITÊ]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[ex.: Planejamento]",
+      "[RESPONSÁVEL]",
+      "[DD/MM a DD/MM]",
+      "[Pendente]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "8e7e3bc18f5896",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/02 - Manual do SGSI.docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-02",
+    "title": "Manual do SGSI",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DESCREVER PROCESSOS, ÁREAS, UNIDADES E LOCAIS COBERTOS]",
+      "[ex.: dados de clientes, propriedade intelectual, informações financeiras]",
+      "[ex.: nº de incidentes, tempo de resposta, % de conformidade]",
+      "[NOME DO RESPONSÁVEL / ALTA DIREÇÃO]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "9c29c9f8cec09d",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/09 - Plano de Resposta a Incidentes de Ransomware.docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-09",
+    "title": "Plano de Resposta a Incidentes de Ransomware",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[E-MAIL / TELEFONE]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.24",
+      "A.5.28"
+    ]
+  },
+  {
+    "id": "adba7da200f2a7",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/06 - Plano de Capacidade.docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-06",
+    "title": "Plano de Capacidade",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: Zabbix, Grafana, CloudWatch]",
+      "[ex.: mensal]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE GESTÃO DE CAPACIDADE / SI]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[E-MAIL / TELEFONE]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.6"
+    ]
+  },
+  {
+    "id": "5a9785fd55827f",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/13 - Plano de Auditoria de Sistemas de Informa├º├úo.docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-13",
+    "title": "Plano de Auditoria de Sistemas de Informação",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: avaliar conformidade da política de acesso; identificar vulnerabilidades]",
+      "[ex.: 1 auditoria por trimestre]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE AUDITORIA]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[E-MAIL / TELEFONE]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.34"
+    ]
+  },
+  {
+    "id": "2d22ba9e669db0",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/04 - Objetivos e Plano de Seguran├ºa da Informa├º├úo.docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-04",
+    "title": "Objetivos e Plano de Segurança da Informação",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ACRESCENTAR OBJETIVO MENSURÁVEL — ex.: reduzir incidentes em X% em 12 meses]",
+      "[NOME DO RESPONSÁVEL PELO SGSI]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[ex.: Implantar MFA]",
+      "[RESPONSÁVEL]",
+      "[Pendente]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "4795ae5f2b196d",
+    "zip_name": "ISO 27001 ToolKit/01 - Manual, Planos e Auditoria/08 - Plano de Teste de Continuidade de TIC.docx",
+    "category": "Manuais e Planos",
+    "code": "MAN-08",
+    "title": "Plano de Teste de Continuidade de TIC",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: validar a restauração do sistema X em até RTO definido]",
+      "[ex.: 1 teste funcional por semestre]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE CONTINUIDADE DE NEGÓCIOS]",
+      "[DD/MM/AAAA]",
+      "[CÓD. DO DOCUMENTO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[E-MAIL / TELEFONE]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.30"
+    ]
+  },
+  {
+    "id": "cc74322521a784",
+    "zip_name": "ISO 27001 ToolKit/05 - Procedimentos Operacionais (POP)/POP-02 - Seguran├ºa Pessoal.docx",
+    "category": "Operacionais",
+    "code": "POP-02",
+    "title": "Segurança Pessoal",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[RECURSOS HUMANOS / SEGURANÇA]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.3",
+      "A.7.2",
+      "A.7.4"
+    ]
+  },
+  {
+    "id": "90d73fb9cbe266",
+    "zip_name": "ISO 27001 ToolKit/05 - Procedimentos Operacionais (POP)/POP-01 - Seguran├ºa do Local.docx",
+    "category": "Operacionais",
+    "code": "POP-01",
+    "title": "Segurança do Local",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[SEGURANÇA / FACILITIES]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.7.1",
+      "A.7.2",
+      "A.7.3",
+      "A.7.4"
+    ]
+  },
+  {
+    "id": "0c42671f19cf16",
+    "zip_name": "ISO 27001 ToolKit/05 - Procedimentos Operacionais (POP)/POP-03 - Tratamento de Ataques de V├¡rus.docx",
+    "category": "Operacionais",
+    "code": "POP-03",
+    "title": "Tratamento de Ataques de Vírus",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[TI / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.26",
+      "A.8.7"
+    ]
+  },
+  {
+    "id": "cdacc2478ef760",
+    "zip_name": "ISO 27001 ToolKit/05 - Procedimentos Operacionais (POP)/POP-04 - Uso Interno e de E-mail do Grupo.docx",
+    "category": "Operacionais",
+    "code": "POP-04",
+    "title": "Uso Interno e de E-mail do Grupo",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[TI / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.10",
+      "A.5.14"
+    ]
+  },
+  {
+    "id": "29a234b512e521",
+    "zip_name": "ISO 27001 ToolKit/05 - Procedimentos Operacionais (POP)/POP-05 - Gerenciamento de Configura├º├úo de Software.docx",
+    "category": "Operacionais",
+    "code": "POP-05",
+    "title": "Gerenciamento de Configuração de Software",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[TI / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.19",
+      "A.8.32",
+      "A.8.9"
+    ]
+  },
+  {
+    "id": "a4ab6d51f00c92",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-09 - Procedimento de Relato de Eventos de Seguran├ºa da Informa├º├úo.docx",
+    "category": "Procedimentos",
+    "code": "PRO-09",
+    "title": "Procedimento de Relato de Eventos de Segurança da Informação",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.8"
+    ]
+  },
+  {
+    "id": "af7ea57b27be3a",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-18 - Procedimento de Gest├úo de N├úo Conformidades.docx",
+    "category": "Procedimentos",
+    "code": "PRO-18",
+    "title": "Procedimento de Gestão de Não Conformidades",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[RESPONSÁVEL PELO SGSI / QUALIDADE]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "8493c6f415351d",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-08 - Procedimento de Acesso ao Data Center.docx",
+    "category": "Procedimentos",
+    "code": "PRO-08",
+    "title": "Procedimento de Acesso ao Data Center",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[TI / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.7.1",
+      "A.7.2",
+      "A.7.3",
+      "A.7.4"
+    ]
+  },
+  {
+    "id": "cb65de9998f12e",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-20 - Procedimento de Revis├úo Gerencial.docx",
+    "category": "Procedimentos",
+    "code": "PRO-20",
+    "title": "Procedimento de Revisão Gerencial",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: semestral ou anual]",
+      "[ex.: anualmente]",
+      "[ALTA DIREÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "31456e2bfe35c4",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-17 - Procedimento de Requisitos Legais, Regulat├│rios e Contratuais.docx",
+    "category": "Procedimentos",
+    "code": "PRO-17",
+    "title": "Procedimento de Requisitos Legais, Regulatórios e Contratuais",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[COMPLIANCE / JURÍDICO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.31",
+      "A.5.32",
+      "A.5.33",
+      "A.5.34"
+    ]
+  },
+  {
+    "id": "a131e5e3b17240",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-11 - Procedimento de Resposta a Incidentes de Seguran├ºa da Informa├º├úo.docx",
+    "category": "Procedimentos",
+    "code": "PRO-11",
+    "title": "Procedimento de Resposta a Incidentes de Segurança da Informação",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.26",
+      "A.5.27"
+    ]
+  },
+  {
+    "id": "abaa7471960019",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-04 - Procedimento de Retirada de Ativos para Fora do Local.docx",
+    "category": "Procedimentos",
+    "code": "PRO-04",
+    "title": "Procedimento de Retirada de Ativos para Fora do Local",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.7.10",
+      "A.7.9"
+    ]
+  },
+  {
+    "id": "be1d36d26cb29b",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-19 - Procedimento de Auditoria Interna.docx",
+    "category": "Procedimentos",
+    "code": "PRO-19",
+    "title": "Procedimento de Auditoria Interna",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[RESPONSÁVEL PELA AUDITORIA INTERNA]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "fc52c41c354685",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-23 - Procedimento de Transfer├¬ncia de Informa├º├Áes.docx",
+    "category": "Procedimentos",
+    "code": "PRO-23",
+    "title": "Procedimento de Transferência de Informações",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: TLS, VPN, SFTP]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.14"
+    ]
+  },
+  {
+    "id": "65b9a2718ef4aa",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-24 - Procedimento de Transfer├¬ncia de M├¡dia F├¡sica.docx",
+    "category": "Procedimentos",
+    "code": "PRO-24",
+    "title": "Procedimento de Transferência de Mídia Física",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: portador autorizado, transportadora homologada]",
+      "[ex.: anualmente]",
+      "[SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.14",
+      "A.7.10"
+    ]
+  },
+  {
+    "id": "9e25d7301ff704",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-07 - Procedimento de Gerenciamento de Dispositivos Perdidos ou Roubados.docx",
+    "category": "Procedimentos",
+    "code": "PRO-07",
+    "title": "Procedimento de Gerenciamento de Dispositivos Perdidos ou Roubados",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[TI / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.24",
+      "A.7.9",
+      "A.8.1"
+    ]
+  },
+  {
+    "id": "1c2983068bf5a1",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-01 - Procedimento de Controle de Informa├º├Áes Documentadas.docx",
+    "category": "Procedimentos",
+    "code": "PRO-01",
+    "title": "Procedimento de Controle de Informações Documentadas",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: tabela de temporalidade]",
+      "[ex.: anualmente]",
+      "[RESPONSÁVEL PELO SGSI]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "1aaa1988d6d9b7",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-06 - Procedimento de Descarte de M├¡dia.docx",
+    "category": "Procedimentos",
+    "code": "PRO-06",
+    "title": "Procedimento de Descarte de Mídia",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: sanitização/sobrescrita para discos, trituração para mídias ópticas, desmagnetização]",
+      "[ex.: anualmente]",
+      "[TI / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.7.10",
+      "A.7.14",
+      "A.8.10"
+    ]
+  },
+  {
+    "id": "3ca7a626e289a2",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-05 - Procedimento de Gerenciamento de M├¡dia Remov├¡vel.docx",
+    "category": "Procedimentos",
+    "code": "PRO-05",
+    "title": "Procedimento de Gerenciamento de Mídia Removível",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[TI / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.7.10"
+    ]
+  },
+  {
+    "id": "c516374412b9e0",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-12 - Procedimento de Resposta a Incidentes de Continuidade de TIC.docx",
+    "category": "Procedimentos",
+    "code": "PRO-12",
+    "title": "Procedimento de Resposta a Incidentes de Continuidade de TIC",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE CONTINUIDADE DE NEGÓCIOS]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.29",
+      "A.5.30"
+    ]
+  },
+  {
+    "id": "8c286e74a7469a",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-16 - Procedimento de Desenvolvimento de Compet├¬ncias em Seguran├ºa da Informa├º├úo.docx",
+    "category": "Procedimentos",
+    "code": "PRO-16",
+    "title": "Procedimento de Desenvolvimento de Competências em Segurança da Informação",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: Security+, CISSP, CISM]",
+      "[ex.: anualmente]",
+      "[RECURSOS HUMANOS / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.3"
+    ]
+  },
+  {
+    "id": "34a0a6c559dda9",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-15 - Procedimento de Avalia├º├úo de Devida Dilig├¬ncia do Fornecedor.docx",
+    "category": "Procedimentos",
+    "code": "PRO-15",
+    "title": "Procedimento de Avaliação de Devida Diligência do Fornecedor",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[COMPRAS / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.19",
+      "A.5.21"
+    ]
+  },
+  {
+    "id": "b1592682f46455",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-22 - Procedimento de Trabalhar em ├üreas Seguras.docx",
+    "category": "Procedimentos",
+    "code": "PRO-22",
+    "title": "Procedimento de Trabalhar em Áreas Seguras",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: restrição a dispositivos pessoais, fotos, acompanhamento de visitantes]",
+      "[ex.: anualmente]",
+      "[SEGURANÇA DA INFORMAÇÃO / FÍSICA]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.7.6"
+    ]
+  },
+  {
+    "id": "748d5cffeef60d",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-14 - Procedimento de Avalia├º├úo de Vulnerabilidade T├®cnica.docx",
+    "category": "Procedimentos",
+    "code": "PRO-14",
+    "title": "Procedimento de Avaliação de Vulnerabilidade Técnica",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: CVSS]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.8"
+    ]
+  },
+  {
+    "id": "188101a186e3a2",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-10 - Procedimento de Avalia├º├úo de Eventos de Seguran├ºa da Informa├º├úo.docx",
+    "category": "Procedimentos",
+    "code": "PRO-10",
+    "title": "Procedimento de Avaliação de Eventos de Segurança da Informação",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.25"
+    ]
+  },
+  {
+    "id": "6effed4bb2d839",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-13 - Procedimento de Notifica├º├úo de Viola├º├úo de Dados Pessoais.docx",
+    "category": "Procedimentos",
+    "code": "PRO-13",
+    "title": "Procedimento de Notificação de Violação de Dados Pessoais",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[confirmar o prazo atual da ANPD]",
+      "[ex.: anualmente]",
+      "[ENCARREGADO (DPO) / COMITÊ DE PRIVACIDADE]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.34"
+    ]
+  },
+  {
+    "id": "93ceaba4e66fa7",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-25 - Procedimento de Triagem de Funcion├írios.docx",
+    "category": "Procedimentos",
+    "code": "PRO-25",
+    "title": "Procedimento de Triagem de Funcionários",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: referências, formação, antecedentes conforme a função e a LGPD]",
+      "[ex.: anualmente]",
+      "[RECURSOS HUMANOS / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.18",
+      "A.6.1"
+    ]
+  },
+  {
+    "id": "492c63e62a5de8",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-02 - Procedimento de Classifica├º├úo de Informa├º├Áes.docx",
+    "category": "Procedimentos",
+    "code": "PRO-02",
+    "title": "Procedimento de Classificação de Informações",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: Público, Interno, Confidencial, Restrito]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.12",
+      "A.5.13"
+    ]
+  },
+  {
+    "id": "83501a034ce87e",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-21 - Procedimento de Rotulagem de Informa├º├Áes.docx",
+    "category": "Procedimentos",
+    "code": "PRO-21",
+    "title": "Procedimento de Rotulagem de Informações",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: Público, Interno, Confidencial, Restrito]",
+      "[ex.: marca d'água, metadados, rótulos de sensibilidade]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.13"
+    ]
+  },
+  {
+    "id": "f4068a2c62b443",
+    "zip_name": "ISO 27001 ToolKit/03 - Procedimentos (PRO)/PRO-03 - Procedimento de Manuseio de Ativos.docx",
+    "category": "Procedimentos",
+    "code": "PRO-03",
+    "title": "Procedimento de Manuseio de Ativos",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[GESTÃO DE ATIVOS / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.10",
+      "A.5.9",
+      "A.7.10"
+    ]
+  },
+  {
+    "id": "fc91115b314e8e",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-30 - Pol├¡tica de Seguran├ºa da Informa├º├úo para Relacionamento com Fornecedores.docx",
+    "category": "Políticas",
+    "code": "POL-30",
+    "title": "Política de Segurança da Informação para Relacionamento com Fornecedores",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.19",
+      "A.5.20"
+    ]
+  },
+  {
+    "id": "d5989fa260c785",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-13 - Pol├¡tica de Colabora├º├úo Online.docx",
+    "category": "Políticas",
+    "code": "POL-13",
+    "title": "Política de Colaboração Online",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: Microsoft Teams, Google Workspace]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.14"
+    ]
+  },
+  {
+    "id": "cce37455eb6181",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-22 - Pol├¡tica de Gest├úo de Vulnerabilidades T├®cnicas.docx",
+    "category": "Políticas",
+    "code": "POL-22",
+    "title": "Política de Gestão de Vulnerabilidades Técnicas",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: scanner de vulnerabilidades; periodicidade mensal]",
+      "[ex.: crítica em 15 dias, alta em 30]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.8"
+    ]
+  },
+  {
+    "id": "057cf68240d1d9",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-11 - Pol├¡tica de Seguran├ºa em Dispositivos M├│veis.docx",
+    "category": "Políticas",
+    "code": "POL-11",
+    "title": "Política de Segurança em Dispositivos Móveis",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.1"
+    ]
+  },
+  {
+    "id": "7e5425b42b79aa",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-34 - Pol├¡tica de Uso Aceit├ível.docx",
+    "category": "Políticas",
+    "code": "POL-34",
+    "title": "Política de Uso Aceitável",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.10"
+    ]
+  },
+  {
+    "id": "b0019331e200f9",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-33 - Pol├¡tica de Trabalho Remoto Seguro.docx",
+    "category": "Políticas",
+    "code": "POL-33",
+    "title": "Política de Trabalho Remoto Seguro",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.7"
+    ]
+  },
+  {
+    "id": "2ffe98cc774077",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-27 - Pol├¡tica de Mascaramento de Dados.docx",
+    "category": "Políticas",
+    "code": "POL-27",
+    "title": "Política de Mascaramento de Dados",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: substituição, embaralhamento, anonimização, tokenização]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.11"
+    ]
+  },
+  {
+    "id": "9d05d583a7db8b",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-35 - Pol├¡tica de Privacidade e Prote├º├úo de Dados Pessoais.docx",
+    "category": "Políticas",
+    "code": "POL-35",
+    "title": "Política de Privacidade e Proteção de Dados Pessoais",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[anexar/registrar o ROPA]",
+      "[COMITÊ DE PRIVACIDADE / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.34"
+    ]
+  },
+  {
+    "id": "2eacac26551e6e",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-23 - Pol├¡tica de Registro e Monitoramento.docx",
+    "category": "Políticas",
+    "code": "POL-23",
+    "title": "Política de Registro e Monitoramento",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: 6 a 12 meses, conforme requisito legal]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.15",
+      "A.8.16"
+    ]
+  },
+  {
+    "id": "5a8520b83427f6",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-06 - Pol├¡tica Anti-Malware.docx",
+    "category": "Políticas",
+    "code": "POL-06",
+    "title": "Política Anti-Malware",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.7"
+    ]
+  },
+  {
+    "id": "384d1acc086f02",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-15 - Pol├¡tica de Codifica├º├úo Segura.docx",
+    "category": "Políticas",
+    "code": "POL-15",
+    "title": "Política de Codificação Segura",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.28"
+    ]
+  },
+  {
+    "id": "dd633ebe407b4c",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-38 - Pol├¡tica de Mensagens Eletr├┤nicas.docx",
+    "category": "Políticas",
+    "code": "POL-38",
+    "title": "Política de Mensagens Eletrônicas",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.14"
+    ]
+  },
+  {
+    "id": "6018f69f2138ca",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-02 - Pol├¡tica de Controle de Acesso.docx",
+    "category": "Políticas",
+    "code": "POL-02",
+    "title": "Política de Controle de Acesso",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: trimestral para acessos privilegiados]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.15",
+      "A.5.16",
+      "A.5.18",
+      "A.8.3"
+    ]
+  },
+  {
+    "id": "e1465209a283a1",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-12 - Pol├¡tica BYOD.docx",
+    "category": "Políticas",
+    "code": "POL-12",
+    "title": "Política BYOD",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[anexar termo de responsabilidade BYOD]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.1"
+    ]
+  },
+  {
+    "id": "5ae397ad929244",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-04 - Pol├¡tica de Criptografia.docx",
+    "category": "Políticas",
+    "code": "POL-04",
+    "title": "Política de Criptografia",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: AES-256, RSA-2048+, TLS 1.2/1.3]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.24"
+    ]
+  },
+  {
+    "id": "61acb9734063a7",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-09 - Pol├¡tica de Seguran├ºa F├¡sica.docx",
+    "category": "Políticas",
+    "code": "POL-09",
+    "title": "Política de Segurança Física",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.7.1",
+      "A.7.2",
+      "A.7.3"
+    ]
+  },
+  {
+    "id": "7593bd4b5d7fc5",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-05 - Pol├¡tica de Backup.docx",
+    "category": "Políticas",
+    "code": "POL-05",
+    "title": "Política de Backup",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: diário incremental e semanal completo]",
+      "[ex.: Veeam, solução em nuvem]",
+      "[ex.: 30 dias diários, 12 meses mensais]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.13"
+    ]
+  },
+  {
+    "id": "1b548da709b744",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-31 - Pol├¡tica de Reten├º├úo e Prote├º├úo de Registros (Fornecedores).docx",
+    "category": "Políticas",
+    "code": "POL-31",
+    "title": "Política de Retenção e Proteção de Registros (Fornecedores)",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: tabela de temporalidade por tipo de registro]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.33"
+    ]
+  },
+  {
+    "id": "422d1bf4399f2c",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-17 - Pol├¡tica de Gerenciamento de Disponibilidade.docx",
+    "category": "Políticas",
+    "code": "POL-17",
+    "title": "Política de Gerenciamento de Disponibilidade",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: 99,9% de disponibilidade mensal]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.6",
+      "A.8.14"
+    ]
+  },
+  {
+    "id": "09c5725bb33229",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-26 - Pol├¡tica de Preven├º├úo de Vazamento de Dados.docx",
+    "category": "Políticas",
+    "code": "POL-26",
+    "title": "Política de Prevenção de Vazamento de Dados",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: e-mail, USB, upload web, nuvem]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.12"
+    ]
+  },
+  {
+    "id": "355d2cfba143dd",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-01 - Pol├¡tica de Seguran├ºa da Informa├º├úo.docx",
+    "category": "Políticas",
+    "code": "POL-01",
+    "title": "Política de Segurança da Informação",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO / ALTA DIREÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.1",
+      "5.2"
+    ]
+  },
+  {
+    "id": "ae444a0cddbe22",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-39 - Pol├¡tica de M├¡dias Sociais.docx",
+    "category": "Políticas",
+    "code": "POL-39",
+    "title": "Política de Mídias Sociais",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: acesso via gerenciador, com MFA]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.10"
+    ]
+  },
+  {
+    "id": "5a1f4e84076d6e",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-14 - Pol├¡tica de Desenvolvimento Seguro.docx",
+    "category": "Políticas",
+    "code": "POL-14",
+    "title": "Política de Desenvolvimento Seguro",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.25",
+      "A.8.26"
+    ]
+  },
+  {
+    "id": "4531faa073e03a",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-10 - Pol├¡tica de Gest├úo de Ativos.docx",
+    "category": "Políticas",
+    "code": "POL-10",
+    "title": "Política de Gestão de Ativos",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: Público, Interno, Confidencial, Restrito]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.9",
+      "A.5.10",
+      "A.5.12"
+    ]
+  },
+  {
+    "id": "31d2afa6fefee9",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-21 - Pol├¡tica de Seguran├ºa de Rede.docx",
+    "category": "Políticas",
+    "code": "POL-21",
+    "title": "Política de Segurança de Rede",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: rede corporativa, de servidores, de visitantes (Wi-Fi guest), DMZ]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.20",
+      "A.8.21"
+    ]
+  },
+  {
+    "id": "395d5783c71b44",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-32 - Pol├¡tica de Seguran├ºa de Recursos Humanos.docx",
+    "category": "Políticas",
+    "code": "POL-32",
+    "title": "Política de Segurança de Recursos Humanos",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO / RH]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.1",
+      "A.6.2"
+    ]
+  },
+  {
+    "id": "23b94c5a7690ba",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-28 - Pol├¡tica de Servi├ºos em Nuvem.docx",
+    "category": "Políticas",
+    "code": "POL-28",
+    "title": "Política de Serviços em Nuvem",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: certificações ISO 27001/27017/27018, localização dos dados]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.23"
+    ]
+  },
+  {
+    "id": "0c92309d6bc32c",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-03 - Pol├¡tica de Controle de Acesso Din├ómico.docx",
+    "category": "Políticas",
+    "code": "POL-03",
+    "title": "Política de Controle de Acesso Dinâmico",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.15",
+      "A.8.3"
+    ]
+  },
+  {
+    "id": "f1a9ff8bb9a135",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-24 - Pol├¡tica de Monitoramento.docx",
+    "category": "Políticas",
+    "code": "POL-24",
+    "title": "Política de Monitoramento",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.16"
+    ]
+  },
+  {
+    "id": "04552925f0f28e",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-18 - Pol├¡tica de Exclus├úo Segura de Informa├º├Áes.docx",
+    "category": "Políticas",
+    "code": "POL-18",
+    "title": "Política de Exclusão Segura de Informações",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: sobrescrita segura, criptoexclusão, trituração de mídia]",
+      "[ex.: ver tabela de temporalidade]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.10"
+    ]
+  },
+  {
+    "id": "8ecbfbe19e23a3",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-29 - Pol├¡tica de Seguran├ºa em Software.docx",
+    "category": "Políticas",
+    "code": "POL-29",
+    "title": "Política de Segurança em Software",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: lista de softwares homologados]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.19"
+    ]
+  },
+  {
+    "id": "2df7315d607dab",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-36 - Pol├¡tica de Sistema de CFTV.docx",
+    "category": "Políticas",
+    "code": "POL-36",
+    "title": "Política de Sistema de CFTV",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: 30 dias, salvo necessidade legal]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.7.4"
+    ]
+  },
+  {
+    "id": "9056a8b0ab731c",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-16 - Pol├¡tica de Gerenciamento de Configura├º├úo.docx",
+    "category": "Políticas",
+    "code": "POL-16",
+    "title": "Política de Gerenciamento de Configuração",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: CIS Benchmarks]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.9"
+    ]
+  },
+  {
+    "id": "79b1f6f7e37c4f",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-37 - Pol├¡tica de Mesa Limpa e Tela Limpa.docx",
+    "category": "Políticas",
+    "code": "POL-37",
+    "title": "Política de Mesa Limpa e Tela Limpa",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.7.7"
+    ]
+  },
+  {
+    "id": "8b70164997400b",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-25 - Pol├¡tica de Intelig├¬ncia de Amea├ºas.docx",
+    "category": "Políticas",
+    "code": "POL-25",
+    "title": "Política de Inteligência de Ameaças",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: feeds de IoC, CERT.br, fornecedores]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.7"
+    ]
+  },
+  {
+    "id": "bb99379d77a451",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-20 - Pol├¡tica de Conformidade com Propriedade Intelectual e Direitos Autorais.docx",
+    "category": "Políticas",
+    "code": "POL-20",
+    "title": "Política de Conformidade com Propriedade Intelectual e Direitos Autorais",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: planilha de licenças]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE CONFORMIDADE COM PROPRIEDADE INTELECTUAL]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.32"
+    ]
+  },
+  {
+    "id": "d0f777ee617bbb",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-08 - Pol├¡tica de Filtragem da Web.docx",
+    "category": "Políticas",
+    "code": "POL-08",
+    "title": "Política de Filtragem da Web",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.23"
+    ]
+  },
+  {
+    "id": "bc78fb4b2914e3",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-19 - Pol├¡tica de Den├║ncia de Seguran├ºa da Informa├º├úo.docx",
+    "category": "Políticas",
+    "code": "POL-19",
+    "title": "Política de Denúncia de Segurança da Informação",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: e-mail seguro, hotline, formulário]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.8"
+    ]
+  },
+  {
+    "id": "ca9a1d6b230e79",
+    "zip_name": "ISO 27001 ToolKit/02 - Politicas (POL)/POL-07 - Pol├¡tica de Acesso ├á Internet.docx",
+    "category": "Políticas",
+    "code": "POL-07",
+    "title": "Política de Acesso à Internet",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[descrever forma de comunicação/ciência]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.23"
+    ]
+  },
+  {
+    "id": "7cfa11cb90c352",
+    "zip_name": "ISO 27001 ToolKit/00 - Comece Aqui/GUIA-02 - Diretrizes de Implementacao da ISO 27001.docx",
+    "category": "Guias",
+    "code": "GUIA-02",
+    "title": "Diretrizes de Implementacao da ISO 27001",
+    "placeholders": [
+      "[RESPONSÁVEL PELO SGSI]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "8a241192b5052b",
+    "zip_name": "ISO 27001 ToolKit/00 - Comece Aqui/GUIA-01 - Guia do Usuario do Kit ISO 27001.docx",
+    "category": "Guias",
+    "code": "GUIA-01",
+    "title": "Guia do Usuario do Kit ISO 27001",
+    "placeholders": [
+      "[colchetes e em amarelo]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[DD/MM/AAAA]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "b3430e0bc75bf6",
+    "zip_name": "ISO 27001 ToolKit/00 - Comece Aqui/GUIA-03 - Documento de Inicia├º├úo do Projeto SGSI.docx",
+    "category": "Guias",
+    "code": "GUIA-03",
+    "title": "Documento de Iniciação do Projeto SGSI",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ALTA DIREÇÃO / PATROCINADOR]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[MEMBROS E FUNÇÕES]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "f4842f1cb72281",
+    "zip_name": "ISO 27001 ToolKit/00 - Comece Aqui/GUIA-05 - Checklist de An├ílise de Lacunas (Gap Analysis).docx",
+    "category": "Guias",
+    "code": "GUIA-05",
+    "title": "Checklist de Análise de Lacunas (Gap Analysis)",
+    "placeholders": [
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "a1782654908395",
+    "zip_name": "ISO 27001 ToolKit/00 - Comece Aqui/GUIA-06 - Checklist de Prontid├úo para Certifica├º├úo.docx",
+    "category": "Guias",
+    "code": "GUIA-06",
+    "title": "Checklist de Prontidão para Certificação",
+    "placeholders": [
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "772d7fb74298a6",
+    "zip_name": "ISO 27001 ToolKit/00 - Comece Aqui/GUIA-00 - Indice do Kit ISO 27001.docx",
+    "category": "Guias",
+    "code": "GUIA-00",
+    "title": "Indice do Kit ISO 27001",
+    "placeholders": [
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[DD/MM/AAAA]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.1",
+      "A.5.10",
+      "A.5.11",
+      "A.5.12",
+      "A.5.13",
+      "A.5.14",
+      "A.5.15",
+      "A.5.16",
+      "A.5.18",
+      "A.5.19",
+      "A.5.20",
+      "A.5.21",
+      "A.5.22",
+      "A.5.23",
+      "A.5.24",
+      "A.5.25",
+      "A.5.26",
+      "A.5.27",
+      "A.5.29",
+      "A.5.3",
+      "A.5.30",
+      "A.5.31",
+      "A.5.32",
+      "A.5.33",
+      "A.5.34",
+      "A.5.5",
+      "A.5.6",
+      "A.5.7",
+      "A.5.8",
+      "A.5.9",
+      "A.6.1",
+      "A.6.2",
+      "A.6.3",
+      "A.6.4",
+      "A.6.5",
+      "A.6.6",
+      "A.6.7",
+      "A.6.8",
+      "A.7.1",
+      "A.7.10",
+      "A.7.13",
+      "A.7.4",
+      "A.7.6",
+      "A.7.7",
+      "A.7.9",
+      "A.8.1",
+      "A.8.10",
+      "A.8.11",
+      "A.8.12",
+      "A.8.13",
+      "A.8.14",
+      "A.8.15",
+      "A.8.16",
+      "A.8.18",
+      "A.8.19",
+      "A.8.20",
+      "A.8.21",
+      "A.8.22",
+      "A.8.23",
+      "A.8.24",
+      "A.8.25",
+      "A.8.26",
+      "A.8.27",
+      "A.8.28",
+      "A.8.29",
+      "A.8.31",
+      "A.8.32",
+      "A.8.34",
+      "A.8.6",
+      "A.8.7",
+      "A.8.8",
+      "A.8.9"
+    ]
+  },
+  {
+    "id": "69a72ca369b5c4",
+    "zip_name": "ISO 27001 ToolKit/00 - Comece Aqui/GUIA-04 - Plano de Projeto ISO 27001.docx",
+    "category": "Guias",
+    "code": "GUIA-04",
+    "title": "Plano de Projeto ISO 27001",
+    "placeholders": [
+      "[NOME]",
+      "[MEMBROS E FUNÇÕES]",
+      "[GERENTE DO PROJETO / PATROCINADOR]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[GP]",
+      "[DD/MM]",
+      "[Equipe]",
+      "[OCP]",
+      "[RISCO]",
+      "[MITIGAÇÃO]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "9f076b4985a4db",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-54 - Padr├Áes de Projeto de Seguran├ºa F├¡sica.docx",
+    "category": "Registros",
+    "code": "REG-54",
+    "title": "Padrões de Projeto de Segurança Física",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[SEGURANÇA / FACILITIES]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.7.1",
+      "A.7.5"
+    ]
+  },
+  {
+    "id": "74c4841b73b99e",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-47 - Relat├│rio de Teste de Continuidade de TIC.docx",
+    "category": "Registros",
+    "code": "REG-47",
+    "title": "Relatório de Teste de Continuidade de TIC",
+    "placeholders": [
+      "[O QUE FOI TESTADO E POR QUÊ (sistemas/serviços, RTO/RPO alvo)]",
+      "[DESCREVER]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[ex.: restauração de backup]",
+      "[TI / SI / Continuidade]",
+      "[SISTEMA]",
+      "[4h]",
+      "[3h20]",
+      "[OBSERVAÇÕES]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.30"
+    ]
+  },
+  {
+    "id": "97825d6a0996e7",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-20 - Planilha de Segrega├º├úo de Fun├º├Áes.docx",
+    "category": "Registros",
+    "code": "REG-20",
+    "title": "Planilha de Segregação de Funções",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[ex.: TI]",
+      "[Dupla aprovação]",
+      "[ex.: Requisitante]",
+      "[Alçada / 2 aprovadores]",
+      "[ex.: Dev]",
+      "[Aprovação de mudança]",
+      "[FUNÇÃO]",
+      "[RESPONSÁVEL]",
+      "[CONFLITANTE]",
+      "[COMPENSATÓRIO]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.3"
+    ]
+  },
+  {
+    "id": "68788199b8e6a9",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-13 - Lista de Verifica├º├úo de Teste de Aceita├º├úo.docx",
+    "category": "Registros",
+    "code": "REG-13",
+    "title": "Lista de Verificação de Teste de Aceitação",
+    "placeholders": [
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.29"
+    ]
+  },
+  {
+    "id": "f3750c692c4ca3",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-03 - Ferramenta de Avalia├º├úo de Oportunidades.docx",
+    "category": "Registros",
+    "code": "REG-03",
+    "title": "Ferramenta de Avaliação de Oportunidades",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[RESPONSÁVEL PELO SGSI]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[OPORTUNIDADE]",
+      "[ÁREA]",
+      "[BENEFÍCIO]",
+      "[ALTA/MÉDIA/BAIXA]",
+      "[AÇÃO — RESPONSÁVEL]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "8a835fefbac7ef",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-02 - Ferramenta de Avalia├º├úo e Tratamento de Riscos Baseada em Cen├írios.docx",
+    "category": "Registros",
+    "code": "REG-02",
+    "title": "Ferramenta de Avaliação e Tratamento de Riscos Baseada em Cenários",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[RESPONSÁVEL PELO SGSI]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CENÁRIO]",
+      "[1-5]",
+      "[ALTO/MÉDIO/BAIXO]",
+      "[MEDIDAS]",
+      "[RESPONSÁVEL]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "dbd9c4da370b89",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-15 - Modelo de Ata de Reuni├úo.docx",
+    "category": "Registros",
+    "code": "REG-15",
+    "title": "Modelo de Ata de Reunião",
+    "placeholders": [
+      "[TÓPICO 1 — resumo da discussão]",
+      "[TÓPICO 2 — resumo da discussão]",
+      "[TÓPICO 3 — resumo da discussão]",
+      "[HH:MM]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[HH:MM — HH:MM]",
+      "[LOCAL / LINK]",
+      "[ASSUNTO DA REUNIÃO]",
+      "[CARGO / ÁREA]",
+      "[AÇÃO]",
+      "[RESPONSÁVEL]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "46ec435ffc9755",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-04 - Ferramenta de An├ílise de Impacto nos Neg├│cios (BIA).docx",
+    "category": "Registros",
+    "code": "REG-04",
+    "title": "Ferramenta de Análise de Impacto nos Negócios (BIA)",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[COMITÊ DE CONTINUIDADE DE NEGÓCIOS]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[PROCESSO / SISTEMA]",
+      "[DESCREVER O IMPACTO]",
+      "[ex.: 4h]",
+      "[ex.: 1h]",
+      "[RECURSOS]",
+      "[ESTRATÉGIA]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.30"
+    ]
+  },
+  {
+    "id": "818d4849dd1860",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-29 - Cart├úo de Resumo de Seguran├ºa da Informa├º├úo.docx",
+    "category": "Registros",
+    "code": "REG-29",
+    "title": "Cartão de Resumo de Segurança da Informação",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[NOME — CARGO]",
+      "[E-MAIL / TELEFONE / FERRAMENTA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[DD/MM/AAAA]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.3"
+    ]
+  },
+  {
+    "id": "2ba73abbca70e2",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-31 - Contatos de Grupos de Interesse Especializados.docx",
+    "category": "Registros",
+    "code": "REG-31",
+    "title": "Contatos de Grupos de Interesse Especializados",
+    "placeholders": [
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[GRUPO]",
+      "[site]",
+      "[e-mail]",
+      "[contato]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.6"
+    ]
+  },
+  {
+    "id": "a6c563bf658b42",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-37 - Diretrizes para um Ambiente de Desenvolvimento Seguro.docx",
+    "category": "Registros",
+    "code": "REG-37",
+    "title": "Diretrizes para um Ambiente de Desenvolvimento Seguro",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[TECNOLOGIA / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.25",
+      "A.8.31"
+    ]
+  },
+  {
+    "id": "8ae50fe7a55584",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-41 - Acordo de Transfer├¬ncia de Informa├º├Áes.docx",
+    "category": "Registros",
+    "code": "REG-41",
+    "title": "Acordo de Transferência de Informações",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[NOME DA PARTE RECEPTORA]",
+      "[DESCREVER (dados, documentos, tecnologias)]",
+      "[FINALIDADE]",
+      "[UF / PAÍS]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.14"
+    ]
+  },
+  {
+    "id": "aecb5dcd747291",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-51 - Registro de Altera├º├Áes do SGSI.docx",
+    "category": "Registros",
+    "code": "REG-51",
+    "title": "Registro de Alterações do SGSI",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[ex.: revisão da Política de Acesso]",
+      "[Política/Controle/Tecnologia]",
+      "[Concluída]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "224738110096fd",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-10 - Modelo de Carta de Notifica├º├úo de Viola├º├úo aos Titulares.docx",
+    "category": "Registros",
+    "code": "REG-10",
+    "title": "Modelo de Carta de Notificação de Violação aos Titulares",
+    "placeholders": [
+      "[NOME DO TITULAR]",
+      "[DD/MM/AAAA]",
+      "[NOME DA ORGANIZAÇÃO]",
+      "[LISTAR CATEGORIAS DE DADOS]",
+      "[ORIENTAÇÕES AO TITULAR — ex.: troca de senhas]",
+      "[NOME — E-MAIL / TELEFONE]",
+      "[NOME — CARGO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.34"
+    ]
+  },
+  {
+    "id": "347121f05c4198",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-23 - Question├írio de Avalia├º├úo de Fornecedores.docx",
+    "category": "Registros",
+    "code": "REG-23",
+    "title": "Questionário de Avaliação de Fornecedores",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[RESPOSTA]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.19"
+    ]
+  },
+  {
+    "id": "f4789dde1613b0",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-39 - Carta de Apresenta├º├úo de Avalia├º├úo de Fornecedor.docx",
+    "category": "Registros",
+    "code": "REG-39",
+    "title": "Carta de Apresentação de Avaliação de Fornecedor",
+    "placeholders": [
+      "[NOME — CARGO — FORNECEDOR]",
+      "[DD/MM/AAAA]",
+      "[NOME DA ORGANIZAÇÃO]",
+      "[APTO / APTO COM RESSALVAS / NÃO APTO]",
+      "[RESUMO E PLANO DE AÇÃO, SE HOUVER]",
+      "[NOME — CARGO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.22"
+    ]
+  },
+  {
+    "id": "b215d0f0378463",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-12 - Modelo de Especifica├º├úo de Requisitos.docx",
+    "category": "Registros",
+    "code": "REG-12",
+    "title": "Modelo de Especificação de Requisitos",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DESCREVER]",
+      "[ex.: usuários simultâneos, tempo de resposta]",
+      "[ex.: 99,9%]",
+      "[RESPONSÁVEL PELO DESENVOLVIMENTO / SI]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[R-01]",
+      "[FUNC./N-FUNC./SEG.]",
+      "[DESCRIÇÃO]",
+      "[ALTA/MÉDIA/BAIXA]",
+      "[CRITÉRIO]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.8",
+      "A.8.26"
+    ]
+  },
+  {
+    "id": "25fa11447450b6",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-18 - Cronograma de Manuten├º├úo de Equipamentos.docx",
+    "category": "Registros",
+    "code": "REG-18",
+    "title": "Cronograma de Manutenção de Equipamentos",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[TI / FACILITIES]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[Semestral]",
+      "[TI]",
+      "[Anual]",
+      "[TI / Facilities]",
+      "[Facilities]",
+      "[EQUIPAMENTO]",
+      "[ATIVIDADE]",
+      "[FREQUÊNCIA]",
+      "[RESPONSÁVEL]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.30",
+      "A.7.13"
+    ]
+  },
+  {
+    "id": "921c788f1af124",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-08 - Modelo de Carta de Desligamento.docx",
+    "category": "Registros",
+    "code": "REG-08",
+    "title": "Modelo de Carta de Desligamento",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[E-MAIL / TELEFONE]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.5"
+    ]
+  },
+  {
+    "id": "0f222dcbe03027",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-52 - Matriz de Requisitos Legais, Regulat├│rios e Contratuais.docx",
+    "category": "Registros",
+    "code": "REG-52",
+    "title": "Matriz de Requisitos Legais, Regulatórios e Contratuais",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[Legal]",
+      "[Tratamento de dados pessoais]",
+      "[POL-35 / PRO-13]",
+      "[DPO — DD/MM]",
+      "[Normativo]",
+      "[Certificação do SGSI]",
+      "[Todo o SGSI / SoA]",
+      "[GSI — DD/MM]",
+      "[REQUISITO]",
+      "[Contratual]",
+      "[ORIGEM]",
+      "[DOC/CONTROLE]",
+      "[RESP. — DD/MM]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.31"
+    ]
+  },
+  {
+    "id": "b115e570e71b11",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-27 - Relat├│rio de Li├º├Áes Aprendidas de Incidentes.docx",
+    "category": "Registros",
+    "code": "REG-27",
+    "title": "Relatório de Lições Aprendidas de Incidentes",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[LIÇÃO 1 — ex.: necessidade de reforçar a conscientização contra phishing]",
+      "[LIÇÃO 2 — ex.: gestão de patches mais ágil]",
+      "[LIÇÃO 3 — ex.: melhorar a detecção e o tempo de resposta]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[01]",
+      "[DESCRIÇÃO]",
+      "[ALTO/MÉDIO/BAIXO]",
+      "[CAUSA-RAIZ]",
+      "[RECOMENDAÇÃO]",
+      "[RESPONSÁVEL]",
+      "[Aberto]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.27"
+    ]
+  },
+  {
+    "id": "0103fd07b9ba0a",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-30 - Contatos de Autoridades.docx",
+    "category": "Registros",
+    "code": "REG-30",
+    "title": "Contatos de Autoridades",
+    "placeholders": [
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[ÓRGÃO]",
+      "[site]",
+      "[e-mail]",
+      "[telefone]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.5"
+    ]
+  },
+  {
+    "id": "171f25bc9fc67f",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-46 - Relat├│rio de Auditoria Interna.docx",
+    "category": "Registros",
+    "code": "REG-46",
+    "title": "Relatório de Auditoria Interna",
+    "placeholders": [
+      "[PROCESSOS, SISTEMAS E LOCAIS AUDITADOS]",
+      "[PARECER GERAL SOBRE A CONFORMIDADE E A EFICÁCIA DOS CONTROLES]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[AUD-AAAA-NN]",
+      "[ÁREA]",
+      "[ISO 27001 / políticas / requisitos legais]",
+      "[DD/MM a DD/MM/AAAA]",
+      "[NOMES]",
+      "[01]",
+      "[Conformidade/NC/Melhoria]",
+      "[DESCRIÇÃO]",
+      "[ex.: A.5.18]",
+      "[Maior/Menor]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.18"
+    ]
+  },
+  {
+    "id": "16e5ec9c103a05",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-22 - Plano de Auditoria Interna (por engajamento).docx",
+    "category": "Registros",
+    "code": "REG-22",
+    "title": "Plano de Auditoria Interna (por engajamento)",
+    "placeholders": [
+      "[ex.: avaliar a conformidade do processo de acesso com a POL-02 e PRC-03]",
+      "[processos, sistemas e locais incluídos]",
+      "[ISO/IEC 27001, políticas, requisitos legais]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[AUD-AAAA-NN]",
+      "[ÁREA]",
+      "[DD/MM a DD/MM/AAAA]",
+      "[NOMES]",
+      "[DD/MM HH:MM]",
+      "[GESTOR]",
+      "[AUDITOR]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "2ec792f80c46fe",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-26 - Registro de N├úo Conformidades e A├º├Áes Corretivas.docx",
+    "category": "Registros",
+    "code": "REG-26",
+    "title": "Registro de Não Conformidades e Ações Corretivas",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[01]",
+      "[DESCRIÇÃO]",
+      "[CAUSA-RAIZ]",
+      "[Maior/Menor]",
+      "[Auditoria/Incidente/Outro]",
+      "[AÇÃO]",
+      "[RESPONSÁVEL]",
+      "[RESULTADO/DATA]",
+      "[Aberto/Concluído]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "973011fe9b63e1",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-49 - Relat├│rio de Intelig├¬ncia de Amea├ºas.docx",
+    "category": "Registros",
+    "code": "REG-49",
+    "title": "Relatório de Inteligência de Ameaças",
+    "placeholders": [
+      "[PRINCIPAIS AMEAÇAS DO PERÍODO E NÍVEL DE EXPOSIÇÃO DA ORGANIZAÇÃO]",
+      "[POSSÍVEIS IMPACTOS (dados, operações, reputação, custos)]",
+      "[DESCREVER]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[DD/MM/AAAA a DD/MM/AAAA]",
+      "[Alta]",
+      "[ALVOS]",
+      "[Média]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.7"
+    ]
+  },
+  {
+    "id": "2ee25191efebb7",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-42 - Cronograma de Exerc├¡cios e Testes de Continuidade de TIC.docx",
+    "category": "Registros",
+    "code": "REG-42",
+    "title": "Cronograma de Exercícios e Testes de Continuidade de TIC",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[TI / COMITÊ DE CONTINUIDADE]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[Trimestral]",
+      "[TI]",
+      "[DD/MM — OK/Falha]",
+      "[Semestral]",
+      "[Anual]",
+      "[SI]",
+      "[Continuidade]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.30"
+    ]
+  },
+  {
+    "id": "6835fad7a9e490",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-09 - Formul├írio de Notifica├º├úo de Viola├º├úo de Dados Pessoais.docx",
+    "category": "Registros",
+    "code": "REG-09",
+    "title": "Formulário de Notificação de Violação de Dados Pessoais",
+    "placeholders": [
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[ID]",
+      "[DD/MM/AAAA HH:MM]",
+      "[CONFIDENCIALIDADE / INTEGRIDADE / DISPONIBILIDADE]",
+      "[DESCREVER O QUE OCORREU]",
+      "[COMO FOI DETECTADO]",
+      "[ex.: cadastrais, financeiros, sensíveis]",
+      "[QUANTIDADE]",
+      "[ALTO / MÉDIO / BAIXO]",
+      "[DESCREVER]",
+      "[SIM / NÃO — DATA — confirmar prazo vigente]",
+      "[SIM / NÃO — DATA]",
+      "[NOMES]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.34"
+    ]
+  },
+  {
+    "id": "51deb6fabefef1",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-40 - Acordo de Servi├ºos de Rede.docx",
+    "category": "Registros",
+    "code": "REG-40",
+    "title": "Acordo de Serviços de Rede",
+    "placeholders": [
+      "[NOME DO PROVEDOR]",
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DEFINIR]",
+      "[UF / PAÍS]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.20",
+      "A.8.21"
+    ]
+  },
+  {
+    "id": "d9b2f1e49ff66a",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-01 - Ferramenta de Avalia├º├úo e Tratamento de Riscos Baseada em Ativos.docx",
+    "category": "Registros",
+    "code": "REG-01",
+    "title": "Ferramenta de Avaliação e Tratamento de Riscos Baseada em Ativos",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[RESPONSÁVEL PELO SGSI]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[ATIVO / OWNER]",
+      "[AMEAÇA]",
+      "[VULNERAB.]",
+      "[1-5]",
+      "[ALTO/MÉDIO/BAIXO]",
+      "[Mitigar — A.8.x — RESPONSÁVEL]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "84f625f80ccd58",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-45 - Relat├│rio de An├ílise de Impacto nos Neg├│cios.docx",
+    "category": "Registros",
+    "code": "REG-45",
+    "title": "Relatório de Análise de Impacto nos Negócios",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[RESUMO — PRIORIDADES DE CONTINUIDADE E INVESTIMENTOS]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[DD/MM/AAAA a DD/MM/AAAA]",
+      "[PROCESSO]",
+      "[IMPACTO]",
+      "[ex.: 4h]",
+      "[ex.: 1h]",
+      "[ESTRATÉGIA]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.30"
+    ]
+  },
+  {
+    "id": "8de3e7f4a3ab38",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-55 - Princ├¡pios para Engenharia de Sistemas Seguros.docx",
+    "category": "Registros",
+    "code": "REG-55",
+    "title": "Princípios para Engenharia de Sistemas Seguros",
+    "placeholders": [
+      "[ARQUITETURA / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.27"
+    ]
+  },
+  {
+    "id": "93f21864af4400",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-57 - Programa de Comunica├º├úo de Seguran├ºa da Informa├º├úo.docx",
+    "category": "Registros",
+    "code": "REG-57",
+    "title": "Programa de Comunicação de Segurança da Informação",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[Todos]",
+      "[Anual]",
+      "[GSI]",
+      "[Intranet/e-mail]",
+      "[Trimestral]",
+      "[SI]",
+      "[Vários]",
+      "[ASSUNTO]",
+      "[PÚBLICO]",
+      "[FREQUÊNCIA]",
+      "[RESPONSÁVEL]",
+      "[CANAL]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.3"
+    ]
+  },
+  {
+    "id": "da66d754e0c7b6",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-35 - Diretrizes de Segrega├º├úo de Fun├º├Áes.docx",
+    "category": "Registros",
+    "code": "REG-35",
+    "title": "Diretrizes de Segregação de Funções",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[RECURSOS HUMANOS / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.3"
+    ]
+  },
+  {
+    "id": "b12cd00e971a16",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-06 - Checklist de Novo Colaborador (Onboarding).docx",
+    "category": "Registros",
+    "code": "REG-06",
+    "title": "Checklist de Novo Colaborador (Onboarding)",
+    "placeholders": [
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.1",
+      "A.6.2",
+      "A.6.3"
+    ]
+  },
+  {
+    "id": "282e71efa4c3dd",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-34 - Cronograma de Acordos de Confidencialidade.docx",
+    "category": "Registros",
+    "code": "REG-34",
+    "title": "Cronograma de Acordos de Confidencialidade",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[PARTE]",
+      "[Colaborador/Fornecedor]",
+      "[Vigente]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.6"
+    ]
+  },
+  {
+    "id": "e837292a7aa79d",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-32 - Diretrizes para Inclus├úo em Contratos de Trabalho.docx",
+    "category": "Registros",
+    "code": "REG-32",
+    "title": "Diretrizes para Inclusão em Contratos de Trabalho",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[RECURSOS HUMANOS / JURÍDICO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.2"
+    ]
+  },
+  {
+    "id": "7324f5a3dc69d9",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-24 - Question├írio de Avalia├º├úo de Servi├ºos em Nuvem.docx",
+    "category": "Registros",
+    "code": "REG-24",
+    "title": "Questionário de Avaliação de Serviços em Nuvem",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[RESPOSTA]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.23"
+    ]
+  },
+  {
+    "id": "207740ba0b118e",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-07 - Lista de Verifica├º├úo de Rescis├úo e Mudan├ºa de Emprego.docx",
+    "category": "Registros",
+    "code": "REG-07",
+    "title": "Lista de Verificação de Rescisão e Mudança de Emprego",
+    "placeholders": [
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[RESCISÃO / MUDANÇA DE FUNÇÃO]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.11",
+      "A.6.5"
+    ]
+  },
+  {
+    "id": "00051393c0899a",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-11 - Registro de Avalia├º├úo de Dilig├¬ncia de Fornecedores.docx",
+    "category": "Registros",
+    "code": "REG-11",
+    "title": "Registro de Avaliação de Diligência de Fornecedores",
+    "placeholders": [
+      "[SEGURANÇA DA INFORMAÇÃO / COMPRAS]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[RAZÃO SOCIAL]",
+      "[DESCRIÇÃO]",
+      "[SIM / NÃO — quais]",
+      "[SIM / NÃO]",
+      "[ASPECTO]",
+      "[A/M/B]",
+      "[EVIDÊNCIA]",
+      "[CLÁUSULAS]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.19",
+      "A.5.20"
+    ]
+  },
+  {
+    "id": "0c298f3c39f126",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-48 - Relat├│rio de Desenvolvimento de Compet├¬ncias em SI.docx",
+    "category": "Registros",
+    "code": "REG-48",
+    "title": "Relatório de Desenvolvimento de Competências em SI",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[EVOLUÇÃO OBSERVADA]",
+      "[MELHORIAS]",
+      "[AJUSTES E PLANO PARA O PRÓXIMO CICLO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[DD/MM/AAAA a DD/MM/AAAA]",
+      "[Todos]",
+      "[%]",
+      "[RESULTADO]",
+      "[% clique]",
+      "[ATIVIDADE]",
+      "[PÚBLICO]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.3"
+    ]
+  },
+  {
+    "id": "21699b94b8e2a0",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-33 - Acordo de N├úo Divulga├º├úo (NDA).docx",
+    "category": "Registros",
+    "code": "REG-33",
+    "title": "Acordo de Não Divulgação (NDA)",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[NOME DA PARTE RECEPTORA]",
+      "[PERÍODO]",
+      "[UF / PAÍS]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.6"
+    ]
+  },
+  {
+    "id": "d20fe60d647d3b",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-05 - Lista de Verifica├º├úo de Triagem de Funcion├írios.docx",
+    "category": "Registros",
+    "code": "REG-05",
+    "title": "Lista de Verificação de Triagem de Funcionários",
+    "placeholders": [
+      "[ex.: certidões, conforme o cargo e a LGPD]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[NOME COMPLETO]",
+      "[CARGO — ÁREA]",
+      "[ALTO / MÉDIO / BAIXO]",
+      "[NOME — RH]",
+      "[APROVADO / APROVADO COM RESSALVAS / REPROVADO]",
+      "[OBSERVAÇÕES]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.1"
+    ]
+  },
+  {
+    "id": "a08b752b234b83",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-21 - Programa de Auditoria Interna.docx",
+    "category": "Registros",
+    "code": "REG-21",
+    "title": "Programa de Auditoria Interna",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[RESPONSÁVEL PELA AUDITORIA INTERNA]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[ÁREA / PROCESSO]",
+      "[ISO 27001 / POL-xx]",
+      "[ex.: 1º sem.]",
+      "[AUDITOR]",
+      "[PLANEJADA]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "7b19e5e9140d10",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-28 - Declara├º├úo de Apoio Executivo ao SGSI.docx",
+    "category": "Registros",
+    "code": "REG-28",
+    "title": "Declaração de Apoio Executivo ao SGSI",
+    "placeholders": [
+      "[NOME — Alta Direção / Patrocinador]",
+      "[DD/MM/AAAA]",
+      "[NOME DA ORGANIZAÇÃO]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "25a2e6c6c1a60e",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-36 - Diretrizes de SI para Gerenciamento de Projetos.docx",
+    "category": "Registros",
+    "code": "REG-36",
+    "title": "Diretrizes de SI para Gerenciamento de Projetos",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ESCRITÓRIO DE PROJETOS / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.8"
+    ]
+  },
+  {
+    "id": "d2b989cc2a2b87",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-50 - Registro de Programa Utilit├írio Privilegiado.docx",
+    "category": "Registros",
+    "code": "REG-50",
+    "title": "Registro de Programa Utilitário Privilegiado",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[Administração de sistemas]",
+      "[7.x]",
+      "[RESPONSÁVEL]",
+      "[APROVADOR]",
+      "[Ativo]",
+      "[PROGRAMA]",
+      "[JUSTIFICATIVA]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.18"
+    ]
+  },
+  {
+    "id": "08160a96a9d53d",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-59 - Checklist de Auditoria Interna.docx",
+    "category": "Registros",
+    "code": "REG-59",
+    "title": "Checklist de Auditoria Interna",
+    "placeholders": [
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[AUD-AAAA-NN]",
+      "[ÁREA]",
+      "[NOMES]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "bbe4350fda216d",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-43 - Ficha de Atributos de Controle do Anexo A.docx",
+    "category": "Registros",
+    "code": "REG-43",
+    "title": "Ficha de Atributos de Controle do Anexo A",
+    "placeholders": [
+      "[RESPONSÁVEL PELO SGSI]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[ex.: A.8.7 — Proteção contra malware]",
+      "[DESCREVER]",
+      "[Preventivo / Detectivo / Corretivo]",
+      "[C / I / D]",
+      "[Identificar/Proteger/Detectar/Responder/Recuperar]",
+      "[ex.: POL-06]",
+      "[ex.: POP-03 / PRO-11]",
+      "[ex.: % de endpoints com EDR ativo]",
+      "[ex.: relatórios do antivírus, REG-19]",
+      "[OBSERVAÇÕES]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.7"
+    ]
+  },
+  {
+    "id": "8fdef1a42407a8",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-14 - Agenda da Reuni├úo de An├ílise Cr├¡tica pela Dire├º├úo.docx",
+    "category": "Registros",
+    "code": "REG-14",
+    "title": "Agenda da Reunião de Análise Crítica pela Direção",
+    "placeholders": [
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[DD/MM/AAAA]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[DD/MM/AAAA — HH:MM]",
+      "[LOCAL / LINK]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "4cc286b5f11075",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-44 - Relat├│rio de Avalia├º├úo de Risco.docx",
+    "category": "Registros",
+    "code": "REG-44",
+    "title": "Relatório de Avaliação de Risco",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[RESUMO DAS CONCLUSÕES E PRÓXIMOS PASSOS]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[DD/MM/AAAA a DD/MM/AAAA]",
+      "[01]",
+      "[DESCRIÇÃO DO RISCO]",
+      "[Alto]",
+      "[Mitigar/Transferir/Aceitar]",
+      "[RESPONSÁVEL]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "28c684c1e69029",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-56 - Especifica├º├úo de Requisitos de Servi├ºo em Nuvem.docx",
+    "category": "Registros",
+    "code": "REG-56",
+    "title": "Especificação de Requisitos de Serviço em Nuvem",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: 99,9%]",
+      "[ex.: ISO 27001, SOC 2]",
+      "[TI / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.23"
+    ]
+  },
+  {
+    "id": "bf50991c3af9df",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-53 - Modelo Padr├úo de Configura├º├úo (Baseline).docx",
+    "category": "Registros",
+    "code": "REG-53",
+    "title": "Modelo Padrão de Configuração (Baseline)",
+    "placeholders": [
+      "[TI / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CIS / fornecedor]",
+      "[CIS / OWASP]",
+      "[Política de Rede POL-21]",
+      "[PLATAFORMA]",
+      "[ITENS]",
+      "[REFERÊNCIA]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.9"
+    ]
+  },
+  {
+    "id": "a957d7da6b2c02",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-17 - Cronograma de Atividades Regulares do SGSI.docx",
+    "category": "Registros",
+    "code": "REG-17",
+    "title": "Cronograma de Atividades Regulares do SGSI",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[RESPONSÁVEL PELO SGSI]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[Anual]",
+      "[GSI]",
+      "[POL-xx]",
+      "[Semestral]",
+      "[RH/GSI]",
+      "[PRO-16 / REG-06]",
+      "[Auditoria]",
+      "[PRO-19]",
+      "[Alta Direção]",
+      "[PRO-20 / REG-14/15]",
+      "[PRC-01 / SoA]",
+      "[Continuidade]",
+      "[Plano de Teste de Continuidade]",
+      "[Trimestral]",
+      "[TI]",
+      "[PRC-03]",
+      "[Mensal/Trim.]",
+      "[SI]",
+      "[PRO-14 / POL-22]",
+      "[POL-05]",
+      "[PRC-11]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "3f90425f08a535",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-16 - Relat├│rio de Progresso do Projeto ISO 27001.docx",
+    "category": "Registros",
+    "code": "REG-16",
+    "title": "Relatório de Progresso do Projeto ISO 27001",
+    "placeholders": [
+      "[PRÓXIMA ETAPA 1]",
+      "[PRÓXIMA ETAPA 2]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[EM ANDAMENTO / CONCLUÍDO / PARCIAL]",
+      "[DD/MM/AAAA — DD/MM/AAAA]",
+      "[NOME — NOME]",
+      "[DATA]",
+      "[STATUS]",
+      "[RISCO]",
+      "[A/M/B]",
+      "[MITIGAÇÃO]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "4f4e2531b0fb28",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-25 - Question├írio de Desenvolvimento de Compet├¬ncias.docx",
+    "category": "Registros",
+    "code": "REG-25",
+    "title": "Questionário de Desenvolvimento de Competências",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[RESPOSTA]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.3"
+    ]
+  },
+  {
+    "id": "214f63a06cf3bb",
+    "zip_name": "ISO 27001 ToolKit/06 - Registros e Modelos (REG)/REG-38 - Acordo de Seguran├ºa da Informa├º├úo com Fornecedores.docx",
+    "category": "Registros",
+    "code": "REG-38",
+    "title": "Acordo de Segurança da Informação com Fornecedores",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[NOME DO FORNECEDOR]",
+      "[UF / PAÍS]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.20",
+      "A.5.21"
+    ]
+  },
+  {
+    "id": "e3f90eda28e869",
+    "zip_name": "ISO 27001 ToolKit/04 - Processos (PRC)/PRC-10 - Processo Disciplinar de Funcion├írios.docx",
+    "category": "Processos",
+    "code": "PRC-10",
+    "title": "Processo Disciplinar de Funcionários",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[RECURSOS HUMANOS / JURÍDICO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.6.4"
+    ]
+  },
+  {
+    "id": "15f03c948b7650",
+    "zip_name": "ISO 27001 ToolKit/04 - Processos (PRC)/PRC-12 - Processo de Mudan├ºa no SGSI.docx",
+    "category": "Processos",
+    "code": "PRC-12",
+    "title": "Processo de Mudança no SGSI",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[COMITÊ DO SGSI]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.32"
+    ]
+  },
+  {
+    "id": "0866c8ad3469e8",
+    "zip_name": "ISO 27001 ToolKit/04 - Processos (PRC)/PRC-05 - Processo de Gerenciamento de Configura├º├úo.docx",
+    "category": "Processos",
+    "code": "PRC-05",
+    "title": "Processo de Gerenciamento de Configuração",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: CIS Benchmarks]",
+      "[ex.: anualmente]",
+      "[TI / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.9"
+    ]
+  },
+  {
+    "id": "16d5c958dccee5",
+    "zip_name": "ISO 27001 ToolKit/04 - Processos (PRC)/PRC-09 - Processo de Mascaramento de Dados.docx",
+    "category": "Processos",
+    "code": "PRC-09",
+    "title": "Processo de Mascaramento de Dados",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: substituição, ofuscação, anonimização, tokenização]",
+      "[ex.: anualmente]",
+      "[SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.11"
+    ]
+  },
+  {
+    "id": "c16a13c5654e1b",
+    "zip_name": "ISO 27001 ToolKit/04 - Processos (PRC)/PRC-04 - Processo de Gerenciamento de Mudan├ºas.docx",
+    "category": "Processos",
+    "code": "PRC-04",
+    "title": "Processo de Gerenciamento de Mudanças",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE MUDANÇAS (CAB)]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.8.32"
+    ]
+  },
+  {
+    "id": "f181120562ab12",
+    "zip_name": "ISO 27001 ToolKit/04 - Processos (PRC)/PRC-03 - Processo de Gerenciamento de Acesso de Usu├írio.docx",
+    "category": "Processos",
+    "code": "PRC-03",
+    "title": "Processo de Gerenciamento de Acesso de Usuário",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: trimestral para privilegiados]",
+      "[ex.: anualmente]",
+      "[TI / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.16",
+      "A.5.18",
+      "A.8.2",
+      "A.8.3",
+      "A.8.5"
+    ]
+  },
+  {
+    "id": "ec29abb8b833ae",
+    "zip_name": "ISO 27001 ToolKit/04 - Processos (PRC)/PRC-06 - Processo de Servi├ºos em Nuvem.docx",
+    "category": "Processos",
+    "code": "PRC-06",
+    "title": "Processo de Serviços em Nuvem",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: anualmente]",
+      "[TI / SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.23"
+    ]
+  },
+  {
+    "id": "87e59d67190eba",
+    "zip_name": "ISO 27001 ToolKit/04 - Processos (PRC)/PRC-08 - Processo de Intelig├¬ncia de Amea├ºas.docx",
+    "category": "Processos",
+    "code": "PRC-08",
+    "title": "Processo de Inteligência de Ameaças",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: feeds de IoC, CERT.br, ISACs, relatórios]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE SEGURANÇA DA INFORMAÇÃO]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.7"
+    ]
+  },
+  {
+    "id": "04c8060b5ca73f",
+    "zip_name": "ISO 27001 ToolKit/04 - Processos (PRC)/PRC-01 - Processo de Avalia├º├úo e Tratamento de Riscos.docx",
+    "category": "Processos",
+    "code": "PRC-01",
+    "title": "Processo de Avaliação e Tratamento de Riscos",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: escala 1 a 5; matriz de risco]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE GESTÃO DE RISCOS / SI]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  },
+  {
+    "id": "a48e8a07b386cd",
+    "zip_name": "ISO 27001 ToolKit/04 - Processos (PRC)/PRC-02 - Processo de An├ílise de Impacto nos Neg├│cios (BIA).docx",
+    "category": "Processos",
+    "code": "PRC-02",
+    "title": "Processo de Análise de Impacto nos Negócios (BIA)",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: RTO 4h / RPO 1h]",
+      "[ex.: anualmente]",
+      "[COMITÊ DE CONTINUIDADE DE NEGÓCIOS]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.30"
+    ]
+  },
+  {
+    "id": "8f24518f3d26ea",
+    "zip_name": "ISO 27001 ToolKit/04 - Processos (PRC)/PRC-07 - Processo de Avalia├º├úo de Seguran├ºa da Informa├º├úo do Fornecedor.docx",
+    "category": "Processos",
+    "code": "PRC-07",
+    "title": "Processo de Avaliação de Segurança da Informação do Fornecedor",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: questionário de SI, relatório de pentest, ISO 27001]",
+      "[ex.: anualmente]",
+      "[SEGURANÇA DA INFORMAÇÃO / COMPRAS]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": [
+      "A.5.19",
+      "A.5.22"
+    ]
+  },
+  {
+    "id": "4b4f65d33f20a2",
+    "zip_name": "ISO 27001 ToolKit/04 - Processos (PRC)/PRC-11 - Processo de Monitoramento, Medi├º├úo, An├ílise e Avalia├º├úo.docx",
+    "category": "Processos",
+    "code": "PRC-11",
+    "title": "Processo de Monitoramento, Medição, Análise e Avaliação",
+    "placeholders": [
+      "[NOME DA ORGANIZAÇÃO]",
+      "[ex.: nº de incidentes, MTTR, % de conformidade, cobertura de treinamento]",
+      "[ex.: anualmente]",
+      "[RESPONSÁVEL PELO SGSI]",
+      "[DD/MM/AAAA]",
+      "[1.0]",
+      "[Uso Interno / Confidencial / Restrito]",
+      "[NOME — CARGO]",
+      "[NOME — CARGO / Alta Direção]",
+      "[NOME]",
+      "[CARGO]",
+      "[USO INTERNO]"
+    ],
+    "controls": []
+  }
+]

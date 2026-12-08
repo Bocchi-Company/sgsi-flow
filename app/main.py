@@ -1,0 +1,798 @@
+"""SGSI Flow: web MVP for multi-organization ISO 27001 journeys."""
+import csv, hashlib, hmac, io, json, os, re, secrets, shutil, uuid
+from contextlib import asynccontextmanager
+from datetime import date,datetime,timezone,timedelta
+from pathlib import Path
+from urllib.parse import quote
+from fastapi import FastAPI,Request,Form,UploadFile,File,Depends,HTTPException
+from fastapi.responses import RedirectResponse,FileResponse,HTMLResponse,StreamingResponse,JSONResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.middleware.sessions import SessionMiddleware
+from . import db
+from .documentos import generate,generate_soa,document_fields,approve_file
+
+ROOT=Path(__file__).resolve().parents[1]
+STATUSES={'nao_iniciado':'Não iniciado','em_andamento':'Em andamento','aguardando_evidencia':'Aguardando evidência','em_revisao':'Em revisão','concluido':'Concluído'}
+APPLICABLE={'a_definir':'A definir','sim':'Aplicável','nao':'Não aplicável'}
+GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
+ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
+FILE_MAX=12*1024*1024
+LOGO_MAX=2*1024*1024
+VERSION = '0.2.0'
+ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
+
+@asynccontextmanager
+async def lifespan(app:FastAPI):
+    db.init_db()
+    yield
+
+app=FastAPI(title='SGSI Flow • ISO 27001',version=VERSION,docs_url=None,redoc_url=None,lifespan=lifespan)
+secret=os.getenv('SESSION_SECRET') or secrets.token_urlsafe(48)
+if not os.getenv('SESSION_SECRET'):
+    print('[SEGURANÇA] SESSION_SECRET ausente: segredo temporário; configure para uso persistente.')
+app.add_middleware(SessionMiddleware,secret_key=secret,session_cookie='sgsi_session',max_age=28800,
+    https_only=os.getenv('COOKIE_SECURE','false').lower()=='true',same_site='lax')
+app.mount('/static',StaticFiles(directory=ROOT/'app'/'static'),name='static')
+views=Jinja2Templates(directory=str(ROOT/'app'/'templates'))
+views.env.filters['status_name']=lambda x:STATUSES.get(x,x)
+views.env.filters['app_name']=lambda x:APPLICABLE.get(x,x)
+views.env.filters['date_br']=lambda x:('-' if not x else (x[8:10]+'/'+x[5:7]+'/'+x[:4] if len(x)>=10 and x[4]=='-' else x))
+
+@app.middleware('http')
+async def security_headers(request,call_next):
+    response=await call_next(request)
+    response.headers['X-Content-Type-Options']='nosniff'
+    response.headers['X-Frame-Options']='DENY'
+    response.headers['Referrer-Policy']='no-referrer'
+    response.headers['Content-Security-Policy']="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+    response.headers['Cache-Control']='no-store'
+    return response
+
+def redirect(path):return RedirectResponse(url=path,status_code=303)
+
+def flash(req,text,level='info'):
+    req.session['flash']={'text':str(text),'level':level}
+
+def csrf_token(req):
+    if 'csrf' not in req.session:req.session['csrf']=secrets.token_urlsafe(30)
+    return req.session['csrf']
+
+def csrf(req,given):
+    token=req.session.get('csrf','')
+    if not token or not hmac.compare_digest(token,str(given or '')):
+        raise HTTPException(status_code=403,detail='Formulário expirado. Atualize a página e tente novamente.')
+
+def logged(req):
+    uid=req.session.get('uid')
+    if not uid: return None
+    with db.connect() as c:
+        u=c.execute('SELECT * FROM users WHERE id=? AND active=1',(uid,)).fetchone()
+        return dict(u) if u else None
+
+def must_login(req):
+    u=logged(req)
+    if not u:raise HTTPException(status_code=401,detail='Sessão expirada. Acesse /login.')
+    return u
+
+def must_write(u):
+    if u['role']=='viewer':raise HTTPException(403,detail='Acesso somente leitura')
+
+def must_admin(u):
+    if u['role'] not in ('platform','admin'):raise HTTPException(403,detail='Acesso exclusivo de administrador')
+
+def tenant_id(req,user):
+    if user['role']=='platform':
+        oid=req.session.get('org_id')
+        if not oid:return None
+        with db.connect() as c:
+            ok=c.execute('SELECT id FROM organizations WHERE id=?',(oid,)).fetchone()
+            return int(oid) if ok else None
+    return user['org_id']
+
+def must_org(req,user):
+    oid=tenant_id(req,user)
+    if not oid:raise HTTPException(400,detail='Selecione um cliente em /clientes.')
+    return oid
+
+def org_row(oid):
+    with db.connect() as c:
+        o=c.execute('SELECT * FROM organizations WHERE id=?',(oid,)).fetchone()
+        return dict(o) if o else None
+
+def page(req,name,user=None,**ctx):
+    u=user or logged(req)
+    oid=tenant_id(req,u) if u else None
+    org=org_row(oid) if oid else None
+    alert=req.session.pop('flash',None)
+    context=dict(request=req,user=u,org=org,csrf=csrf_token(req),alert=alert,
+       page=name,nav=ctx.pop('nav',''),status_options=STATUSES,app_options=APPLICABLE,
+       current_year=date.today().year)
+    context.update(ctx)
+    return views.TemplateResponse(req,name,context)
+
+def check_item(c,oid,item_id):
+    row=c.execute('SELECT * FROM assessments WHERE id=? AND org_id=?',(item_id,oid)).fetchone()
+    if not row:raise HTTPException(404,detail='Requisito não encontrado neste cliente')
+    return dict(row)
+
+def enrich(item):
+    d=db.CATALOG_BY_KEY.get((item['item_kind'],item['item_code']),{})
+    item.update(code=item['item_code'],kind=item['item_kind'],title=d.get('title',''),
+        description=d.get('description',''),evidence_examples=d.get('evidence_examples',''),
+        justification_hint=d.get('justification_hint',''),group=d.get('group',''),question=d.get('question',''))
+    return item
+
+def summary(c,oid):
+    rows=c.execute('SELECT item_kind,status,COUNT(*) AS n FROM assessments WHERE org_id=? GROUP BY item_kind,status',(oid,)).fetchall()
+    out={k:{'total':(93 if k=='controle' else 23),'done':0,'started':0,'pending':0} for k in ['controle','requisito']}
+    for r in rows:
+        kind=r['item_kind'];status=r['status'];n=r['n']
+        if status=='concluido':out[kind]['done']+=n
+        elif status=='nao_iniciado':out[kind]['pending']+=n
+        else:out[kind]['started']+=n
+    for obj in out.values():obj['percent']=round(100*obj['done']/obj['total'])
+    return out
+
+def slugify(x):
+    import unicodedata
+    base=unicodedata.normalize('NFKD',x).encode('ascii','ignore').decode('ascii').lower()
+    return re.sub(r'[^a-z0-9]+','-',base).strip('-')[:60]
+
+def valid_color(color):return color if re.fullmatch(r'#[0-9a-fA-F]{6}',color or '') else '#3f6ff5'
+
+def file_check(name,data,is_logo=False):
+    ext=Path(name).suffix.lower()
+    if ext not in ({'.png','.jpg','.jpeg'} if is_logo else ALLOWED_EXT):
+        raise ValueError('Formato não permitido. Use PDF, PNG, JPG, DOCX, XLSX, CSV ou TXT.')
+    if len(data)>(LOGO_MAX if is_logo else FILE_MAX):raise ValueError('Arquivo excede o tamanho máximo.')
+    if not data:raise ValueError('Arquivo vazio.')
+    if ext=='.pdf' and not data.startswith(b'%PDF'):raise ValueError('PDF inválido.')
+    if ext=='.png' and not data.startswith(b'\x89PNG\r\n\x1a\n'):raise ValueError('PNG inválido.')
+    if ext in ('.jpg','.jpeg') and not data.startswith(b'\xff\xd8\xff'):raise ValueError('JPG inválido.')
+    if ext in ('.docx','.xlsx'):
+        import zipfile
+        try:
+            with zipfile.ZipFile(io.BytesIO(data)) as z:
+                check='word/document.xml' if ext=='.docx' else 'xl/workbook.xml'
+                if check not in z.namelist():raise ValueError('Arquivo Office inválido.')
+        except zipfile.BadZipFile:raise ValueError('Arquivo Office inválido.')
+    return ext
+
+def safe_filename(name):
+    # Never trust uploaded file paths and control chars.
+    return (Path(str(name or 'anexo').replace('\\','/')).name.replace('\x00','')[:180] or 'anexo')
+
+@app.get('/health')
+def health():return {'status':'ok','version':VERSION}
+
+@app.get('/')
+def index(req:Request):
+    u=logged(req)
+    if not u:return redirect('/login')
+    if u['role']=='platform' and not tenant_id(req,u):return redirect('/clientes')
+    return redirect('/painel')
+
+@app.get('/login')
+def login_page(req:Request):
+    if logged(req):return redirect('/')
+    return page(req,'login.html')
+
+@app.post('/login')
+async def login(req:Request,email:str=Form(...),password:str=Form(...),csrf_field:str=Form(...)):
+    csrf(req,csrf_field)
+    email=email.lower().strip()
+    since=(datetime.now(timezone.utc)-timedelta(minutes=15)).isoformat(timespec='seconds')
+    with db.connect() as c:
+        c.execute('DELETE FROM login_failures WHERE happened_at<?',(since,))
+        attempts=c.execute('SELECT count(*) FROM login_failures WHERE identity=? AND happened_at>=?',(email,since)).fetchone()[0]
+        if attempts>=8:
+            flash(req,'Tentativas excedidas. Tente novamente após 15 minutos.','error')
+            return redirect('/login')
+        u=c.execute('SELECT * FROM users WHERE email=? AND active=1',(email,)).fetchone()
+        if not u or not db.verify_password(password,u['password_hash']):
+            c.execute('INSERT INTO login_failures(identity,happened_at) VALUES (?,?)',(email,db.timestamp()))
+            flash(req,'E-mail ou senha incorretos.','error')
+            return redirect('/login')
+        c.execute('DELETE FROM login_failures WHERE identity=?',(email,))
+        req.session.clear()
+        req.session['uid']=u['id']
+        req.session['csrf']=secrets.token_urlsafe(30)
+        db.audit(c,u['org_id'],u['id'],'login','sessao')
+    return redirect('/')
+
+@app.post('/logout')
+def logout(req:Request,csrf_field:str=Form(...)):
+    csrf(req,csrf_field)
+    req.session.clear()
+    return redirect('/login')
+
+@app.get('/clientes')
+def clients(req:Request):
+    u=must_login(req)
+    if u['role']!='platform':raise HTTPException(403)
+    with db.connect() as c:
+        rows=[dict(r) for r in c.execute('''SELECT o.*,(SELECT COUNT(*) FROM users u WHERE u.org_id=o.id) users_count,
+          (SELECT COUNT(*) FROM assessments a WHERE a.org_id=o.id AND a.status='concluido') done
+          FROM organizations o ORDER BY o.created_at DESC''').fetchall()]
+    return page(req,'clients.html',u,clients=rows,nav='clients')
+
+@app.post('/clientes')
+def add_client(req:Request,name:str=Form(...),sector:str=Form(''),cnpj:str=Form(''),scope:str=Form(''),
+    owner:str=Form(''),approver:str=Form(''),primary_color:str=Form('#3f6ff5'),csrf_field:str=Form(...)):
+    u=must_login(req)
+    if u['role']!='platform':raise HTTPException(403)
+    csrf(req,csrf_field)
+    if len(name.strip())<3:flash(req,'Informe um nome de cliente válido.','error');return redirect('/clientes')
+    with db.connect() as c:
+        slug=slugify(name)+'-'+secrets.token_hex(3)
+        oid=db.create_org(c,name.strip()[:150],slug,sector[:100],cnpj[:30],scope[:2000],owner[:120],approver[:120],valid_color(primary_color))
+        db.audit(c,oid,u['id'],'cliente.criado','organizacao',name.strip())
+    req.session['org_id']=oid
+    flash(req,f'Cliente {name.strip()} criado com 116 itens de acompanhamento.','success')
+    return redirect('/painel')
+
+@app.post('/clientes/{oid}/selecionar')
+def choose_client(req:Request,oid:int,csrf_field:str=Form(...)):
+    u=must_login(req)
+    if u['role']!='platform':raise HTTPException(403)
+    csrf(req,csrf_field)
+    if not org_row(oid):raise HTTPException(404)
+    req.session['org_id']=oid
+    return redirect('/painel')
+
+@app.get('/painel')
+def dashboard(req:Request):
+    u=must_login(req);oid=tenant_id(req,u)
+    if not oid:return redirect('/clientes')
+    with db.connect() as c:
+        metrics=summary(c,oid)
+        domain=c.execute('''SELECT substr(item_code,1,3) domain,COUNT(*) total,
+          SUM(CASE WHEN status='concluido' THEN 1 ELSE 0 END) done,
+          SUM(CASE WHEN status='nao_iniciado' THEN 1 ELSE 0 END) pending
+          FROM assessments WHERE org_id=? AND item_kind='controle' GROUP BY domain ORDER BY domain''',(oid,)).fetchall()
+        domain=[dict(x) for x in domain]
+        for d in domain:
+            d['title']={'A.5':'Organizacionais','A.6':'Pessoas','A.7':'Físicos','A.8':'Tecnológicos'}.get(d['domain'],'')
+            d['percent']=round(d['done']/d['total']*100) if d['total'] else 0
+        todo=[enrich(dict(x)) for x in c.execute('''SELECT * FROM assessments WHERE org_id=? AND status!='concluido' AND due_date!='' ORDER BY due_date LIMIT 6''',(oid,)).fetchall()]
+        logs=[dict(x) for x in c.execute('''SELECT a.*,u.name user_name FROM audit_log a LEFT JOIN users u ON a.user_id=u.id
+             WHERE a.org_id=? ORDER BY a.id DESC LIMIT 7''',(oid,)).fetchall()]
+        evidence_count=c.execute('SELECT COUNT(*) FROM evidences WHERE org_id=?',(oid,)).fetchone()[0]
+        doc_count=c.execute('SELECT COUNT(*) FROM generated_documents WHERE org_id=?',(oid,)).fetchone()[0]
+        risk_count=c.execute('SELECT COUNT(*) FROM risks WHERE org_id=? AND status!=?',(oid,'tratado')).fetchone()[0]
+    return page(req,'dashboard.html',u,nav='dashboard',metrics=metrics,domains=domain,todo=todo,logs=logs,evidence_count=evidence_count,doc_count=doc_count,risk_count=risk_count)
+
+@app.get('/itens/{kind}')
+def item_list(req:Request,kind:str,q:str='',group:str='',status:str=''):
+    u=must_login(req);oid=must_org(req,u)
+    if kind not in ('controle','requisito'):raise HTTPException(404)
+    with db.connect() as c:
+        items=[enrich(dict(x)) for x in c.execute('''SELECT a.*,
+          (SELECT COUNT(*) FROM evidences e WHERE e.assessment_id=a.id AND e.org_id=a.org_id) evidence_count,
+          (? AND EXISTS (SELECT 1 FROM assessment_drafts d WHERE d.org_id=a.org_id AND d.assessment_id=a.id)) has_draft
+          FROM assessments a WHERE a.org_id=? AND a.item_kind=? ORDER BY a.id''',(u['role'] != 'viewer',oid,kind)).fetchall()]
+    if q:
+        needle=q.lower().strip()
+        items=[x for x in items if needle in (x['title']+' '+x['code']+' '+x['evidence_examples']).lower()]
+    if group:items=[x for x in items if x['group']==group]
+    if status:items=[x for x in items if x['status']==status]
+    return page(req,'catalog.html',u,nav='controles' if kind=='controle' else 'requisitos',items=items,kind=kind,q=q,selected_group=group,selected_status=status,groups=GROUPS)
+
+@app.get('/item/{item_id}')
+def item_detail(req:Request,item_id:int,etapa:str=''):
+    u=must_login(req);oid=must_org(req,u)
+    can_edit = u['role'] != 'viewer'
+    with db.connect() as c:
+        item=enrich(check_item(c,oid,item_id))
+        evidence=[dict(x) for x in c.execute('''SELECT e.*,u.name uploaded_by_name FROM evidences e LEFT JOIN users u ON u.id=e.uploaded_by WHERE e.org_id=? AND e.assessment_id=? ORDER BY e.id DESC''',(oid,item_id)).fetchall()]
+        draft = get_assessment_draft(c, oid, item_id) if can_edit else None
+    answers = json.loads(draft['answers']) if draft else item
+    outdated = bool(draft and draft['assessment_updated_at'] != item['updated_at'])
+    if etapa and etapa not in ITEM_STEPS:
+        raise HTTPException(404, detail='Etapa não encontrada.')
+    if not etapa:
+        etapa = 'resposta'
+        if draft and not outdated:
+            etapa = 'revisao' if evidence or answers['applicable'] == 'nao' else 'evidencias'
+    recs=[x.strip(' -•\t') for x in re.split(r'\n\s*-\s*|\n(?=\w)|\s+\-\s+(?=[A-ZÁÉÍÓÚ])',item['evidence_examples']) if x.strip(' -•\t')][:15]
+    issues = assessment_issues(item, answers, len(evidence), guided=True)
+    return page(req, 'item_detail.html', u, nav='controles' if item['kind']=='controle' else 'requisitos',
+                item=item, answers=answers, draft=draft, outdated=outdated, step=etapa, steps=ITEM_STEPS,
+                can_edit=can_edit, evidences=evidence, evidence_recs=recs, issues=issues)
+
+def assessment_form(status: str = Form(...), applicable: str = Form('a_definir'),
+                    applicability_reason: str = Form(''), implementation: str = Form(''),
+                    owner: str = Form(''), due_date: str = Form('', max_length=10), notes: str = Form('')):
+    return {
+        'status': status,
+        'applicable': applicable,
+        'applicability_reason': applicability_reason.strip()[:3000],
+        'implementation': implementation.strip()[:12000],
+        'owner': owner.strip()[:150],
+        'due_date': due_date,
+        'notes': notes.strip()[:6000],
+    }
+
+
+def normalize_assessment(item, answers):
+    if answers['status'] not in STATUSES or answers['applicable'] not in APPLICABLE:
+        raise HTTPException(400, detail='Situação ou aplicabilidade inválida.')
+    if item['item_kind'] == 'requisito':
+        answers['applicable'] = 'sim'
+
+
+def assessment_issues(item, answers, evidence_count, *, guided=False):
+    issues = []
+    applicable = answers['applicable']
+    reason = answers['applicability_reason'].strip()
+    control = item['item_kind'] == 'controle'
+    if applicable == 'nao' and len(reason) < 12:
+        issues.append('Ao marcar não aplicável, descreva uma justificativa (mínimo 12 caracteres).')
+    if guided and control and applicable == 'sim' and not reason:
+        issues.append('Justifique a inclusão do controle na Declaração de Aplicabilidade.')
+    if answers['status'] == 'concluido':
+        if guided and control and applicable == 'a_definir':
+            issues.append('Defina a aplicabilidade do controle antes de concluir.')
+        if applicable != 'nao':
+            if guided and not answers['implementation'].strip():
+                issues.append('Descreva como a organização implementa este item antes de concluir.')
+            if not evidence_count:
+                issues.append('Anexe pelo menos uma evidência antes de marcar como concluído.')
+    try:
+        if answers['due_date']:
+            date.fromisoformat(answers['due_date'])
+    except ValueError:
+        issues.append('Informe uma data de prazo válida.')
+    return issues
+
+
+def assessment_evidence_count(c, oid, item_id):
+    return c.execute('SELECT COUNT(*) FROM evidences WHERE org_id=? AND assessment_id=?',
+                     (oid, item_id)).fetchone()[0]
+
+
+def write_assessment(c, oid, uid, item, answers):
+    now = db.timestamp('microseconds')
+    values = {**answers, 'oid': oid, 'item_id': item['id'], 'uid': uid, 'now': now,
+              'completed_at': (item['completed_at'] or now) if answers['status'] == 'concluido' else ''}
+    c.execute('''UPDATE assessments SET status=:status, applicable=:applicable,
+        applicability_reason=:applicability_reason, implementation=:implementation, owner=:owner,
+        due_date=:due_date, notes=:notes, completed_at=:completed_at, updated_by=:uid, updated_at=:now
+        WHERE id=:item_id AND org_id=:oid''', values)
+    db.audit(c, oid, uid, 'item.atualizado', f"{item['item_kind']}:{item['item_code']}",
+             f"status={answers['status']}; aplicabilidade={answers['applicable']}")
+
+
+def get_assessment_draft(c, oid, item_id):
+    return c.execute('SELECT * FROM assessment_drafts WHERE org_id=? AND assessment_id=?',
+                     (oid, item_id)).fetchone()
+
+
+@app.post('/item/{item_id}')
+def save_item(req: Request, item_id: int, answers: dict = Depends(assessment_form), csrf_field: str = Form(...)):
+    u = must_login(req);must_write(u);oid = must_org(req,u);csrf(req,csrf_field)
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        item = check_item(c, oid, item_id)
+        normalize_assessment(item, answers)
+        issues = assessment_issues(item, answers, assessment_evidence_count(c, oid, item_id))
+        if issues:
+            flash(req, issues[0], 'error')
+            return redirect(f'/item/{item_id}')
+        write_assessment(c, oid, u['id'], item, answers)
+    flash(req,'Avaliação atualizada com sucesso.','success')
+    return redirect(f'/item/{item_id}')
+
+
+@app.post('/item/{item_id}/rascunho')
+def save_item_draft(req: Request, item_id: int, answers: dict = Depends(assessment_form),
+                    revision: str = Form(''), assessment_updated_at: str = Form(...),
+                    next_step: str = Form('resposta'), csrf_field: str = Form(...)):
+    u = must_login(req);must_write(u);oid = must_org(req,u);csrf(req,csrf_field)
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        item = check_item(c, oid, item_id)
+        draft = get_assessment_draft(c, oid, item_id)
+        if revision != (draft['revision'] if draft else '') or assessment_updated_at != item['updated_at']:
+            flash(req, 'Outra alteração foi salva. Confira a versão atual antes de editar novamente.', 'error')
+            return redirect(f'/item/{item_id}?etapa=resposta')
+        normalize_assessment(item, answers)
+        c.execute('''INSERT INTO assessment_drafts
+            (org_id, assessment_id, answers, revision, assessment_updated_at, updated_at)
+            VALUES (?,?,?,?,?,?)
+            ON CONFLICT (org_id,assessment_id) DO UPDATE SET answers=excluded.answers, revision=excluded.revision,
+                assessment_updated_at=excluded.assessment_updated_at, updated_at=excluded.updated_at''',
+            (oid, item_id, json.dumps(answers, ensure_ascii=False), uuid.uuid4().hex, item['updated_at'], db.timestamp()))
+        db.audit(c, oid, u['id'], 'item.rascunho_salvo', f"{item['item_kind']}:{item['item_code']}")
+    flash(req, 'Rascunho salvo. Você pode voltar a este item para continuar.', 'success')
+    step = 'evidencias' if next_step == 'evidencias' else 'resposta'
+    return redirect(f'/item/{item_id}?etapa={step}')
+
+
+@app.post('/item/{item_id}/confirmar')
+def confirm_item(req: Request, item_id: int, revision: str = Form(...), csrf_field: str = Form(...)):
+    u = must_login(req);must_write(u);oid = must_org(req,u);csrf(req,csrf_field)
+    review_url = f'/item/{item_id}?etapa=revisao'
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        item = check_item(c, oid, item_id)
+        draft = get_assessment_draft(c, oid, item_id)
+        if not draft or revision != draft['revision'] or draft['assessment_updated_at'] != item['updated_at']:
+            flash(req, 'A avaliação ou o rascunho mudou. Confira os dados antes de confirmar.', 'error')
+            return redirect(review_url)
+        answers = json.loads(draft['answers'])
+        issues = assessment_issues(item, answers, assessment_evidence_count(c, oid, item_id), guided=True)
+        if issues:
+            flash(req, issues[0], 'error')
+            return redirect(review_url)
+        write_assessment(c, oid, u['id'], item, answers)
+        c.execute('DELETE FROM assessment_drafts WHERE org_id=? AND assessment_id=?', (oid, item_id))
+    flash(req, 'Avaliação atualizada com sucesso.', 'success')
+    return redirect(review_url)
+
+
+@app.post('/item/{item_id}/evidencias')
+async def add_evidence(req:Request,item_id:int,arquivo:UploadFile=File(...),note:str=Form(''),csrf_field:str=Form(...)):
+    u=must_login(req);must_write(u);oid=must_org(req,u);csrf(req,csrf_field)
+    # Reject obviously oversized requests before buffering them in user space.
+    if int(req.headers.get('content-length') or 0)>FILE_MAX+1024*1024:
+        raise HTTPException(413,detail='Arquivo excede limite de 12 MB.')
+    with db.connect() as c:check_item(c,oid,item_id)
+    name=safe_filename(arquivo.filename)
+    data=await arquivo.read(FILE_MAX+1)
+    try:ext=file_check(name,data)
+    except ValueError as ex:flash(req,str(ex),'error');return redirect(f'/item/{item_id}?etapa=evidencias')
+    h=hashlib.sha256(data).hexdigest()
+    targetdir=db.STORAGE_PATH/f'org-{oid}'/'evidence'
+    targetdir.mkdir(parents=True,exist_ok=True)
+    stored=uuid.uuid4().hex+ext
+    target=targetdir/stored
+    target.write_bytes(data)
+    try:
+        with db.connect() as c:
+            c.execute('''INSERT INTO evidences (org_id,assessment_id,original_name,storage_name,mime,file_size,sha256,note,uploaded_by,created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?)''',(oid,item_id,name,stored,'application/octet-stream',len(data),h,note.strip()[:500],u['id'],db.timestamp()))
+            db.audit(c,oid,u['id'],'evidencia.enviada',f'item:{item_id}',f'{name} sha256={h}')
+    except Exception:
+        target.unlink(missing_ok=True)
+        raise
+    flash(req,'Evidência anexada e vinculada a este item.','success')
+    return redirect(f'/item/{item_id}?etapa=evidencias')
+
+@app.get('/evidencias/{evid_id}/baixar')
+def get_evidence(req:Request,evid_id:int):
+    u=must_login(req);oid=must_org(req,u)
+    with db.connect() as c:
+        e=c.execute('SELECT * FROM evidences WHERE id=? AND org_id=?',(evid_id,oid)).fetchone()
+        if not e:raise HTTPException(404)
+        path=db.STORAGE_PATH/f'org-{oid}'/'evidence'/e['storage_name']
+        if not path.is_file():raise HTTPException(404)
+        db.audit(c, oid, u['id'], 'evidencia.baixada', f'evidencia:{evid_id}')
+    return FileResponse(path,media_type='application/octet-stream',filename=e['original_name'],content_disposition_type='attachment')
+
+@app.post('/evidencias/{evid_id}/excluir')
+def delete_evidence(req:Request,evid_id:int,csrf_field:str=Form(...)):
+    u=must_login(req);must_write(u);oid=must_org(req,u);csrf(req,csrf_field)
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        e=c.execute('SELECT * FROM evidences WHERE id=? AND org_id=?',(evid_id,oid)).fetchone()
+        if not e:raise HTTPException(404)
+        item = check_item(c, oid, e['assessment_id'])
+        ret = f'/item/{e["assessment_id"]}?etapa=evidencias'
+        if item['status'] == 'concluido' and item['applicable'] != 'nao' and assessment_evidence_count(c, oid, item['id']) == 1:
+            flash(req, 'Anexe uma evidência substituta ou atualize a situação da avaliação antes de remover este arquivo.', 'error')
+            return redirect(ret)
+        c.execute('DELETE FROM evidences WHERE id=? AND org_id=?',(evid_id,oid))
+        db.audit(c,oid,u['id'],'evidencia.excluida',f'item:{e["assessment_id"]}',e['original_name'])
+        target=db.STORAGE_PATH/f'org-{oid}'/'evidence'/e['storage_name']
+    target.unlink(missing_ok=True)
+    flash(req,'Evidência removida.','success')
+    return redirect(ret)
+
+@app.get('/modelos')
+def templates(req:Request,category:str='Políticas',q:str=''):
+    u=must_login(req);must_org(req,u)
+    def model_sort(d):
+        m=re.search(r'\d+',d['code'])
+        return (d['category'], int(m.group()) if m else 999, d['code'],d['title'])
+    docs=sorted(db.DOCS,key=model_sort)
+    if category!='Todos':docs=[x for x in docs if x['category']==category]
+    if q:docs=[x for x in docs if q.lower() in (x['title']+' '+x['code']).lower()]
+    categories=['Políticas','Manuais e Planos','Procedimentos','Processos','Operacionais','Registros','Guias','Todos']
+    return page(req,'models.html',u,nav='modelos',models=docs,categories=categories,category=category,q=q)
+
+@app.get('/modelos/{model_id}')
+def template_detail(req:Request,model_id:str):
+    u=must_login(req);oid=must_org(req,u)
+    model=db.DOCS_BY_ID.get(model_id)
+    if not model:raise HTTPException(404)
+    org=org_row(oid)
+    defaults = document_fields(model, org, {})
+    with db.connect() as c:
+        links=[]
+        for code in model['controls']:
+            item=c.execute('SELECT * FROM assessments WHERE org_id=? AND item_code=? ORDER BY item_kind',(oid,code)).fetchone()
+            if item:links.append(enrich(dict(item)))
+    fields = [{'tag': tag, 'suggestion': defaults.get(tag), 'key': i}
+              for i, tag in enumerate(model['placeholders']) if tag != '[ ]']
+    return page(req,'model_detail.html',u,nav='modelos',model=model,fields=fields,links=links)
+
+@app.post('/modelos/{model_id}/gerar')
+async def template_generate(req:Request,model_id:str):
+    u=must_login(req);must_write(u);oid=must_org(req,u)
+    model=db.DOCS_BY_ID.get(model_id)
+    if not model:raise HTTPException(404)
+    form=await req.form()
+    csrf(req,form.get('csrf_field',''))
+    version=str(form.get('version','1.0')).strip()[:30] or '1.0'
+    classification=str(form.get('classification','Uso Interno')).strip()[:50]
+    implementation=str(form.get('implementation',''))[:12000]
+    include_answers = form.get('include_answers') == 'sim'
+    fields={'version':version,'classification':classification}
+    for i,tag in enumerate(model['placeholders']):
+        if tag=='[ ]':continue
+        typed=str(form.get(f'field_{i}','')).strip()
+        if typed:fields[tag]=typed[:1000]
+    org=org_row(oid)
+    with db.connect() as c:
+        linked=[]
+        for code in model['controls']:
+            r=c.execute('SELECT * FROM assessments WHERE org_id=? AND item_code=? ORDER BY item_kind',(oid,code)).fetchone()
+            if not r:continue
+            item=enrich(dict(r))
+            ev=[x['original_name'] for x in c.execute('SELECT original_name FROM evidences WHERE org_id=? AND assessment_id=? ORDER BY id DESC LIMIT 3',(oid,r['id'])).fetchall()]
+            item['evidence_names']=ev;item['status_label']=STATUSES.get(r['status'],r['status'])
+            if include_answers:
+                item['registered_answer'] = r['implementation']
+            linked.append(item)
+    outdir=db.STORAGE_PATH/f'org-{oid}'/'documents';outdir.mkdir(parents=True,exist_ok=True)
+    storename=uuid.uuid4().hex+'.docx';outpath=outdir/storename
+    name=(re.sub(r'[^A-Za-z0-9_-]+','-',model['code'])+'-'+db.timestamp()[:10]+'.docx')
+    try:
+        remaining=generate(model,org,u['name'],fields,implementation,linked,outpath,True)
+        with db.connect() as c:
+            cur=c.execute('''INSERT INTO generated_documents (org_id,template_id,title,file_name,storage_name,doc_version,unfilled,created_by,created_at)
+                 VALUES (?,?,?,?,?,?,?,?,?)''',(oid,model_id,model['title'],name,storename,version,len(remaining),u['id'],db.timestamp()))
+            db.audit(c,oid,u['id'],'documento.gerado',f'documento:{cur.lastrowid}',f'{model["code"]}; campos_pendentes={len(remaining)}')
+    except Exception:
+        outpath.unlink(missing_ok=True)
+        raise
+    if remaining:flash(req,f'Documento gerado como rascunho: {len(remaining)} campos ainda precisam ser preenchidos/revistos.','info')
+    else:flash(req,'Documento Word personalizado gerado. Revise e aprove antes de utilizar.','success')
+    return redirect('/documentos')
+
+@app.get('/documentos')
+def docs_page(req:Request):
+    u=must_login(req);oid=must_org(req,u)
+    with db.connect() as c:
+        docs=[dict(x) for x in c.execute('''SELECT d.*,u.name user_name FROM generated_documents d
+           LEFT JOIN users u ON u.id=d.created_by WHERE d.org_id=? ORDER BY d.id DESC''',(oid,)).fetchall()]
+    return page(req,'documents.html',u,nav='documentos',documents=docs)
+
+@app.get('/documentos/{doc_id}/baixar')
+def doc_download(req:Request,doc_id:int):
+    u=must_login(req);oid=must_org(req,u)
+    with db.connect() as c:
+        row=c.execute('SELECT * FROM generated_documents WHERE org_id=? AND id=?',(oid,doc_id)).fetchone()
+        if not row:raise HTTPException(404)
+        path=db.STORAGE_PATH/f'org-{oid}'/'documents'/row['storage_name']
+    if not path.is_file():raise HTTPException(404)
+    return FileResponse(path,media_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+       filename=row['file_name'],content_disposition_type='attachment')
+
+@app.post('/documentos/{doc_id}/aprovar')
+def approve_doc(req:Request,doc_id:int,csrf_field:str=Form(...)):
+    u=must_login(req);must_admin(u);oid=must_org(req,u);csrf(req,csrf_field)
+    with db.connect() as c:
+        row=c.execute('SELECT * FROM generated_documents WHERE org_id=? AND id=?',(oid,doc_id)).fetchone()
+        if not row:raise HTTPException(404)
+        if row['unfilled']>0:
+            flash(req,'Este documento ainda possui campos não preenchidos. Gere nova versão após a revisão.','error')
+            return redirect('/documentos')
+        path=db.STORAGE_PATH/f'org-{oid}'/'documents'/row['storage_name']
+        if not path.is_file():raise HTTPException(404)
+        approve_file(path,u['name'])
+        c.execute('UPDATE generated_documents SET status=?,approved_by=?,approved_at=? WHERE org_id=? AND id=?',
+                  ('aprovado',u['id'],db.timestamp(),oid,doc_id))
+        db.audit(c,oid,u['id'],'documento.aprovado',f'documento:{doc_id}',row['title'])
+    flash(req,'Aprovação administrativa registrada (não equivale a assinatura digital).','success')
+    return redirect('/documentos')
+
+@app.post('/exportar/soa')
+def export_soa(req:Request,csrf_field:str=Form(...)):
+    u=must_login(req);must_write(u);oid=must_org(req,u);csrf(req,csrf_field)
+    org=org_row(oid)
+    with db.connect() as c:
+        rows=[enrich(dict(r)) for r in c.execute('''SELECT a.*,(SELECT COUNT(*) FROM evidences e WHERE e.org_id=a.org_id AND e.assessment_id=a.id) evidence_count
+            FROM assessments a WHERE a.org_id=? AND a.item_kind='controle' ORDER BY a.id''',(oid,)).fetchall()]
+    for r in rows:
+        r['applicable_label']=APPLICABLE.get(r['applicable'],'-')
+        r['status_label']=STATUSES.get(r['status'],'-')
+    count=sum(r['applicable']=='a_definir' or not r['applicability_reason'].strip() for r in rows)
+    dest=db.STORAGE_PATH/f'org-{oid}'/'documents'
+    dest.mkdir(parents=True,exist_ok=True)
+    fn=uuid.uuid4().hex+'.docx'
+    generate_soa(org,rows,dest/fn)
+    with db.connect() as c:
+        cur=c.execute('''INSERT INTO generated_documents(org_id,template_id,title,file_name,storage_name,doc_version,unfilled,created_by,created_at)
+           VALUES (?,?,?,?,?,?,?,?,?)''',(oid,'SOA','Declaração de Aplicabilidade (SoA)','SoA-'+date.today().isoformat()+'.docx',fn,'1.0',count,u['id'],db.timestamp()))
+        db.audit(c,oid,u['id'],'soa.gerada',f'documento:{cur.lastrowid}',f'pendencias={count}')
+    flash(req,'Declaração de Aplicabilidade em Word gerada como minuta.','success')
+    return redirect('/documentos')
+
+@app.get('/riscos')
+def risks_page(req:Request):
+    u=must_login(req);oid=must_org(req,u)
+    with db.connect() as c:
+        risks=[dict(x) for x in c.execute('SELECT * FROM risks WHERE org_id=? ORDER BY (probability*impact) DESC,id DESC',(oid,)).fetchall()]
+    for r in risks:r['score']=r['probability']*r['impact']
+    return page(req,'risks.html',u,nav='riscos',risks=risks)
+
+@app.post('/riscos')
+def add_risk(req:Request,title:str=Form(...),asset:str=Form(''),threat:str=Form(''),probability:int=Form(...),
+    impact:int=Form(...),treatment:str=Form(...),control_codes:str=Form(''),action_plan:str=Form(''),owner:str=Form(''),
+    due_date:str=Form(''),csrf_field:str=Form(...)):
+    u=must_login(req);must_write(u);oid=must_org(req,u);csrf(req,csrf_field)
+    if not title.strip() or probability not in range(1,6) or impact not in range(1,6) or treatment not in ('mitigar','aceitar','evitar','transferir'):
+        raise HTTPException(400)
+    if due_date:
+        try:date.fromisoformat(due_date)
+        except ValueError:raise HTTPException(400)
+    with db.connect() as c:
+        cur=c.execute('''INSERT INTO risks(org_id,title,asset,threat,probability,impact,treatment,control_codes,action_plan,owner,due_date,updated_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?)''',(oid,title.strip()[:200],asset[:300],threat[:500],probability,impact,treatment,
+             control_codes[:500],action_plan[:3000],owner[:150],due_date,db.timestamp()))
+        db.audit(c,oid,u['id'],'risco.criado',f'risco:{cur.lastrowid}',title[:200])
+    flash(req,'Risco registrado. A pontuação é preliminar e requer critérios formalizados.','success')
+    return redirect('/riscos')
+
+@app.post('/riscos/{risk_id}/status')
+def risk_status(req:Request,risk_id:int,status:str=Form(...),csrf_field:str=Form(...)):
+    u=must_login(req);must_write(u);oid=must_org(req,u);csrf(req,csrf_field)
+    if status not in ('aberto','em_tratamento','tratado'):raise HTTPException(400)
+    with db.connect() as c:
+        r=c.execute('SELECT id FROM risks WHERE id=? AND org_id=?',(risk_id,oid)).fetchone()
+        if not r:raise HTTPException(404)
+        c.execute('UPDATE risks SET status=?,updated_at=? WHERE id=? AND org_id=?',(status,db.timestamp(),risk_id,oid))
+        db.audit(c,oid,u['id'],'risco.atualizado',f'risco:{risk_id}',status)
+    return redirect('/riscos')
+
+@app.get('/relatorio')
+def report(req:Request):
+    u=must_login(req);oid=must_org(req,u)
+    with db.connect() as c:
+        records=[enrich(dict(x)) for x in c.execute('''SELECT a.*,(SELECT COUNT(*) FROM evidences e WHERE e.assessment_id=a.id AND e.org_id=a.org_id) evidence_count
+           FROM assessments a WHERE a.org_id=? ORDER BY a.id''',(oid,)).fetchall()]
+        metrics=summary(c,oid)
+    pending=[r for r in records if r['status']!='concluido']
+    missing_evidence=[r for r in records if r['status']!='nao_iniciado' and r['evidence_count']==0 and r['applicable']!='nao']
+    undecided=[r for r in records if r['kind']=='controle' and r['applicable']=='a_definir']
+    return page(req,'report.html',u,nav='relatorio',metrics=metrics,pending=pending[:18],no_evidence=missing_evidence[:18],undecided=undecided[:18],pending_n=len(pending),missing_n=len(missing_evidence),undecided_n=len(undecided))
+
+@app.get('/relatorio/exportar.csv')
+def report_csv(req:Request):
+    u=must_login(req);oid=must_org(req,u)
+    with db.connect() as c:
+        records=[enrich(dict(x)) for x in c.execute('SELECT * FROM assessments WHERE org_id=? ORDER BY id',(oid,)).fetchall()]
+    stream=io.StringIO();writer=csv.writer(stream,delimiter=';')
+    writer.writerow(['Tipo','Código','Requisito/Controle','Situação','Aplicabilidade','Justificativa','Responsável','Prazo','Implementação'])
+    def safe(s):
+        s=str(s or '')
+        return "'"+s if s[:1] in ('=','+','-','@') else s
+    for r in records:
+        writer.writerow([safe(v) for v in [r['kind'],r['code'],r['title'],STATUSES.get(r['status'],''),APPLICABLE.get(r['applicable'],''),
+                           r['applicability_reason'],r['owner'],r['due_date'],r['implementation']]])
+    output='\ufeff'+stream.getvalue()
+    return StreamingResponse(iter([output.encode('utf-8')]),media_type='text/csv; charset=utf-8',
+       headers={'Content-Disposition':'attachment; filename="relatorio_sgsi.csv"'})
+
+@app.get('/configuracoes')
+def settings(req:Request):
+    u=must_login(req);must_org(req,u)
+    return page(req,'settings.html',u,nav='settings')
+
+@app.post('/configuracoes')
+def settings_save(req:Request,name:str=Form(...),sector:str=Form(''),cnpj:str=Form(''),scope:str=Form(''),owner:str=Form(''),
+   approver:str=Form(''),address:str=Form(''),contact_email:str=Form(''),review_cycle:str=Form('Anual'),
+   primary_color:str=Form('#3f6ff5'),csrf_field:str=Form(...)):
+    u=must_login(req);must_admin(u);oid=must_org(req,u);csrf(req,csrf_field)
+    if len(name.strip())<3:raise HTTPException(400)
+    with db.connect() as c:
+        c.execute('''UPDATE organizations SET name=?,sector=?,cnpj=?,scope=?,owner=?,approver=?,address=?,contact_email=?,review_cycle=?,primary_color=?
+          WHERE id=?''',(name.strip()[:150],sector[:100],cnpj[:30],scope[:3000],owner[:120],approver[:120],
+                address[:350],contact_email[:200],review_cycle[:80],valid_color(primary_color),oid))
+        db.audit(c,oid,u['id'],'cliente.configurado','organizacao',name[:150])
+    flash(req,'Personalização e dados do cliente salvos.','success')
+    return redirect('/configuracoes')
+
+@app.post('/configuracoes/logo')
+async def upload_logo(req:Request,arquivo:UploadFile=File(...),csrf_field:str=Form(...)):
+    u=must_login(req);must_admin(u);oid=must_org(req,u);csrf(req,csrf_field)
+    if int(req.headers.get('content-length') or 0)>LOGO_MAX+1024*1024:raise HTTPException(413)
+    data=await arquivo.read(LOGO_MAX+1)
+    try:ext=file_check(safe_filename(arquivo.filename),data,True)
+    except ValueError as e:flash(req,str(e),'error');return redirect('/configuracoes')
+    path=db.STORAGE_PATH/f'org-{oid}'/'branding';path.mkdir(parents=True,exist_ok=True)
+    new=uuid.uuid4().hex+ext;(path/new).write_bytes(data)
+    with db.connect() as c:
+        old=c.execute('SELECT logo_path FROM organizations WHERE id=?',(oid,)).fetchone()['logo_path']
+        c.execute('UPDATE organizations SET logo_path=? WHERE id=?',(new,oid))
+        db.audit(c,oid,u['id'],'cliente.logo','organizacao')
+    if old:(path/old).unlink(missing_ok=True)
+    flash(req,'Logo atualizado.','success')
+    return redirect('/configuracoes')
+
+@app.get('/configuracoes/logo')
+def view_logo(req:Request):
+    u=must_login(req);oid=must_org(req,u)
+    o=org_row(oid)
+    if not o['logo_path']:raise HTTPException(404)
+    p=db.STORAGE_PATH/f'org-{oid}'/'branding'/o['logo_path']
+    if not p.is_file():raise HTTPException(404)
+    return FileResponse(p,media_type='image/png' if p.suffix=='.png' else 'image/jpeg',headers={'Cache-Control':'private, max-age=60'})
+
+@app.get('/usuarios')
+def users_page(req:Request):
+    u=must_login(req);must_admin(u);oid=must_org(req,u)
+    with db.connect() as c:
+        users=[dict(x) for x in c.execute('SELECT id,email,name,role,active,created_at FROM users WHERE org_id=? ORDER BY id',(oid,)).fetchall()]
+    return page(req,'users.html',u,nav='usuarios',users=users)
+
+@app.post('/usuarios')
+def create_user(req:Request,name:str=Form(...),email:str=Form(...),password:str=Form(...),role:str=Form('editor'),csrf_field:str=Form(...)):
+    u=must_login(req);must_admin(u);oid=must_org(req,u);csrf(req,csrf_field)
+    role=role.lower()
+    if role not in ('admin','editor','viewer') or (u['role']=='admin' and role=='admin'):raise HTTPException(403)
+    email=email.strip().lower()
+    if len(password)<12 or '@' not in email or len(name.strip())<2:
+        flash(req,'Informe e-mail, nome e senha de pelo menos 12 caracteres.','error');return redirect('/usuarios')
+    with db.connect() as c:
+        try:
+            c.execute('INSERT INTO users(org_id,email,name,password_hash,role,created_at) VALUES (?,?,?,?,?,?)',
+                      (oid,email,name.strip()[:150],db.hash_password(password),role,db.timestamp()))
+        except db.sqlite3.IntegrityError:
+            flash(req,'Já existe um usuário com esse e-mail.','error');return redirect('/usuarios')
+        db.audit(c,oid,u['id'],'usuario.criado','usuario',email)
+    flash(req,'Usuário criado e vinculado exclusivamente a este cliente.','success')
+    return redirect('/usuarios')
+
+@app.post('/usuarios/{target_id}/alternar')
+def toggle_user(req:Request,target_id:int,csrf_field:str=Form(...)):
+    u=must_login(req);must_admin(u);oid=must_org(req,u);csrf(req,csrf_field)
+    if target_id==u['id']:raise HTTPException(400)
+    with db.connect() as c:
+        target=c.execute('SELECT * FROM users WHERE id=? AND org_id=?',(target_id,oid)).fetchone()
+        if not target:raise HTTPException(404)
+        if u['role']=='admin' and target['role']=='admin':raise HTTPException(403)
+        c.execute('UPDATE users SET active=? WHERE id=? AND org_id=?',(0 if target['active'] else 1,target_id,oid))
+        db.audit(c,oid,u['id'],'usuario.alternado',f'usuario:{target_id}')
+    return redirect('/usuarios')
+
+@app.get('/conta')
+def account_page(req:Request):
+    u=must_login(req)
+    return page(req,'account.html',u,nav='account')
+
+@app.post('/conta/senha')
+def change_password(req:Request,old_password:str=Form(...),new_password:str=Form(...),csrf_field:str=Form(...)):
+    u=must_login(req);csrf(req,csrf_field)
+    if not db.verify_password(old_password,u['password_hash']) or len(new_password)<12:
+        flash(req,'Senha atual inválida ou nova senha com menos de 12 caracteres.','error');return redirect('/conta')
+    with db.connect() as c:
+        c.execute('UPDATE users SET password_hash=? WHERE id=?',(db.hash_password(new_password),u['id']))
+        db.audit(c,u['org_id'],u['id'],'senha.trocada','usuario')
+    req.session.clear()
+    return redirect('/login')
+
+@app.get('/auditoria')
+def audit_page(req:Request):
+    u=must_login(req);must_admin(u);oid=must_org(req,u)
+    with db.connect() as c:
+        events=[dict(x) for x in c.execute('''SELECT a.*,u.name user_name FROM audit_log a LEFT JOIN users u ON a.user_id=u.id
+          WHERE a.org_id=? ORDER BY a.id DESC LIMIT 150''',(oid,)).fetchall()]
+    return page(req,'audit.html',u,nav='audit',events=events)
+
+@app.exception_handler(401)
+async def unauthorized(request,exc):
+    return redirect('/login')

@@ -1,0 +1,21 @@
+# Rastreabilidade da implementação
+
+| Fonte | Origem | Destino na aplicação |
+|---|---|---|
+| Planilha, aba **Requisitos Normativos** | 23 linhas com códigos de 4.1 a 10.2 | `catalog.json` (`kind=requisito`), cadastro e cronograma por cliente |
+| Planilha, aba **Anexo A 27001** | 93 controles de 5.1 a 8.34, título, descrição, possíveis evidências e justificativa | `catalog.json` (`kind=controle`), questionário e evidências sugeridas |
+| Planilha, aba **Painel** | Quatro grupos do Anexo A: 37/8/14/34 | Indicadores no painel e relatório |
+| Planilha, aba **Relatório de trabalho** | Campos de projeto, responsáveis e acompanhamento de horas | MVP cobre cliente, escopo, responsável, prazos; **lançamento de horas e reuniões ainda não implementado** |
+| ZIP, pastas POL/PRO/PRC/POP/REG, manuais e guias | 158 modelos Word | `documents.json`, biblioteca, geração DOCX mantendo template original |
+| ZIP, SoA-01 | Planilha de SoA | Geração Word própria a partir de avaliações; **não preenche automaticamente o XLSX original** |
+
+## Regras e alertas de interpretação
+
+1. **Aplicabilidade** é uma decisão de tratamento de risco; uma justificativa de não aplicabilidade é obrigatória no MVP. A inclusão também deve ter justificativa, e a geração de SoA registra pendências.
+2. **Situação concluída** no questionário exige decisão de aplicabilidade para controles. Itens aplicáveis exigem descrição da prática e pelo menos uma evidência. Requisitos e controles seguem a mesma revisão administrativa. A decisão técnica continua com o responsável.
+3. Requisito 4.1 e requisito 4.2 são guiados com consideração explícita das alterações de clima da Emenda 1:2024.
+4. Todos os modelos são **minutas**, com personalização por placeholders e espaço para decisões específicas da empresa; revisão é obrigatória.
+5. A aprovação administrativa pode registrar uma decisão do cliente, mas **não é assinatura eletrônica** e não certifica a suficiência do documento.
+6. O banco foi mantido em SQLite para execução local rápida e simples; arquitetura de produção precisa evolução de segurança e escala.
+7. O rascunho do questionário tem o mesmo vínculo de cliente e item da avaliação. Só a confirmação atualiza os dados usados pelo painel, CSV, SoA e Word. O upload vincula o arquivo imediatamente.
+8. Na minuta do toolkit, o anexo de origem identifica o campo, o estado do preenchimento e a fonte usada. Os vínculos do catálogo podem incluir no Word as respostas registradas por opção do usuário. A seleção do modelo e os dados da organização permanecem vinculados ao cliente atual.

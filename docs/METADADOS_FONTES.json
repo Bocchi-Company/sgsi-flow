@@ -1,0 +1,95 @@
+{
+  "pacote": "SGSI Flow — continuidade para Codex",
+  "app_version": "0.1.0",
+  "data_exportacao": "2026-12-08",
+  "estado": "MVP local/piloto; nao homologado para uso comercial na internet",
+  "stack_atual": [
+    "Python 3.12+",
+    "FastAPI",
+    "Jinja2",
+    "HTML/CSS/JavaScript",
+    "SQLite",
+    "python-docx",
+    "Docker Compose"
+  ],
+  "fontes": {
+    "planilha_original": "projeto/iso27001_sgsi_web/app/assets/cronograma_original.xlsx",
+    "abas_planilha": [
+      "Painel",
+      "Relatório de trabalho",
+      "Requisitos Normativos",
+      "Anexo A 27001"
+    ],
+    "toolkit_original": "projeto/iso27001_sgsi_web/app/assets/toolkit.zip",
+    "contagem_arquivos_toolkit_por_extensao": {
+      ".docx": 158,
+      ".pptx": 2,
+      ".txt": 1,
+      ".xlsx": 3
+    },
+    "catalogo_itens": "projeto/iso27001_sgsi_web/app/data/catalog.json",
+    "catalogo_documentos": "projeto/iso27001_sgsi_web/app/data/documents.json"
+  },
+  "catalogo": {
+    "total": 116,
+    "requisitos": 23,
+    "controles": 93,
+    "controles_por_grupo": {
+      "Físicos": 14,
+      "Organizacionais": 37,
+      "Pessoas": 8,
+      "Tecnológicos": 34
+    }
+  },
+  "documentos": {
+    "total_docx": 158,
+    "por_categoria": {
+      "Guias": 7,
+      "Manuais e Planos": 13,
+      "Operacionais": 5,
+      "Políticas": 39,
+      "Procedimentos": 25,
+      "Processos": 12,
+      "Registros": 57
+    }
+  },
+  "entidades_sqlite": [
+    "organizations",
+    "users",
+    "assessments",
+    "evidences",
+    "risks",
+    "generated_documents",
+    "audit_log",
+    "login_failures"
+  ],
+  "papeis": [
+    "platform",
+    "admin",
+    "editor",
+    "viewer"
+  ],
+  "formatos_evidencias": [
+    "pdf",
+    "png",
+    "jpg",
+    "jpeg",
+    "docx",
+    "xlsx",
+    "csv",
+    "txt"
+  ],
+  "limite_evidencia_mib": 12,
+  "teste_ultima_execucao": {
+    "comando": "pytest -q",
+    "resultado": "2 passed",
+    "data": "2026-12-08"
+  },
+  "avisos": [
+    "Conclusao administrativa nao comprova conformidade ISO",
+    "Documentos gerados sao minutas ate revisao humana",
+    "Aprovacao administrativa nao equivale a assinatura eletrônica",
+    "Nao publicar sem endurecimento de seguranca e privacidade",
+    "Nao redistribuir toolkit sem verificar direitos de uso"
+  ]
+}

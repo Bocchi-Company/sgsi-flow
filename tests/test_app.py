@@ -1,0 +1,328 @@
+"""End-to-end smoke tests with tenant boundaries and generated evidence."""
+import os,io,re,pytest
+import sqlite3
+from pathlib import Path
+from docx import Document
+from fastapi.testclient import TestClient
+
+@pytest.fixture(scope='module')
+def ctx(tmp_path_factory):
+    tmp=tmp_path_factory.mktemp('sgsi_tests')
+    os.environ['DATABASE_PATH']=str(tmp/'sgsi.sqlite3')
+    os.environ['STORAGE_DIR']=str(tmp/'uploads')
+    os.environ['ADMIN_EMAIL']='platform@test.local'
+    os.environ['ADMIN_PASSWORD']='platform-long-test-password-2026'
+    os.environ['SESSION_SECRET']='testing-signing-key-super-long-2026'
+    from app.main import app
+    from app import db
+    with TestClient(app) as cli:
+        yield cli,db,tmp
+
+def token(html):
+    m=re.search(r'name="csrf_field" value="([^"]+)"',html)
+    assert m,html[:600]
+    return m.group(1)
+
+def login(c,email='platform@test.local',password='platform-long-test-password-2026'):
+    t=token(c.get('/login').text)
+    return c.post('/login',data={'email':email,'password':password,'csrf_field':t},follow_redirects=False)
+
+def create_client(c,csrf,name):
+    return c.post('/clientes',data={'name':name,'sector':'Tecnologia','scope':'Processamento de dados na sede','owner':'Gestor SGSI','approver':'Diretoria','csrf_field':csrf},follow_redirects=False)
+
+def test_full_flow(ctx):
+    c,db,tmp=ctx
+    assert c.get('/painel',follow_redirects=False).status_code==303
+    assert login(c).headers['location']=='/'
+    t=token(c.get('/clientes').text)
+    assert create_client(c,t,'Cliente Alfa').headers['location']=='/painel'
+    p=c.get('/painel');assert p.status_code==200 and 'Visão geral' in p.text
+    assert 'Cliente Alfa' in p.text
+    assert 'Controles do Anexo A' in c.get('/itens/controle').text
+    assert 'Requisitos normativos' in c.get('/itens/requisito').text
+    with db.connect() as s:
+        oid=s.execute('SELECT id FROM organizations WHERE name=?',('Cliente Alfa',)).fetchone()['id']
+        assert s.execute('SELECT COUNT(*) FROM assessments WHERE org_id=?',(oid,)).fetchone()[0]==116
+        item=s.execute("SELECT id FROM assessments WHERE org_id=? AND item_kind='controle' AND item_code='A.5.1'",(oid,)).fetchone()['id']
+    detail=c.get(f'/item/{item}')
+    assert 'Políticas de segurança da informação' in detail.text
+    t=token(detail.text)
+    # Without evidence completion is not allowed for an applicable control.
+    data={'csrf_field':t,'status':'concluido','applicable':'sim','implementation':'Política aprovada','owner':'TI','applicability_reason':'Relevante para os riscos','due_date':''}
+    assert c.post(f'/item/{item}',data=data,follow_redirects=False).status_code==303
+    with db.connect() as s:
+        assert s.execute('SELECT status FROM assessments WHERE id=?',(item,)).fetchone()[0]=='nao_iniciado'
+    # Evidence upload; ensure it downloads only for the current client.
+    png=b'\x89PNG\r\n\x1a\n'+b'fake-image-evidence-content'
+    response=c.post(f'/item/{item}/evidencias',data={'csrf_field':t,'note':'Ata da direção'},files={'arquivo':('evidence.png',png,'image/png')},follow_redirects=False)
+    assert response.status_code==303
+    c.post(f'/item/{item}',data=data,follow_redirects=False)
+    with db.connect() as s:
+        assert s.execute('SELECT status FROM assessments WHERE id=?',(item,)).fetchone()[0]=='concluido'
+        evid=s.execute('SELECT id FROM evidences WHERE org_id=?',(oid,)).fetchone()['id']
+    assert c.get(f'/evidencias/{evid}/baixar').content==png
+    # Generate Word based on original policy and check tenant personalization.
+    from app.db import DOCS
+    model=next(x for x in DOCS if x['code']=='POL-01')
+    model_page=c.get('/modelos/'+model['id']);assert model_page.status_code==200
+    t=token(model_page.text)
+    fields={'csrf_field':t,'version':'1.0','classification':'Uso Interno',
+      'implementation':'A empresa utiliza aprovação da diretoria em reuniões trimestrais.'}
+    for i,ph in enumerate(model['placeholders']):
+        if ph!='[ ]':fields['field_'+str(i)]='Cliente Alfa' if 'ORGANIZA' in ph else 'Responsável SGSI'
+    res=c.post('/modelos/'+model['id']+'/gerar',data=fields,follow_redirects=False)
+    assert res.status_code==303 and res.headers['location']=='/documentos'
+    with db.connect() as s:
+        doc=s.execute('SELECT * FROM generated_documents WHERE org_id=? ORDER BY id DESC LIMIT 1',(oid,)).fetchone()
+    assert doc['title']=='Política de Segurança da Informação'
+    word=c.get('/documentos/'+str(doc['id'])+'/baixar')
+    assert word.status_code==200 and len(word.content)>10000
+    obj=Document(io.BytesIO(word.content))
+    text=' '.join(p.text for p in obj.paragraphs)
+    assert 'Cliente Alfa' in text
+    assert 'reuniões trimestrais' in text
+    assert 'ORIENTAÇÃO DE PREENCHIMENTO' not in ' '.join(cell.text for t in obj.tables for row in t.rows for cell in row.cells)
+    assert any('MINUTA |' in par.text for par in obj.paragraphs)
+    # Register manual administrative approval and confirm Word reflects it.
+    assert doc['unfilled']==0
+    approval_csrf=token(c.get('/documentos').text)
+    assert c.post(f'/documentos/{doc["id"]}/aprovar',data={'csrf_field':approval_csrf},follow_redirects=False).status_code==303
+    with db.connect() as s:
+        assert s.execute('SELECT status FROM generated_documents WHERE id=?',(doc['id'],)).fetchone()[0]=='aprovado'
+    approved=Document(io.BytesIO(c.get('/documentos/'+str(doc['id'])+'/baixar').content))
+    assert any('APROVACAO ADMINISTRATIVA REGISTRADA' in p.text for p in approved.paragraphs)
+    # SoA generated from actual tenant assessments.
+    st=token(c.get('/relatorio').text)
+    r=c.post('/exportar/soa',data={'csrf_field':st},follow_redirects=False)
+    assert r.status_code==303
+    with db.connect() as s:
+        soa=s.execute("SELECT id FROM generated_documents WHERE org_id=? AND template_id='SOA'",(oid,)).fetchone()['id']
+    word=c.get('/documentos/'+str(soa)+'/baixar')
+    assert word.status_code==200
+    soa_obj=Document(io.BytesIO(word.content))
+    content=' '.join(cell.text for t in soa_obj.tables for row in t.rows for cell in row.cells)
+    assert 'Políticas de segurança da informação' in content
+    assert c.get('/riscos').status_code==200
+    csrf_r=token(c.get('/riscos').text)
+    assert c.post('/riscos',data={'csrf_field':csrf_r,'title':'Indisponibilidade','probability':'4','impact':'5','treatment':'mitigar'},follow_redirects=False).status_code==303
+    # Cross-tenant isolation: admin switches to Beta; Alpha's evidence, item and Word must not resolve.
+    t=token(c.get('/clientes').text)
+    create_client(c,t,'Cliente Beta')
+    assert c.get(f'/item/{item}').status_code==404
+    assert c.get(f'/evidencias/{evid}/baixar').status_code==404
+    assert c.get('/documentos/'+str(doc['id'])+'/baixar').status_code==404
+    assert c.get('/documentos/'+str(soa)+'/baixar').status_code==404
+
+
+def test_permissions_and_csrf(ctx):
+    c,db,tmp=ctx
+    # Still signed in as platform admin on Beta.
+    org=c.get('/configuracoes')
+    assert org.status_code==200
+    t=token(org.text)
+    assert c.post('/configuracoes',data={'name':'Malicious','csrf_field':'invalid-csrf-token'},follow_redirects=False).status_code==403
+    r=c.post('/usuarios',data={'name':'Visualizador Demo','email':'viewer@test.local','password':'viewer-sufficient-password','role':'viewer','csrf_field':t},follow_redirects=False)
+    assert r.status_code==303
+    c.post('/logout',data={'csrf_field':t},follow_redirects=False)
+    assert login(c,'viewer@test.local','viewer-sufficient-password').status_code==303
+    assert c.get('/usuarios').status_code==403
+    assert c.get('/clientes').status_code==403
+    assert c.get('/painel').status_code==200
+    with db.connect() as s:
+        beta=s.execute("SELECT id FROM organizations WHERE name='Cliente Beta'").fetchone()['id']
+        item=s.execute("SELECT id FROM assessments WHERE org_id=? LIMIT 1",(beta,)).fetchone()['id']
+    t=token(c.get(f'/item/{item}').text)
+    r=c.post(f'/item/{item}',data={'csrf_field':t,'status':'em_andamento'},follow_redirects=False)
+    assert r.status_code==403
+
+
+def field_value(html, name):
+    match = re.search(rf'name="{name}" value="([^"]*)"', html)
+    assert match, name
+    return match.group(1)
+
+
+def test_guided_assessment(ctx):
+    _, db, _ = ctx
+    from app.main import app
+
+    with TestClient(app) as platform:
+        login(platform)
+        csrf = token(platform.get('/clientes').text)
+        create_client(platform, csrf, 'Jornada Alfa')
+        with db.connect() as conn:
+            oid = conn.execute('SELECT id FROM organizations WHERE name=?', ('Jornada Alfa',)).fetchone()['id']
+            item = conn.execute('SELECT id FROM assessments WHERE org_id=? AND item_code=?', (oid, 'A.5.1')).fetchone()['id']
+        url = f'/item/{item}'
+        for role in ('editor', 'viewer'):
+            result = platform.post('/usuarios', data={
+                'csrf_field': csrf, 'name': role.title(), 'email': f'{role}-jornada@test.local',
+                'password': f'password-for-{role}-jornada', 'role': role,
+            }, follow_redirects=False)
+            assert result.status_code == 303
+
+        platform.get(f'{url}?etapa=resposta')
+        with TestClient(app) as editor, TestClient(app) as viewer:
+            login(editor, 'editor-jornada@test.local', 'password-for-editor-jornada')
+            login(viewer, 'viewer-jornada@test.local', 'password-for-viewer-jornada')
+            form = editor.get(url).text
+            editor_csrf = token(form)
+            data = {
+                'csrf_field': editor_csrf, 'revision': field_value(form, 'revision'),
+                'assessment_updated_at': field_value(form, 'assessment_updated_at'),
+                'status': 'concluido', 'applicable': 'sim', 'owner': 'Equipe SGSI',
+                'implementation': 'Política revisada a cada trimestre e registrada em ata.',
+                'next_step': 'evidencias',
+            }
+            assert editor.post(f'{url}/rascunho', data={**data, 'csrf_field': 'invalid'}).status_code == 403
+            saved = editor.post(f'{url}/rascunho', data=data, follow_redirects=False)
+            assert saved.headers['location'] == f'{url}?etapa=evidencias'
+            stale = editor.post(f'{url}/rascunho', data={**data, 'implementation': 'Texto obsoleto'})
+            assert 'Outra alteração foi salva' in stale.text
+            assert data['implementation'] in stale.text
+            assert 'Texto obsoleto' not in stale.text
+
+            assert 'Retomar rascunho A.5.1' in editor.get('/itens/controle').text
+            assert 'Retomar rascunho A.5.1' not in viewer.get('/itens/controle').text
+            assert data['implementation'] not in viewer.get(url).text
+            viewer_csrf = token(viewer.get(url).text)
+            assert viewer.post(f'{url}/rascunho', data={**data, 'csrf_field': viewer_csrf}).status_code == 403
+            assert viewer.post(f'{url}/confirmar', data={'csrf_field': viewer_csrf, 'revision': 'x'}).status_code == 403
+
+            editor.post('/logout', data={'csrf_field': editor_csrf})
+            login(editor, 'editor-jornada@test.local', 'password-for-editor-jornada')
+            resumed = editor.get(url).text
+            assert 'Evidências deste item' in resumed and 'Rascunho salvo em' in resumed
+            review = editor.get(f'{url}?etapa=revisao').text
+            assert 'Anexe pelo menos uma evidência' in review and 'Justifique a inclusão' in review
+            response = editor.get(f'{url}?etapa=resposta').text
+            editor_csrf = token(response)
+            first_revision = field_value(response, 'revision')
+            updated = {**data, 'csrf_field': editor_csrf, 'revision': first_revision,
+                       'applicability_reason': 'A diretriz se aplica a todos os processos no escopo.'}
+            assert editor.post(f'{url}/rascunho', data=updated, follow_redirects=False).status_code == 303
+            response = editor.get(f'{url}?etapa=resposta').text
+            revision = field_value(response, 'revision')
+            assert revision != first_revision
+            confirmation = {'revision': revision, 'csrf_field': editor_csrf}
+            assert 'Anexe pelo menos uma evidência' in editor.post(f'{url}/confirmar', data=confirmation).text
+
+            invalid = editor.post(f'{url}/evidencias', data={'csrf_field': editor_csrf},
+                                  files={'arquivo': ('arquivo.pdf', b'invalid', 'application/pdf')})
+            assert 'PDF inválido' in invalid.text
+            attachment = b'Ata da revisao da politica'
+            valid = editor.post(f'{url}/evidencias', data={'csrf_field': editor_csrf, 'note': 'Ata da revisão'},
+                                files={'arquivo': ('ata.txt', attachment, 'text/plain')})
+            assert 'ata.txt' in valid.text and 'Ver SHA-256' in valid.text and 'Editor' in valid.text
+            review = editor.get(url).text
+            assert 'Revise a avaliação' in review and 'Confirmar avaliação' in review
+            assert 'A avaliação ou o rascunho mudou' in editor.post(
+                f'{url}/confirmar', data={**confirmation, 'revision': first_revision}).text
+
+            create_client(platform, csrf, 'Jornada Beta')
+            for path in (url, f'{url}?etapa=revisao', f'{url}?etapa=evidencias'):
+                assert platform.get(path).status_code == 404
+            assert platform.post(f'{url}/rascunho', data={**updated, 'csrf_field': csrf}).status_code == 404
+            assert platform.post(f'{url}/confirmar', data={**confirmation, 'csrf_field': csrf}).status_code == 404
+            assert platform.post(f'{url}/evidencias', data={'csrf_field': csrf},
+                                 files={'arquivo': ('ata.txt', attachment, 'text/plain')}).status_code == 404
+            assert 'Política revisada a cada trimestre' not in platform.get('/relatorio/exportar.csv').text
+
+            assert editor.post(f'{url}/confirmar', data={**confirmation, 'csrf_field': 'invalid'}).status_code == 403
+            assert 'Avaliação atualizada com sucesso' in editor.post(f'{url}/confirmar', data=confirmation).text
+            assert data['implementation'] in viewer.get(url).text
+            with db.connect() as conn:
+                assert conn.execute('SELECT status FROM assessments WHERE id=?', (item,)).fetchone()['status'] == 'concluido'
+                assert not conn.execute('SELECT 1 FROM assessment_drafts WHERE org_id=? AND assessment_id=?', (oid, item)).fetchone()
+                evidence = conn.execute('SELECT id FROM evidences WHERE org_id=? AND assessment_id=?', (oid, item)).fetchone()['id']
+            download = f'/evidencias/{evidence}/baixar'
+            remove = f'/evidencias/{evidence}/excluir'
+            assert viewer.get(download).content == attachment
+            assert platform.get(download).status_code == 404
+            assert platform.post(remove, data={'csrf_field': csrf}).status_code == 404
+            assert viewer.post(remove, data={'csrf_field': viewer_csrf}).status_code == 403
+            assert 'evidência substituta' in editor.post(remove, data={'csrf_field': editor_csrf}).text
+            assert editor.get(download).content == attachment
+            with db.connect() as conn:
+                assert conn.execute("SELECT 1 FROM audit_log WHERE org_id=? AND action='evidencia.baixada'", (oid,)).fetchone()
+
+
+def test_draft_migration_preserves_legacy_assessments(ctx, monkeypatch, tmp_path):
+    _, db, _ = ctx
+    monkeypatch.setattr(db, 'DB_PATH', tmp_path / 'legacy.sqlite3')
+    monkeypatch.setattr(db, 'STORAGE_PATH', tmp_path / 'uploads')
+    with db.connect() as conn:
+        conn.executescript(db.DDL)
+        oid = db.create_org(conn, 'Cliente legado', 'cliente-legado')
+        conn.execute("UPDATE assessments SET implementation='Registro pré-existente' WHERE org_id=? AND item_code='4.1'", (oid,))
+    db.init_db()
+    db.init_db()
+    with db.connect() as conn:
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 1
+        assert conn.execute("SELECT implementation FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()[0] == 'Registro pré-existente'
+        assert conn.execute('SELECT COUNT(*) FROM assessments WHERE org_id=?', (oid,)).fetchone()[0] == 116
+        assert conn.execute('SELECT COUNT(*) FROM assessment_drafts').fetchone()[0] == 0
+        item = conn.execute("SELECT id FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()['id']
+        another_org = db.create_org(conn, 'Cliente errado', 'cliente-errado')
+        with pytest.raises(sqlite3.IntegrityError):
+            conn.execute('INSERT INTO assessment_drafts VALUES (?,?,?,?,?,?)',
+                         (another_org, item, '{}', 'revision', 'legacy-date', 'current-date'))
+
+
+def test_document_provenance_uses_registered_tenant_answers(ctx):
+    _, db, _ = ctx
+    from app.main import app
+    from app.documentos import paragraphs
+
+    model = next(doc for doc in db.DOCS if doc['code'] == 'POL-01')
+    with TestClient(app) as client:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Organização do Word')
+        with db.connect() as conn:
+            oid = conn.execute("SELECT id FROM organizations WHERE name='Organização do Word'").fetchone()['id']
+            item = conn.execute("SELECT id FROM assessments WHERE org_id=? AND item_code='A.5.1'", (oid,)).fetchone()['id']
+        answer = {'csrf_field': csrf, 'status': 'em_andamento', 'applicable': 'sim',
+                  'applicability_reason': 'Controle pertinente ao escopo.', 'implementation': 'Resposta registrada no SGSI.'}
+        assert client.post(f'/item/{item}', data=answer, follow_redirects=False).status_code == 303
+        form = client.get(f'/item/{item}?etapa=resposta').text
+        assert client.post(f'/item/{item}/rascunho', data={
+            **answer, 'assessment_updated_at': field_value(form, 'assessment_updated_at'),
+            'implementation': 'Resposta confidencial ainda em rascunho.',
+        }, follow_redirects=False).status_code == 303
+        route = f'/modelos/{model["id"]}'
+        model_page = client.get(route)
+        assert 'Cadastro da organização · Nome' in model_page.text
+        field = model['placeholders'].index('[CARGO]')
+        data = {'csrf_field': csrf, 'version': '2.0', 'include_answers': 'sim', f'field_{field}': 'Cargo informado'}
+        assert client.post(route + '/gerar', data=data, follow_redirects=False).headers['location'] == '/documentos'
+        with db.connect() as conn:
+            document = conn.execute('SELECT * FROM generated_documents WHERE org_id=?', (oid,)).fetchone()
+        assert document['unfilled'] > 0
+        download = f'/documentos/{document["id"]}/baixar'
+        word = Document(io.BytesIO(client.get(download).content))
+        content = '\n'.join(paragraph.text for paragraph in paragraphs(word))
+        assert 'Organização do Word' in content and 'Cadastro da organização · Nome' in content
+        assert 'Resposta registrada no SGSI.' in content and 'Resposta confidencial ainda em rascunho.' not in content
+        assert 'Cargo informado' in content and 'Resposta informada no formulário' in content
+        assert '[DD/MM/AAAA]' in content and 'Pendente de revisão' in content
+        assert 'MINUTA |' in content
+        approval = f'/documentos/{document["id"]}/aprovar'
+        assert 'ainda possui campos não preenchidos' in client.post(approval, data={'csrf_field': csrf}).text
+        create_client(client, csrf, 'Outro Cliente Word')
+        assert client.get(download).status_code == 404
+        assert client.post(approval, data={'csrf_field': csrf}).status_code == 404
+
+
+def test_word_replacement_preserves_surrounding_runs():
+    from app.documentos import replace_runwise
+
+    paragraph = Document().add_paragraph()
+    first = paragraph.add_run('Antes [NOME')
+    first.bold = True
+    second = paragraph.add_run('] depois [CARGO]')
+    second.italic = True
+    filled = replace_runwise(paragraph, {'[NOME]': 'Equipe [CARGO]', '[CARGO]': 'TI'})
+    assert filled == {'[NOME]', '[CARGO]'}
+    assert first.text == 'Antes Equipe [CARGO]' and first.bold
+    assert second.text == ' depois TI' and second.italic

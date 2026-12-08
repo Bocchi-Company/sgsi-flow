@@ -1,0 +1,1162 @@
+[
+  {
+    "kind": "requisito",
+    "code": "4.1",
+    "title": "Entendendo a organização e seu contexto",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Quais fatores internos e externos afetam o SGSI? A mudança climática é relevante para a organização? Como isso foi avaliado?"
+  },
+  {
+    "kind": "requisito",
+    "code": "4.2",
+    "title": "Entendendo as necessidades e as expectativas das partes interessadas (ver Mudanças Climáticas).",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Quem são as partes interessadas, quais suas exigências e existem requisitos relacionados às mudanças climáticas?"
+  },
+  {
+    "kind": "requisito",
+    "code": "4.3",
+    "title": "Determinando o escopo do sistema de gestão da segurança da informação",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Quais unidades, processos, sistemas, locais e interfaces estão dentro ou fora do escopo do SGSI?"
+  },
+  {
+    "kind": "requisito",
+    "code": "4.4",
+    "title": "Sistema de gestão da segurança da informação",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Como o SGSI está estruturado, operado, monitorado e melhorado continuamente?"
+  },
+  {
+    "kind": "requisito",
+    "code": "5.1",
+    "title": "Liderança e comprometimento",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Como a alta direção demonstra compromisso e disponibiliza recursos ao SGSI?"
+  },
+  {
+    "kind": "requisito",
+    "code": "5.2",
+    "title": "Política",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "A política foi definida, aprovada pela direção, divulgada e disponibilizada?"
+  },
+  {
+    "kind": "requisito",
+    "code": "5.3",
+    "title": "Papéis, responsabilidades e autoridades organizacionais",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Quem tem autoridade para decisões e responsabilidades de segurança da informação?"
+  },
+  {
+    "kind": "requisito",
+    "code": "6.1",
+    "title": "Ações para abordar riscos e oportunidades",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Como riscos e oportunidades de segurança são identificados, avaliados e tratados?"
+  },
+  {
+    "kind": "requisito",
+    "code": "6.2",
+    "title": "Objetivos da segurança da informação e planejamento para alcançá-los",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Quais os objetivos mensuráveis de segurança, prazos, responsáveis e métricas?"
+  },
+  {
+    "kind": "requisito",
+    "code": "6.3",
+    "title": "Planejamento de mudanças",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Como são planejadas mudanças no SGSI, avaliando impactos e aprovações?"
+  },
+  {
+    "kind": "requisito",
+    "code": "7.1",
+    "title": "Recursos",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Quais recursos financeiros, humanos e tecnológicos sustentam o SGSI?"
+  },
+  {
+    "kind": "requisito",
+    "code": "7.2",
+    "title": "Competência",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Como competências são definidas, verificadas e desenvolvidas?"
+  },
+  {
+    "kind": "requisito",
+    "code": "7.3",
+    "title": "Conscientização",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Como colaboradores e terceiros são conscientizados e como isso é comprovado?"
+  },
+  {
+    "kind": "requisito",
+    "code": "7.4",
+    "title": "Comunicação",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "O que, quando, com quem e por quais canais são feitas as comunicações de segurança?"
+  },
+  {
+    "kind": "requisito",
+    "code": "7.5",
+    "title": "Informação documentada",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Como documentos do SGSI são identificados, versionados, aprovados e protegidos?"
+  },
+  {
+    "kind": "requisito",
+    "code": "8.1",
+    "title": "Planejamento e controle operacionais",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Quais processos operacionais possuem critérios, responsáveis e controle de mudanças?"
+  },
+  {
+    "kind": "requisito",
+    "code": "8.2",
+    "title": "Avaliação de riscos da segurança da informação",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Qual a metodologia de avaliação de riscos, periodicidade e resultado da última avaliação?"
+  },
+  {
+    "kind": "requisito",
+    "code": "8.3",
+    "title": "Tratamento de riscos da segurança da informação",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Quais decisões e planos de tratamento de risco foram aprovados e acompanhados?"
+  },
+  {
+    "kind": "requisito",
+    "code": "9.1",
+    "title": "Monitoramento, medição, análise e avaliação",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Quais indicadores de segurança são medidos, por quem, em que frequência e com que resultados?"
+  },
+  {
+    "kind": "requisito",
+    "code": "9.2",
+    "title": "Auditoria interna",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Qual o programa de auditorias internas, resultados, independência e ações?"
+  },
+  {
+    "kind": "requisito",
+    "code": "9.3",
+    "title": "Análise crítica pela Direção",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Como e quando a direção analisa o SGSI e documenta as decisões?"
+  },
+  {
+    "kind": "requisito",
+    "code": "10.1",
+    "title": "Melhoria contínua",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Quais iniciativas demonstram melhoria contínua do SGSI?"
+  },
+  {
+    "kind": "requisito",
+    "code": "10.2",
+    "title": "Não conformidade e ação corretiva",
+    "description": "",
+    "evidence_examples": "",
+    "justification_hint": "",
+    "group": "Requisitos 4–10",
+    "question": "Como não conformidades são registradas, tratadas e verificadas quanto à eficácia?"
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.1",
+    "title": "Políticas de segurança da informação",
+    "description": "A política de segurança da informação e as políticas específicas por tema devem ser definidas, aprovadas pela direção, publicadas, comunicadas e reconhecidas pelo pessoal pertinente e pelas partes interessadas pertinentes, e analisadas criticamente em intervalos planejados e quando ocorrerem mudanças significativas.",
+    "evidence_examples": "Existência de uma política de segurança da informação de Alto Nível. - Existência de outras políticas de segurança para tópicos específicos, conforme for aplicável à organização - Existência e aplicação de um processo de análise crítica e revisão periódica das políticas, ou revisões motivadas por mudanças importantes.",
+    "justification_hint": "Implementar políticas de segurança da informação ajuda a proteger dados sensíveis, garantir a conformidade com regulamentos, prevenir brechas de segurança e criar uma base sólida para a gestão eficaz dos riscos associados à informação.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Políticas de segurança da informação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.2",
+    "title": "Papéis e responsabilidades pela segurança da informação",
+    "description": "Papéis e responsabilidades pela segurança da informação devem ser definidos e alocados de acordo com as necessidades da organização.",
+    "evidence_examples": "Existência de um organograma destacando as funções \nassociadas à segurança da informação.- Existência de funções de liderança e times específicos \nfocados em segurança da informação (CTO; CISO; Blue Team; \nRed Team; analistas de segurança da informação; etc..)- Descrição de responsabilidades na documentação do \nsistema de gestão.- Entrevistas com o pessoal em geral para obter \nentendimento sobre se elas entendem o seu papel com \nrelação à segurança da informação.",
+    "justification_hint": "Definir papéis e responsabilidades claras para a segurança da informação assegura que todos os colaboradores entendam suas funções, promove uma gestão eficaz dos riscos e reforça a proteção dos ativos de informação.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Papéis e responsabilidades pela segurança da informação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.3",
+    "title": "Segregação de funções",
+    "description": "Funções conflitantes e áreas de responsabilidade devem ser segregadas.",
+    "evidence_examples": "Existência e uso de fluxos de trabalho particionados em \ndiversas etapas de criação, execução e aprovação\n - Existência de limites de alçada para tomada de decisões;\n - Exigência de dupla aprovação para determinadas decisões \nou ações;\n - Existência de papéis e funções não conflitantes entre si \npara uma mesma pessoa;\n - Automação de fluxos de trabalho e de processos de \ntomada de decisão com base em controle de acessos.",
+    "justification_hint": "Implementar a segregação de funções reduz o risco de erros e fraudes, garantindo que nenhuma pessoa tenha controle total sobre processos críticos, e promove a integridade e segurança das operações.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Segregação de funções” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.4",
+    "title": "Responsabilidades da direção",
+    "description": "A direção deve requerer que todo o pessoal aplique a segurança da informação de acordo com a política da segurança da informação estabelecida, com as políticas específicas por tema e com os procedimentos da organização.",
+    "evidence_examples": "Evidências de aprovação das políticas de segurança de \nalto nível por parte  da alta direção;\n - Evidências de que a Alta Direção promove internamente a \nSegurança da Informação (comunicados, eventos, etc..);\n - Evidência de que os processos de educação e treinamento \nem segurança da informação estão planejados.",
+    "justification_hint": "Atribuir responsabilidades claras à direção para a segurança da informação garante liderança eficaz, alinha estratégias de segurança com objetivos empresariais e assegura o comprometimento da alta gestão com a proteção dos dados.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Responsabilidades da direção” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.5",
+    "title": "Contato com autoridades",
+    "description": "A organização deve estabelecer e manter contato com as autoridades relevantes.",
+    "evidence_examples": "Identificação das autoridades relevantes com as quais a \nOrganização pode ou deve se comunicar a respeito de \nassuntos relacionados com a segurança da informação (por \nexemplo: na própria declaração de aplicabilidade; ou no \n“plano de comunicações” eventualmente criado para atender \nao requisito 7.4 da Norma; ou nos planos de recuperação de \ndesastres e/ou planos de continuidade de negócios; ou ainda \natravés de canais estabelecidos por autoridades como a \nANPD e o BACEN, conforme aplicável\n - Autoridades típicas podem incluir as forças policiais, corpo \nde bombeiros e outras.",
+    "justification_hint": "Estabelecer contato com autoridades assegura uma resposta rápida e coordenada a incidentes de segurança, garante conformidade regulatória e facilita a comunicação eficaz durante situações críticas e auditorias.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Contato com autoridades” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.6",
+    "title": "Contato com grupos de interesse especial",
+    "description": "A organização deve estabelecer e manter contato com grupos de interesse especial ou com outros fóruns de especialistas em segurança e associações profissionais.",
+    "evidence_examples": "Evidências de participação da organização em fóruns de \ndiscussão especializados em segurança da informação e de \nsegurança cibernética;\n - Acesso a informações divulgadas por fornecedores e \nfabricantes de software e hardware utilizados pela \nOrganização sobre novas ameaças ou novas \nvulnerabilidades;\n - Acesso a atualizações de segurança de softwares e \nhardware liberadas para tratar novas ameaças conhecidas;\n - Assinatura de serviços de notícias especializadas em \nsegurança da informação.",
+    "justification_hint": "Manter contato com grupos de interesse especial garante acesso a informações relevantes, promove colaboração em segurança da informação e fortalece a capacidade da empresa para enfrentar desafios e evoluir conforme as melhores práticas.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Contato com grupos de interesse especial” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.7",
+    "title": "Inteligência de ameaças",
+    "description": "As informações relacionadas a ameaças à segurança da informação devem ser coletadas e analisadas para produzir inteligência de ameaças.",
+    "evidence_examples": "Registros, e-mails, banco de conhecimento e outras fontes \nde informação sobre tipos de ataques, metodologias \nutilizadas pelos atacantes, recomendações de ação emitidas \npor especialistas, entre outras; \n - Planos de ação ou GMUDs implementadas para mitigação \nde ameaças identificadas;\n - Revisão do processo de gestão de riscos, conforme \naplicável, caso a ameaça seja nova e não abordada em \nriscos já mapeados pela Organização.",
+    "justification_hint": "Implementar inteligência de ameaças permite identificar e responder proativamente a riscos emergentes, fortalecer a segurança da informação e proteger a organização contra ameaças novas e evolutivas.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Inteligência de ameaças” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.8",
+    "title": "Segurança da informação no gerenciamento de projetos",
+    "description": "A segurança da informação deve ser integrada ao gerenciamento de projetos.",
+    "evidence_examples": "Especificações de requisitos de segurança em termos de \nabertura de projetos;\n - Análises críticas de riscos e ações tomadas ao longo da \nexecução dos projetos;\n - GMUDs abordando riscos de segurança da informação na \nfase de planejamento das mudanças;\n - Termos de encerramento de projetos que demonstrem que \nos riscos à segurança foram tratados ao longo do ciclo de \nvida do projeto.",
+    "justification_hint": "Integrar segurança da informação no gerenciamento de projetos assegura que os riscos são identificados e controlados, protegendo dados e sistemas enquanto se atende aos objetivos do projeto de forma segura e eficaz.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Segurança da informação no gerenciamento de projetos” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.9",
+    "title": "Inventário de informações e outros ativos associados",
+    "description": "Um inventário de informações e outros ativos associados, incluindo proprietários, deve ser desenvolvido e mantido.",
+    "evidence_examples": "Inventários do ambiente tecnológico produzido e mantido \natravés de ferramentas de inventário;\n - Inventário de ativos em nuvem (lista de VM’s, bancos de \ndados, instâncias em atividade, etc.);\n - Inventário centralizado ou descentralizado;\n - Processos usados pela Organização para manter os\n inventários atualizados;\n - Processos utilizados pela organização para manter os \nativos protegidos (controle de acesso, restrição de acesso às \ninformações, entre outras).",
+    "justification_hint": "Manter um inventário de informações e ativos assegura a gestão eficaz de recursos, facilita a proteção de dados e ajuda a identificar e mitigar riscos associados aos ativos da organização.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Inventário de informações e outros ativos associados” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.10",
+    "title": "Uso aceitável de informações e outros ativos associados",
+    "description": "Regras para o uso aceitável e procedimentos para o manuseio de informações e outros ativos associados devem ser identificados, documentados e implementados.",
+    "evidence_examples": "Existência de uma política aprovada e comunicada para \nuso aceitável de informações e outros ativos associados \n(como um documento específico, como parte de um docu\nmento mais amplo ou mesmo como um conjunto de docu\nmentos aplicados em diferentes contextos e circunstâncias, \ncomo NDA’s, termos de responsabilidade por ativos, acordos \nde confidencialidade, entre outros);\n - Conhecimento das pessoas a respeito do que pode e do \nque não pode ser feito com as informações e outros ativos \nassociados (conscientização).",
+    "justification_hint": "Estabelecer políticas de uso aceitável de informações e ativos protege contra abusos e riscos, garantindo que todos os recursos sejam utilizados de maneira segura e alinhada com os objetivos da organização.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Uso aceitável de informações e outros ativos associados” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.11",
+    "title": "Devolução de ativos",
+    "description": "O pessoal e outras partes interessadas, conforme apropriado, devem devolver todos os ativos da organização em sua posse após a mudança ou o encerramento da contratação ou acordo.",
+    "evidence_examples": "Termos de devolução de ativos assinados pelos usuários ou \ncustodiantes dos ativos;\n - Evidências físicas dos ativos devolvidos.",
+    "justification_hint": "Implementar procedimentos para a devolução de ativos garante que equipamentos e informações sejam retornados em condições seguras, minimizando riscos de perda e protegendo a integridade dos dados da organização.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Devolução de ativos” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.12",
+    "title": "Classificação das informações",
+    "description": "As informações devem ser classificadas de acordo com as necessidades de segurança da informação da organização, com base na confidencialidade, integridade, disponibilidade e requisitos das partes interessadas relevantes.",
+    "evidence_examples": "Existência, comunicação e uso de uma política ou \nprocedimento sobre classificação da informação;\n - Pode estar associado com os procedimentos usados no \nrequisito 7.5 para controle da informação documentada do \nSGSI;\n - Testar o conhecimento das pessoas sobre o entendimento \ndos diferentes graus de classificação/ sigilo e a quais\n informações cada um se aplica;\n - Buscar evidências da classificação das informações;\n - Normalmente é avaliado em conjunto com os controles \nassociados ao “controle de acesso” e “restrição de acesso às \ninformações”, “transferência de informações”, entre outros.",
+    "justification_hint": "Classificar informações assegura que dados sensíveis recebam proteção adequada, facilita o gerenciamento de acessos e previne o uso indevido, garantindo a segurança e a conformidade com as políticas de proteção de dados.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Classificação das informações” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.13",
+    "title": "Rotulagem de informações",
+    "description": "Um conjunto adequado de procedimentos para rotulagem\nde informações deve ser desenvolvido e implementado de acordo com o esquema de classificação de informações adotado pela organização.",
+    "evidence_examples": "Aplicação da rotulagem em documentos impressos e \narquivos eletrônicos;\n - Existência de ferramentas de software que gerenciam\n rótulos em arquivos eletrônicos e pastas de rede;\n - Existência do procedimento de rotulagem (normalmente \nparte integrante do procedimento de classificação das \ninformações)\n - Regras claras nos procedimentos sobre quando os rótulo \nNÃO PODEM ou NÃO DEVEM ser usados (por exemplo, em \ndocumentos públicos).",
+    "justification_hint": "Rotular informações assegura que os dados sejam tratados conforme sua classificação, facilita o controle de acesso e a proteção, e reduz o risco de manejo inadequado de informações sensíveis.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Rotulagem de informações” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.14",
+    "title": "Transferência de informações",
+    "description": "Regras, procedimentos ou acordos de transferência de informações devem ser implementados para todos os tipos de recursos de transferência dentro da organização e entre a organização e outras partes.",
+    "evidence_examples": "Existência e uso de uma política ou procedimentos \ncontendo as regras para transferência de informações, \nincluindo os tipos de informação que podem (ou não podem) \nser transferidas e os meios que podem (ou não podem) ser \nusados para isso.",
+    "justification_hint": "Controlar a transferência de informações garante que dados sensíveis sejam protegidos durante a troca, previne vazamentos e garante a integridade e a confidencialidade das informações em trânsito.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Transferência de informações” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.15",
+    "title": "Controle de acesso",
+    "description": "Regras para controlar o acesso físico e lógico às informações e a outros ativos associados devem ser estabelecidas e implementadas com base nos requisitos de segurança da informação e de negócios.",
+    "evidence_examples": "Buscar por regras, práticas e procedimentos de controle de \nacesso;\n - Evidenciar juntos aos “donos” das informações as restrições \nde acesso que eles próprios aplicam às informações sob sua \nguarda;\n - Buscar evidenciar se a organização utiliza os princípios do \ncontrole de acesso baseado por função;\n - Verificar quais são as regras para controle de acesso físico \n(por funcionários, visitantes, terceiros, etc.);\n - Buscar evidenciar as regras para uso de direitos de acesso \nprivilegiados e o uso de credenciais de \n“super-administradores”.",
+    "justification_hint": "Implementar controle de acesso garante que apenas usuários autorizados possam acessar informações sensíveis, protege contra acesso não autorizado e mantém a integridade e confidencialidade dos dados.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Controle de acesso” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.16",
+    "title": "Gestão de identidade",
+    "description": "O ciclo de vida completo das identidades deve ser gerenciado.",
+    "evidence_examples": "Evidenciar um processo e respectivas regras de gestão de \nidentidades (criação; atribuição; monitoramento; exclusão);\n - Quando uma identidade pode ser criada? Quando deve ser \neliminada? avaliar regras;\n - O ideal é uma identidade para cada pessoa ou entidade\n individual, porém às vezes podem ser necessárias algumas \nidentidades de grupo; analisar pertinência;\n - Identidades para entidades não-humanas podem ser \nnecessárias em alguns casos; evidenciar e investigar;\n - Verificar como as identidades são monitoradas e\n eliminadas quando não forem mais necessárias;",
+    "justification_hint": "Gerenciar identidades de forma eficaz assegura que apenas usuários autenticados tenham acesso a sistemas e dados, reduzindo riscos de acesso não autorizado e fortalecendo a segurança geral da informação.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Gestão de identidade” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.17",
+    "title": "Informações de autenticação",
+    "description": "A alocação e a gestão de informações de autenticação devem ser controladas por uma gestão de processo, incluindo aconselhar o pessoal sobre o manuseio adequado de informações de autenticação.",
+    "evidence_examples": "Buscar pelo processo de geração e envio de senhas aos \nusuários;\n - Buscar por evidências de que as senhas criadas são de \nconhecimento apenas do “dono” da senha, ou no máximo de \nconhecimento da pessoa que criou a senha (caso não seja \ncriada por processos automatizados);\n - Processos que forcem os usuários a alterar suas senhas\n iniciais quando do primeiro acesso a um sistema ou software;\n - Testar o conhecimento dos usuários a respeito de boas \npráticas de proteção de senhas;\n - Avaliar em conjunto com o controle A.8.5.",
+    "justification_hint": "Implementar controles rigorosos para informações de autenticação garante a proteção contra acesso não autorizado e mantém a integridade e confidencialidade dos dados sensíveis da organização.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Informações de autenticação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.18",
+    "title": "Direitos de acesso",
+    "description": "Os direitos de acesso às informações e a outros ativos associados devem ser provisionados, analisados criticamente, modificados e removidos de acordo com a política de tema específico e com as regras da organização para o controle de acesso.",
+    "evidence_examples": "Definições perfis de acesso a redes, pastas de arquivos, \narquivos, sistemas e aplicações;\n - Checar identidades X perfis de acesso;\n - Buscar por um processo estruturado de concessão inicial \nde acessos;\n - Checar direitos de acesso privilegiado (ver A.8.2);\n - Buscar por um processo estruturado de revisão periódica \ndos direitos de acesso e de ajuste dos direitos de acesso no \ncaso de mudanças nas funções dos colaboradores;\n - Buscar por um processo estruturado de revogação de \nacessos.",
+    "justification_hint": "Gerenciar direitos de acesso assegura que apenas usuários autorizados possam acessar informações críticas, protegendo a integridade e confidencialidade dos dados e prevenindo abusos e vazamentos.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Direitos de acesso” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.19",
+    "title": "Segurança da informação nas relações com fornecedores",
+    "description": "Processos e procedimentos devem ser definidos e implementados para gerenciar a segurança da informação e os riscos associados com o uso dos produtos ou serviços dos fornecedores.",
+    "evidence_examples": "Existência e uso de uma política/ procedimento de\n segurança da informação para fornecedores;\n - Uso de critérios para seleção de fornecedores com base \nem segurança da informação (por exemplo: existência de \ncertificações; questionários de segurança da informação; \nauditorias; etc.);\n - Avaliar se o nível de exigência é apropriado ao tipo de \nfornecedor;\n - Entre os tipos de fornecedores encontram-se: serviços de \nTIC, logística, infraestrutura de TIC, SaaS de qualquer natureza, \nprocessamento de folha de pagamentos, etc.;\n - Avaliar em conjunto com A.5.20; A.5.21; A.5.22; A.5.23",
+    "justification_hint": "Controlar a segurança da informação nas relações com fornecedores minimiza riscos e garante que terceiros mantenham padrões adequados de proteção de dados e conformidade.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Segurança da informação nas relações com fornecedores” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.20",
+    "title": "Abordagem da segurança da informação nos contratos de fornecedores",
+    "description": "Requisitos relevantes de segurança da informação devem ser estabelecidos e acordados com cada fornecedor, com base no tipo de relacionamento com o fornecedor.",
+    "evidence_examples": "Existência e uso de políticas ou procedimentos para gestão \nda segurança da informação em fornecedores;\n - Evidências de certificações de segurança (ISO, PCI, etc.). \naplicável ao escopo dos produtos e serviços fornecidos;\n - Existência de NDAs, contratos, termos de serviço e SLAs \nabordando requisitos de segurança da informação \napropriados, aceitos entre a Organização e seus \nfornecedores.",
+    "justification_hint": "Incluir segurança da informação nos contratos de fornecedores assegura que requisitos de proteção de dados sejam cumpridos e riscos associados sejam gerenciados adequadamente ao longo da parceria.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Abordagem da segurança da informação nos contratos de fornecedores” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.21",
+    "title": "Gestão da segurança da informação na cadeia de fornecimento de TIC",
+    "description": "Processos e procedimentos devem ser definidos e implementados para gerenciar os riscos da segurança da informação associados à cadeia de fornecimento de produtos e serviços de TIC.",
+    "evidence_examples": "Devem ser buscadas as mesmas evidências verificadas \nnos dois controles anteriores;\n - Podem ser necessárias evidências adicionais, como a\n inclusão destes nas análises de riscos de continuidade",
+    "justification_hint": "Gerenciar a segurança na cadeia de fornecimento de TIC protege dados sensíveis e garante que todos os fornecedores cumpram com os requisitos de segurança, reduzindo vulnerabilidades e riscos.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Gestão da segurança da informação na cadeia de fornecimento de TIC” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.22",
+    "title": "Monitoramento, análise crítica e gestão de mudanças dos serviços de fornecedores",
+    "description": "A organização deve monitorar, analisar criticamente, avaliar e gerenciar regularmente a mudança nas práticas da segurança da informação dos fornecedores e na prestação de serviços.",
+    "evidence_examples": "Sistemas de avaliação de fornecedores;\n - Resultados de avaliações de segurança da informação \nperiódicas em fornecedores;\n - Reuniões, troca e-mails e apresentações enviadas pelo \nfornecedor, conforme acordado;\n - Monitoramento on line do status dos produtos e serviços do \nfornecedor;\n - Demonstrações de conformidade do fornecedor \n(certificados) e de capacidades de continuidade.",
+    "justification_hint": "Monitorar e analisar criticamente os serviços de fornecedores garante a conformidade contínua e a adaptação às mudanças, mantendo a integridade e segurança das informações ao longo do tempo.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Monitoramento, análise crítica e gestão de mudanças dos serviços de fornecedores” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.23",
+    "title": "Segurança da informação para uso de serviços em nuvem",
+    "description": "Os processos de aquisição, uso, gestão e saída de serviços em nuvem devem ser estabelecidos de acordo com os requisitos da segurança da informação da organização.",
+    "evidence_examples": "Buscar por regras especificamente desenhadas para \nprovedores de serviços em nuvem;\n - Buscar por uma política de segurança para o uso de \nserviços em nuvem;\n - Buscar por certificações do provedor de serviços em \nnuvem, como ISOs 27001; 27701; 27017; 27018; 22301;\n - Buscar as garantias declaradas pelo provedor de serviços \nem nuvem (contratos; termos de serviços; SLA’s).",
+    "justification_hint": "Monitorar e analisar criticamente os serviços de fornecedores garante a conformidade contínua e a adaptação às mudanças, mantendo a integridade e segurança das informações ao longo do tempo.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Segurança da informação para uso de serviços em nuvem” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.24",
+    "title": "Planejamento e preparação da gestão de incidentes da segurança da informação",
+    "description": "A organização deve planejar e se preparar para gerenciar incidentes da segurança da informação, definindo, estabelecendo e comunicando processos, papéis e responsabilidades de gestão de incidentes da segurança da informação.",
+    "evidence_examples": "Existência de políticas ou procedimentos para gestão de \nincidentes de segurança;\n - Existência de atribuição de responsabilidade para pessoas \ne/ou equipes para lidar com eventos e incidentes de \nsegurança em suas diferentes fases de tratamento;\n - Existência de critérios para avaliar eventos de segurança \nfísica e lógica de diferentes origens;\n - Existência de canais de comunicação internos para que os \ncolaboradores possam reportar eventos de segurança (ver \ncontrole A.6.8);",
+    "justification_hint": "Planejar e preparar a gestão de incidentes garante uma resposta rápida e eficaz, minimizando o impacto de falhas de segurança e protegendo a integridade e confidencialidade das informações.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Planejamento e preparação da gestão de incidentes da segurança da informação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.25",
+    "title": "Avaliação e decisão sobre eventos da segurança da informação",
+    "description": "A organização deve avaliar os eventos da segurança da informação e decidir se categoriza como incidentes da segurança da informação.",
+    "evidence_examples": "Buscar por processos automatizados ou manuais de \nanálise de eventos de segurança;\n - Buscar pela aplicação de critérios de decisão sobre \neventos de segurança (eventos que possam afetar a \nconfidencialidade, integridade e disponibilidade das \ninformações);\n - Incluir critérios de decisão para incidentes de segurança \nfísica e lógica.",
+    "justification_hint": "Avaliar e decidir sobre eventos de segurança assegura a identificação e resposta adequada a incidentes, protegendo a integridade dos dados e prevenindo possíveis danos ou violações.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Avaliação e decisão sobre eventos da segurança da informação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.26",
+    "title": "Resposta a incidentes da segurança da informação",
+    "description": "Os incidentes da segurança da informação devem ser respondidos de acordo com os procedimentos documentados.",
+    "evidence_examples": "Registros de tratamento dos incidentes (relatórios, \nchamados, GMUDS, registros de não conformidades e ações \ncorretivas, etc.);\n - Evidências de que os tratamentos seguiram os \nprocedimentos documentados.",
+    "justification_hint": "Responder a incidentes de segurança de forma eficaz minimiza danos, restaura operações rapidamente e protege a integridade e confidencialidade dos dados da organização.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Resposta a incidentes da segurança da informação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.27",
+    "title": "Aprendizado com incidentes de segurança da informação",
+    "description": "O conhecimento adquirido com incidentes de segurança da informação deve ser usado para fortalecer e melhorar\nos controles da segurança da informação.",
+    "evidence_examples": "Relatórios  contendo as lições aprendidas \ncom os incidentes e planos de ação complementares;- Revisão do inventário de riscos para alteração de riscos \nexistentes associados aos incidentes ocorridos; ou a inclusão \nde um novo risco associado ao incidente ocorrido.",
+    "justification_hint": "Aprender com incidentes de segurança melhora continuamente os processos de proteção, prevenindo futuras ocorrências e reforçando a resiliência da organização contra ameaças e vulnerabilidades.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Aprendizado com incidentes de segurança da informação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.28",
+    "title": "Coleta de evidências",
+    "description": "A organização deve estabelecer e implementar procedimentos para identificação, coleta, aquisição e preservação de evidências relacionadas a eventos da segurança da informação.",
+    "evidence_examples": "Verificar o que os procedimentos de gestão de incidentes \ndeterminam quanto à coleta e preservação de evidências;\n - Verificar de forma amostral se de fatos as evidências de \nincidentes ocorridos estão sentido mantidas;\n - Verificar os mecanismos para proteger as evidências \ncontra alterações ou exclusões.",
+    "justification_hint": "Coletar evidências de forma adequada assegura a documentação precisa de incidentes e controles, facilitando a análise, auditoria e conformidade contínua com os requisitos de segurança da informação.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Coleta de evidências” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.29",
+    "title": "Segurança da informação durante a disrupção",
+    "description": "A organização deve planejar como manter a segurança da informação em um nível apropriado durante a disrupção.",
+    "evidence_examples": "Buscar por planos de continuidade de segurança da\n informação ou continuidade de negócios contemplando os \ncenários de risco que se caracterizem como crises;\n - Buscar por processos e planos de continuidade de \nnegócios contemplando a segurança física e lógica das\n informações.",
+    "justification_hint": "Assegurar a segurança da informação durante a disrupção mantém a proteção de dados e a continuidade dos negócios, minimizando riscos e impactos durante eventos inesperados.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Segurança da informação durante a disrupção” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.30",
+    "title": "Prontidão de TIC para continuidade de negócios",
+    "description": "A prontidão de TIC deve ser planejada, implementada, mantida e testada com base nos objetivos de continuidade de negócios e nos requisitos de continuidade da TIC.",
+    "evidence_examples": "Mesmas evidências requeridas em A.5.29 e mais o seguinte:\n - Cronogramas  de exercícios e testes de continuidade/ \nprontidão de TIC;\n - Redundâncias de instalações de processamento de dados \n(servidores, DC’s, links de dados e voz, backup de\n informações) que possam ser acionadas em uma crise\n que comprometa os recursos primários.",
+    "justification_hint": "Assegurar a prontidão de TIC para continuidade de negócios garante que sistemas críticos estejam operacionais em situações de crise, mantendo a integridade e disponibilidade das operações essenciais.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Prontidão de TIC para continuidade de negócios” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.31",
+    "title": "Requisitos legais, estatutários, regulamentares e contratuais",
+    "description": "Os requisitos legais, estatutários, regulamentares e contratuais pertinentes à segurança da informação e à abordagem da organização para atender a esses requisitos devem ser identificados, documentados e atualizados.",
+    "evidence_examples": "Listas de requisitos legais, estatutários, regulatórios e \ncontratuais monitorados pela Organização;\n - Contratos com clientes não costumam estas nessas listas; \na organização costuma lidar com cada contrato \nindividualmente;\n - Buscar por evidências que as exigências são cumpridas no \ncontexto do sistema de gestão da segurança da informação.",
+    "justification_hint": "Atender a requisitos legais e contratuais assegura conformidade e proteção de dados, evitando sanções e garantindo a integridade e legalidade das práticas de segurança da informação.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Requisitos legais, estatutários, regulamentares e contratuais” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.32",
+    "title": "Direitos de propriedade intelectual",
+    "description": "A organização deve implementar procedimentos adequados para proteger os direitos de propriedade intelectual.",
+    "evidence_examples": "Existências de cláusulas de propriedade intelectual nos \ncontratos de trabalho, contratos de prestação de serviços, \ncontratos com clientes, NDAs, termos de uso, termos de \nserviço, contratos de licenciamento, etc..\n - Buscar por evidências de que a Organização respeita a \npropriedade intelectual de terceiros (uso de software \nlicenciado, uso de acordo com as licenças, termos de uso, \nSLAs, etc.)",
+    "justification_hint": "Proteger direitos de propriedade intelectual assegura que informações e tecnologias da empresa sejam usadas de forma legal e ética, prevenindo violações e protegendo ativos valiosos.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Direitos de propriedade intelectual” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.33",
+    "title": "Proteção de registros",
+    "description": "Os registros devem ser protegidos contra perdas, destruição, falsificação, acesso não autorizado e liberação não autorizada.",
+    "evidence_examples": "Existência de práticas de preservação de registros, restrição \nde acesso aos registos, classificação dos registros (públicos, \ninternos, confidenciais);\n - Avaliar em conjunto com o requisito 7.5.3 da ISO/ IEC 27001 \ne os controles A.5.12, A.5.13, A.5.14, A.8.3, A.8.4",
+    "justification_hint": "Proteger registros garante a integridade e confidencialidade dos dados essenciais, assegurando que informações críticas sejam preservadas e acessíveis apenas para partes autorizadas.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Proteção de registros” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.34",
+    "title": "Privacidade e proteção de DP",
+    "description": "A organização deve identificar e atender aos requisitos relativos à preservação da privacidade e à proteção de DP, de acordo com as leis e os regulamentos aplicáveis e requisitos contratuais.",
+    "evidence_examples": "Existência e comunicação de uma política de proteção de \ndados pessoais;\n - Cláusulas de proteção de dados pessoais nos contratos de \ntrabalho, contratos com fornecedores e parceiros, contratos \ncom clientes;\n - Designação do DPO e publicidade de sua identidade;\n - Não é necessária uma abordagem profunda e detalhada \ndo atendimento à LGPD.",
+    "justification_hint": "Assegurar a privacidade e proteção de dados pessoais garante conformidade com regulamentações e protege informações sensíveis contra acesso não autorizado e usos inadequados.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Privacidade e proteção de DP” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.35",
+    "title": "Análise crítica independente da segurança da informação",
+    "description": "A abordagem da organização para gerenciar a segurança da informação e sua implementação, incluindo pessoas, processos e tecnologias, deve ser analisada criticamente, de forma independente, a intervalos planejados ou quando ocorrerem mudanças significativas.",
+    "evidence_examples": "Buscar pelos processos de auditoria interna do SGSI e de \nAnálise Crítica pela Direção, conforme requisitos 9.2 e 9.3 da \nISO/ IEC 27001;\n - Verificar se a auditoria interna está sendo realizada de \nforma independente (no mínimo os auditores internos não \ndevem auditar o próprio trabalho);\n - Verificar se a auditoria interna está sendo capaz de cobrir \ntodos os elementos do SGSI;\n - Verificar se as análises críticas pela Direção estão cobrindo \nos elementos exigidos em 9.3 e no controle.",
+    "justification_hint": "Análises críticas independentes da segurança da informação identificam vulnerabilidades e garantem a eficácia dos controles, promovendo melhorias contínuas e assegurando a proteção adequada dos dados.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Análise crítica independente da segurança da informação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.36",
+    "title": "Compliance com políticas, regras e normas para segurança da informação",
+    "description": "O compliance da política de segurança da informação da organização, políticas, regras e normas de temas específicos deve ser analisado criticamente a intervalos regulares.",
+    "evidence_examples": "Buscar pelas mesmas evidências sugeridas para o controle \nA.5.35.",
+    "justification_hint": "Cumprir políticas e normas de segurança assegura que práticas adequadas sejam seguidas, mitigando riscos e mantendo a integridade, confidencialidade e disponibilidade das informações.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Compliance com políticas, regras e normas para segurança da informação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.5.37",
+    "title": "Documentação dos procedimentos de operação",
+    "description": "Os procedimentos de operação dos recursos de tratamento da informação devem ser documentados e disponibilizados para o pessoal que necessite deles.",
+    "evidence_examples": "Disponibilidade e uso de políticas e procedimentos que\n implementam os controles exigidos e aplicáveis à Organi\nzação, conforme a ISO/ IEC 27001;\n - Buscar pelos procedimentos determinados pela própria\n organização como necessários para manter uma operação \neficaz em relação à segurança da informação.",
+    "justification_hint": "Documentar procedimentos de operação garante consistência e conformidade, facilita treinamentos e auditorias, e assegura a continuidade das práticas de segurança da informação.",
+    "group": "Organizacionais",
+    "question": "Como a organização aplica o controle “Documentação dos procedimentos de operação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.6.1",
+    "title": "Seleção",
+    "description": "Verificações de antecedentes de todos os candidatos a serem contratados devem ser realizadas antes de ingressarem na organização e de modo contínuo, de acordo com as leis, os regulamentos e a ética aplicáveis, e devem ser proporcionais aos requisitos do negócio, à classificação das informações a serem acessadas e aos riscos percebidos.",
+    "evidence_examples": "Verificar como funciona o processo de checagem de\n antecedentes dentro do processo de recrutamento e seleção \nda Organização;\n - Buscar se existem funções para as quais a checagem de \nantecedentes criminais é necessária, e se a Organização está \nfazendo este processo;\n - Verificar se ao menos o histórico profissional (CV e LinkedIn) \né confirmado pela organização.",
+    "justification_hint": "O processo de recrutamento e seleção é crucial para assegurar que os colaboradores atendam aos requisitos de segurança e competência, reduzindo vulnerabilidades e protegendo os ativos da informação.",
+    "group": "Pessoas",
+    "question": "Como a organização aplica o controle “Seleção” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.6.2",
+    "title": "Termos e condições de contratação",
+    "description": "Os contratos trabalhistas devem declarar as responsabilidades do pessoal e da organização para a segurança da informação.",
+    "evidence_examples": "Buscar por cláusulas de confidencialidade, proteção da \npropriedade intelectual e segurança da informação em \ncontratos de trabalho ou de prestação de serviços e as \nassinaturas/ aceites das pessoas;\n - Buscar por termos avulsos sobre estes temas, quando não \nforem cobertos nos contratos.",
+    "justification_hint": "Definir claramente termos e condições de contratação garante que os colaboradores compreendam e se comprometam com as políticas de segurança, protegendo a integridade e confidencialidade das informações da organização.",
+    "group": "Pessoas",
+    "question": "Como a organização aplica o controle “Termos e condições de contratação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.6.3",
+    "title": "Conscientização, educação e treinamento em segurança da informação",
+    "description": "O pessoal da organização e partes interessadas relevantes devem receber treinamento, educação e conscientização em segurança da informação apropriados e atualizações regulares da política de segurança da informação da organização, políticas e procedimentos específicas por tema, pertinentes para as suas funções.",
+    "evidence_examples": "Existência de um programa estruturado para educação e \ntreinamento em segurança da informação;\n - Verificar como o tema é tratado nos processos de integração;\n - Abordar as políticas da organização para uso aceitável da \ninformação e outros ativos associados com informação;\n - Verificar quais os treinamentos de segurança aplicados ao \nlongo do tempo;\n - Conversar com as pessoas de modo geral para testar o seu \ngrau de conhecimento\n - Buscar por outros meios de conscientização, como \ncampanhas de phishing, pílulas de SI, etc.",
+    "justification_hint": "Conscientização, educação e treinamento em segurança da informação são essenciais para equipar os colaboradores com o conhecimento necessário para proteger dados e mitigar riscos eficazmente.",
+    "group": "Pessoas",
+    "question": "Como a organização aplica o controle “Conscientização, educação e treinamento em segurança da informação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.6.4",
+    "title": "Processo disciplinar",
+    "description": "Um processo disciplinar deve ser formalizado e comunicado, para tomar ações contra pessoal e outras partes interessadas relevantes que tenham cometido uma violação da política da segurança da informação.",
+    "evidence_examples": "Buscar pelo processo disciplinar estabelecido pela \nOrganização;\n - Buscar por casos concretos onde tenha sido necessário \naplicar o processo disciplinar (nem sempre a Organização \nterá esses casos concretos).",
+    "justification_hint": "Estabelecer um processo disciplinar é crucial para garantir que infrações de segurança sejam tratadas de forma justa e consistente, reforçando a importância da conformidade com as políticas de segurança.",
+    "group": "Pessoas",
+    "question": "Como a organização aplica o controle “Processo disciplinar” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.6.5",
+    "title": "Responsabilidades após encerramento ou mudança da contratação",
+    "description": "As responsabilidades e funções de segurança da informação que permaneçam válidas após o encerramento ou a mudança da contratação devem ser definidas, aplicadas e comunicadas ao pessoal e a outras partes interessadas pertinentes.",
+    "evidence_examples": "Buscar as mesmas evidências de A.6.2, considerando que \nas cláusulas mencionem as obrigações pós-encerramento \nde contratos e acordos.",
+    "justification_hint": "Definir responsabilidades após encerramento ou mudança de contrato assegura a proteção contínua dos ativos de informação e a gestão adequada de dados sensíveis, mesmo após a saída do colaborador.",
+    "group": "Pessoas",
+    "question": "Como a organização aplica o controle “Responsabilidades após encerramento ou mudança da contratação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.6.6",
+    "title": "Acordos de confidencialidade ou não divulgação",
+    "description": "Acordos de confidencialidade ou não divulgação que reflitam as necessidades da organização para a proteção das informações devem ser identificados, documentados, analisados criticamente em intervalos regulares e assinados pelo pessoal e por outras partes interessadas\npertinentes.",
+    "evidence_examples": "Para funcionários e terceiros, as evidências poderão estar \nem A.6.2 e A.6.5;\n - Buscar por acordos assinados entre a Organização e seus \nclientes e fornecedores;\n - Em alguns casos, um NDA será necessário mesmo antes de \nas partes terem um compromisso entre si (por exemplo, um \npotencial fornecedor de TIC pode ter que obter informações \ntécnicas sigilosas para subsidiar a elaboração de um \nproposta para a Organização).",
+    "justification_hint": "Acordos de confidencialidade ou não divulgação são essenciais para proteger informações sensíveis, garantindo que todos os envolvidos respeitem a privacidade e a segurança dos dados da organização.",
+    "group": "Pessoas",
+    "question": "Como a organização aplica o controle “Acordos de confidencialidade ou não divulgação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.6.7",
+    "title": "Trabalho remoto",
+    "description": "Medidas de segurança devem ser implementadas quando as pessoas estiverem trabalhando remotamente para proteger as informações acessadas, tratadas ou armazenadas fora das instalações da organização.",
+    "evidence_examples": "Existência e comunicação das regras para o trabalho \nremoto;\n - Medidas de segurança tomadas sobre os dispositivos de \nendpoint de usuários, sejam eles corporativos ou BYOD;\n - Medidas de segurança tomadas do lado da Organização, \ncomo utilização de firewalls e VPNs;\n - Buscar pelas orientações dadas às pessoas sobre como \ndevem configurar seus ambientes físicos de trabalho remoto \ne como se comportar pessoalmente;\n - Entrevistar as pessoas que trabalham remotamente para \ntestar seu nível de conhecimento e práticas de segurança no \ntrabalho remoto.",
+    "justification_hint": "Definir políticas para trabalho remoto assegura a proteção adequada de dados e sistemas, garantindo que as práticas de segurança sejam mantidas, independentemente da localização dos colaboradores.",
+    "group": "Pessoas",
+    "question": "Como a organização aplica o controle “Trabalho remoto” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.6.8",
+    "title": "Relato de eventos de segurança da informação",
+    "description": "A organização deve fornecer um mecanismo para que as pessoas relatem eventos da segurança da informação observados ou suspeitos por meio de canais apropriados em tempo hábil.",
+    "evidence_examples": "Buscar pela existência e uso dos canais de comunicação \ninternos para reporte de eventos de segurança;\n - Testar o conhecimento das pessoas sobre a existência \ndesses canais de comunicação e as circunstâncias nas quais \ndevem ser usados;\n - Algumas aplicações de mercado voltadas para\n treinamento e conscientização em segurança possuem\n esta funcionalidade;\n - Desconfiar da eficácia de canais que nunca tenham sido \nusados.",
+    "justification_hint": "Estabelecer um processo de relato de eventos de segurança permite identificar, responder e corrigir rapidamente incidentes, minimizando impactos e reforçando a proteção dos ativos de informação.",
+    "group": "Pessoas",
+    "question": "Como a organização aplica o controle “Relato de eventos de segurança da informação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.1",
+    "title": "Perímetros de segurança física",
+    "description": "Perímetros de segurança devem ser definidos e usados para proteger áreas que contenham informações e outros ativos associados.",
+    "evidence_examples": "Verificar “no lado de fora” dos edifícios e instalações, quais \nas medidas de segurança de perímetro implementadas;- Testar se os controles funcionam (registros de imagens, \ntestes de alarmes, etc.);- Verificar se as medidas implementadas são suficientes para \nas necessidades da Organização, considerando os riscos de \nacesso físico não autorizado.",
+    "justification_hint": "Definir perímetros de segurança física é crucial para proteger os ativos de informação contra acessos não autorizados e ameaças físicas, garantindo a integridade e confidencialidade dos dados.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Perímetros de segurança física” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.2",
+    "title": "Entrada física",
+    "description": "As áreas seguras devem ser protegidas por controles de entrada e pontos de acesso apropriados.",
+    "evidence_examples": "Aplicação de medidas de segurança nos pontos de acesso \nfísico;\n - Buscar por: sistema de controle de acesso físico; \ncadastramento de visitantes em portarias e recepções; \nsistema de monitoramento por vídeo (CFTV); barreiras físicas \nde acesso; segregação de acessos (recepção de visitantes, \nentrada de funcionários, áreas de entrega e despacho de \nmercadorias, etc..);\n - Buscar por regras de restrição de entrada de\n equipamentos (notebooks; pen drives; celulares; entre \noutros).",
+    "justification_hint": "Controlar a entrada física é essencial para prevenir acessos não autorizados às instalações, protegendo os ativos de informação e mantendo a integridade e segurança das operações da organização.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Entrada física” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.3",
+    "title": "Segurança de escritórios, salas e instalações",
+    "description": "Segurança física para escritórios, salas e instalações deve ser projetada e implementada",
+    "evidence_examples": "Buscar por evidências de aplicação dos controles de \nacesso físico internos proporcionais aos requisitos de \nsegurança da Organização;\n - Áreas tipicamente envolvidas: segurança patrimonial; \nfacilities/ manutenção; administração; entre outras.",
+    "justification_hint": "Garantir a segurança de escritórios e instalações protege informações sensíveis de acesso não autorizado e danos, assegurando um ambiente seguro para o armazenamento e processamento de dados.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Segurança de escritórios, salas e instalações” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.4",
+    "title": "Monitoramento de segurança física",
+    "description": "As instalações devem ser monitoradas continuamente para acesso físico não autorizado",
+    "evidence_examples": "Salas de monitoramento de segurança e pessoal dedicado \na este monitoramento;\n - Armazenamento de logs de acesso físico, imagens de CFTV, \netc.;\n - Restrição de acesso aos logs e demais recursos de registro \nde acessos físicos;\n - Configurações de alertas para tentativas de acesso não \nautorizado;\n - Configurações de alarmes para condições suspeitas de \nsegurança física (por exemplo: uma porta de acesso \ncontrolado aberta por mais de um minuto).",
+    "justification_hint": "O monitoramento de segurança física é vital para detectar e responder a ameaças em tempo real, garantindo a proteção contínua dos ativos e a integridade das instalações.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Monitoramento de segurança física” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.5",
+    "title": "Proteção contra ameaças físicas e ambientais",
+    "description": "Proteção contra ameaças físicas e ambientais, como desastres naturais e outras ameaças físicas intencionais ou não intencionais à infraestrutura, deve ser projetada e\nimplementada.",
+    "evidence_examples": "Buscar por medidas de segurança física focadas na \nprevenção e combate a desastres naturais;\n - Buscar por medidas de proteção contra tentativas de \ninvasão e distúrbios sociais;\n - Buscar por medidas de proteção contra atacantes físicos \n(ação de bandidos, distúrbios sociais, etc.)\n - Essas medidas podem ou não ser necessárias, \ndependendo do tipo de organização, seu negócio, sua \nlocalização geográfica, etc.",
+    "justification_hint": "Proteger contra ameaças físicas e ambientais previne danos e perdas aos ativos de informação, garantindo a continuidade das operações e a integridade dos dados em qualquer situação adversa.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Proteção contra ameaças físicas e ambientais” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.6",
+    "title": "Trabalho em áreas seguras",
+    "description": "Medidas de segurança para trabalhar em áreas seguras devem ser projetadas e implementadas.",
+    "evidence_examples": "Questionar a existência de áreas seguras na Organização;\n - Buscar pela definição e aplicação de medidas adicionais \nde segurança para essas áreas;\n - Além do acesso físico de pessoas, buscar pela restrição de \nacesso/ porte de objetos que possam representar riscos à \nsegurança;\n - Buscar pelos meios de monitoramento do trabalho em \náreas seguras.",
+    "justification_hint": "Assegurar trabalho em áreas seguras protege informações sensíveis contra acesso não autorizado e vazamentos, garantindo um ambiente controlado e seguro para processamento e armazenamento de dados.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Trabalho em áreas seguras” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.7",
+    "title": "Mesa limpa e tela limpa",
+    "description": "Regras de mesa limpa para documentos impressos e mídia de armazenamento removível e regras de tela limpa para os recursos de tratamento das informações devem ser definidas e adequadamente aplicadas.",
+    "evidence_examples": "Uso de regras para o bloqueio automático de telas de \ndispositivos (por exemplo, política de grupo no AD);\n - Criptografia de discos de dispositivos usuários;\n - Uso de regras de bloqueio de portas USB e outras formas de \nconexão de mídias de armazenamento externa, conforme \nnecessidades da Organização;\n - Buscar por evidências físicas mesa limpa e exposição de \ndocumentos impressos;\n - Limitação de visão de informações em telas de consulta;\n - Evidenciar aplicação de regras para o desligamento \nautomático de sessões de usuário;\n - Entrevistas o pessoal sobre regras de mesa e tela limpa.",
+    "justification_hint": "Implementar políticas de mesa limpa e tela limpa evita o acesso não autorizado a informações confidenciais, reduzindo o risco de exposição de dados sensíveis e melhorando a segurança física.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Mesa limpa e tela limpa” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.8",
+    "title": "Localização e proteção de equipamentos",
+    "description": "Os equipamentos devem ser posicionados com segurança e proteção.",
+    "evidence_examples": "Avaliar as condições de instalação dos equipamentos de \ninfraestrutura de TIC, em especial: servidores, roteadores,\n firewalls, switches, storages, entre outros;\n - Outros equipamentos em locais fixos também devem ser \navaliados (desktops e computadores em linhas de produção \nindustriais, equipamentos médicos conectados à rede local \nou internet, por exemplo);\n - Verificar as condições de proteção desses equipamentos \n(salas seguras e protegidas, climatização, etc.).",
+    "justification_hint": "Localizar e proteger equipamentos adequadamente evita danos e acesso não autorizado, assegurando a integridade dos ativos de informação e a continuidade operacional da organização.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Localização e proteção de equipamentos” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.9",
+    "title": "Segurança de ativos fora das instalações da organização",
+    "description": "Os ativos fora das instalações da organização devem ser protegidos.",
+    "evidence_examples": "Regras definidas e aplicadas sobre os dispositivos da  Organização mantidos fora de maneira temporária ou permanente;\n - Orientação aos usuários para proteção de dispositivos móveis (notebooks, celulares, tablets), tanto os da organização quanto BYOD usados para a Organização;\n - Considerar qualquer equipamento que se encaixe no conceito de “computador” e “unidade de armazenamento de dados” (CPU e Storages);\n - Exemplos de outros equipamentos: Antenas; Caixas automáticos; controladores semafóricos; drones; entre outros.",
+    "justification_hint": "Garantir a segurança de ativos fora das instalações previne perda e comprometimento de dados, assegurando a proteção contínua e integridade das informações, independentemente de sua localização.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Segurança de ativos fora das instalações da organização” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.10",
+    "title": "Mídia de armazenamento",
+    "description": "As mídias de armazenamento devem ser gerenciadas por seu ciclo de vida de aquisição, uso, transporte e descarte, de acordo com o esquema de classificação e com os requisitos de manuseio da organização.",
+    "evidence_examples": "Buscar pelas práticas de destruição de segura de mídias \n(formatação, destruição física), de acordo com os \nrequisitos definidos pela organização ou outras partes\n interessadas;\n - É comum a existência de uma “política para reutilização e \ndescarte seguro de informações e mídias”;\n - Buscar registros que permitam rastrear as mídias\n reutilizadas ou descartadas (reutilização pode se dar por \ndoação a outras instituições – como escolas e\n bibliotecas – por exemplo);\n - Dar preferência à destruição física da mídia, quando do\n descarte.",
+    "justification_hint": "Gerenciar a mídia de armazenamento ao longo do ciclo de vida, desde o uso até o descarte, conforme a classificação e requisitos de manuseio, assegura a proteção e integridade dos dados.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Mídia de armazenamento” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.11",
+    "title": "Serviços de infraestrutura",
+    "description": "As instalações de tratamento de informações devem ser protegidas contra falhas de energia e outras disrupções",
+    "evidence_examples": "Processos para gerenciar e monitorar as utilidades de apoio;\n - Disponibilidades de redundâncias apropriadas, em especial para energia e climatização;\n - Atenção para as utilidades de proteção de ativos (sistemas de prevenção e combate a incêndios);\n - Verificar se as utilidades disponíveis possuem capacidade suficiente de atender a demanda em situações normais e anormais de operação;\n - Atentar para o planejamento da capacidade futura das utilidades de apoio em linha com os planos de expansão da Organização.",
+    "justification_hint": "Gerenciar serviços de infraestrutura garante a proteção e integridade dos sistemas críticos, prevenindo riscos e assegurando a continuidade das operações e a segurança dos dados da organização.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Serviços de infraestrutura” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.12",
+    "title": "Segurança do cabeamento",
+    "description": "Os cabos que transportam energia ou dados, ou que sustentam serviços de informação, devem ser protegidos contra interceptação, interferência ou danos.",
+    "evidence_examples": "Processos para gerenciar e monitorar as utilidades de apoio;\n - Disponibilidades de redundâncias apropriadas, em especial para energia e climatização;\n - Atenção para as utilidades de proteção de ativos (sistemas de prevenção e combate a incêndios);\n - Verificar se as utilidades disponíveis possuem capacidade suficiente de atender a demanda em situações normais e anormais de operação;\n - Atentar para o planejamento da capacidade futura das utilidades de apoio em linha com os planos de expansão da Organização.",
+    "justification_hint": "Garantir a segurança do cabeamento previne interrupções e acessos não autorizados, protegendo a integridade e a confidencialidade dos dados transmitidos e armazenados pela organização.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Segurança do cabeamento” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.13",
+    "title": "Manutenção de equipamentos",
+    "description": "Os equipamentos devem ser mantidos corretamente para assegurar a disponibilidade, integridade e confidencialidade da informação.",
+    "evidence_examples": "Existência e implementação de planos de manutenção preventiva;\n - Execução de manutenções corretivas;\n - Eventualmente as manutenções são substituídas pela troca rápida de equipamentos em redundância, com posterior recuperação do equipamento primário;\n - Verificar como a Organização assegura que equipes de manutenção externa cumprem os requisitos de segurança e confidencialidade.",
+    "justification_hint": "Manter a manutençaõ preventiva de equipamentos regularmente, assegura sua operação segura e confiável, prevenindo falhas e vulnerabilidades que possam comprometer a integridade e a proteção dos dados da organização.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Manutenção de equipamentos” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.7.14",
+    "title": "Descarte seguro ou reutilização de equipamentos",
+    "description": "Os itens dos equipamentos que contenham mídia de armazenamento devem ser verificados para assegurar que quaisquer dados confidenciais e software licenciado tenham sido removidos ou substituídos com segurança antes do descarte ou reutilização.",
+    "evidence_examples": "Existência e uso de procedimentos para a reutilização e o \ndescarte seguros de mídias (ver controle A.7.10);\n - Verificar se softwares previamente instalados foram \ndesinstalados antes do descarte ou reutilização (exceção: \nsistemas operacionais, que normalmente podem ser \nreutilizados;\n - Procurar por registros de doação, transferência e descarte \nde equipamentos ou mídias.",
+    "justification_hint": "Descarte seguro ou reutilização de equipamentos assegura que dados sensíveis sejam eliminados de maneira apropriada, evitando riscos de exposição e mantendo a conformidade com as políticas de segurança.",
+    "group": "Físicos",
+    "question": "Como a organização aplica o controle “Descarte seguro ou reutilização de equipamentos” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.1",
+    "title": "Dispositivos endpoint do usuário",
+    "description": "As informações armazenadas, tratadas ou acessíveis por meio de dispositivos endpoint do usuário devem ser protegidas.",
+    "evidence_examples": "Verificar quais as políticas da Organização para o uso de \ndispositivos  de endpoint;\n - Verificar as regras definidas para o uso de BYOD e se são \ncompatíveis com os riscos introduzidos pelo uso destes \ndispositivos;\n - Identificar no inventário de ativos os dispositivos de\n endpoint de usuários e checar os controles de segurança \naplicados a eles (restrição à instalação de softwares, \ncriptografia de discos, antivírus, bloqueio de portas, etc.);\n - Verificar como a organização tenta prevenir o vazamento \nde dados através dos dispositivos de endpoint (desde \nconscientização até monitoramento/ DLP, se aplicável).",
+    "justification_hint": "Gerenciar dispositivos endpoint do usuário previne acessos não autorizados e vulnerabilidades, garantindo a proteção de dados sensíveis e a conformidade com as políticas de segurança da informação.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Dispositivos endpoint do usuário” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.2",
+    "title": "Direitos de acessos privilegiados",
+    "description": "A atribuição e o uso de direitos de acessos privilegiados devem ser restritos e gerenciados",
+    "evidence_examples": "Existência e uso da política de controle de acessos, que \ninclua a abordagem aos direitos de uso privilegiado;\n - Buscar pela atribuição e controle dos direitos de acesso\n privilegiado;\n - Avaliar se são utilizadas contas compartilhadas ou\n genéricas para acesso privilegiado;\n - Incluir nessa verificação o acesso físico privilegiado - Verificar se a Organização limita a concessão de direitos de \nacesso privilegiados, mas não a ponto de criar dependência \nem relação a indivíduos;\n - Verificar o processo de revisão periódicas de acessos.",
+    "justification_hint": "Gerenciar direitos de acesso privilegiados previne abusos e acesso não autorizado, garantindo que apenas usuários autorizados possam manipular dados sensíveis e sistemas críticos, reforçando a segurança da informação.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Direitos de acessos privilegiados” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.3",
+    "title": "Restrição de acesso à informação",
+    "description": "O acesso às informações e a outros ativos associados deve ser restrito de acordo com a política específica por tema sobre controle de acesso.",
+    "evidence_examples": "Existência e comunicação da política de restrição de \nacesso a informações;\n - Verificar medidas administrativas e tecnológicas (segmentação de redes, pastas);\n - Buscar por: segregação de funções, restrição de acesso a \nredes, pastas de rede e arquivos;\n - Buscar por segmentação de redes e drives de \narmazenamento compartilhado; políticas de acesso por \ngrupos (comercial, marketing, produção, jurídico, TI, \ncompras, SI, etc.);\n - Buscar por restrições de acesso a informações impressas \n(salas de guarda de documentos, por exemplo).",
+    "justification_hint": "Restringir o acesso à informação protege dados sensíveis, garantindo que apenas usuários autorizados tenham acesso, minimizando riscos de exposição e reforçando a confidencialidade e integridade das informações.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Restrição de acesso à informação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.4",
+    "title": "Acesso ao código-fonte",
+    "description": "Os acessos de leitura e escrita ao código-fonte, ferramentas de desenvolvimento e bibliotecas de software devem ser adequadamente gerenciados.",
+    "evidence_examples": "Verificar se existe segregação de acesso ao código fonte \npor papéis (arquiteto, desenvolvedor, líder tech);\n - Verificar as limitações de acesso de acordo com os perfis \ndefinidos;\n - Verificar quem pode ter acesso integral ao código fonte e \ncomo isso é controlado;\n - Verificar como os códigos fonte são armazenados e\n controlados, incluindo versionamento, para evitar perda\n de integridade.",
+    "justification_hint": "Para proteger a propriedade intelectual do código fonte, garantir a segurança e integridade das modificações, cumprir com auditorias de segurança, mitigar riscos de acesso inadequado e melhorar a eficiência operacional dos desenvolvedores.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Acesso ao código-fonte” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.5",
+    "title": "Autenticação segura",
+    "description": "Tecnologias e procedimentos de autenticação seguros devem ser implementados, com base em restrições de acesso à informação e à política específica por tema de controle de acesso.",
+    "evidence_examples": "Buscar por regras de senhas fortes aplicadas a diferentes \nambientes, sistemas e aplicações;\n - Testar os procedimentos de login em conjunto com o \nauditado;\n - Buscar pelas formas como as senhas são armazenadas \nnas aplicações e se está sendo evitado guardar senhas em \ntexto plano;\n - Buscar por regras de alteração de senhas, validade de \nsenhas, bloqueio de login por tentativas mal sucedidas, \nencerramento de sessões após tempo de inatividade, uso de \nmúltiplos fatores de interação, proteção contra tentativas de \nataques de força bruta ou adivinhação.",
+    "justification_hint": "Implementar autenticação segura garante que apenas usuários autorizados acessem sistemas e dados, reforçando a proteção contra acessos não autorizados e mantendo a integridade da informação.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Autenticação segura” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.6",
+    "title": "Gestão de capacidade",
+    "description": "O uso dos recursos deve ser monitorado e ajustado de acordo com os requisitos atuais e esperados de capacidade.",
+    "evidence_examples": "Existência e uso de um Plano de Gestão da Capacidade;\n - Existência e uso de recursos para monitoramento do\n ambiente de tecnologia, seja on premises ou em nuvem;\n - Evidência de tomada de decisão e previsão de\n investimentos em pessoas, tecnologias e processos\n considerando os planos de expansão dos negócios;",
+    "justification_hint": "Gerenciar a capacidade assegura que os recursos de TI atendam às necessidades operacionais sem comprometer a segurança, prevenindo sobrecargas e mantendo a performance e proteção dos sistemas.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Gestão de capacidade” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.7",
+    "title": "Proteção contra malware",
+    "description": "Proteção contra malware deve ser implementada e apoiada pela conscientização adequada do usuário.",
+    "evidence_examples": "Existência e uso de software antivírus protegendo os ativos \ne o acesso à informações internas e externas;\n - Uso de aplicações para gestão de ativos tecnológicos para \nmonitorar uso de software não autorizado;\n - Avaliar este controle em conjunto com os controles de ger\nenciamento de vulnerabilidades, instalação de softwares e \nsegurança de redes.",
+    "justification_hint": "Proteger contra malware previne danos e comprometimento de dados, garantindo a integridade e segurança dos sistemas e informações da organização contra ameaças e ataques cibernéticos.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Proteção contra malware” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.8",
+    "title": "Gestão de vulnerabilidades técnicas",
+    "description": "Informações sobre vulnerabilidades técnicas dos sistemas de informação em uso devem ser obtidas; a exposição da organização a tais vulnerabilidades deve ser avaliada e medidas apropriadas devem ser tomadas",
+    "evidence_examples": "Processo usado pela Organização para gerenciar a\n instalação e manutenção de softwares, em especial \natualizações de segurança (patching);\n - Existência e uso do processo de desenvolvimento seguro\n de software (avaliar em conjunto com A.8.25 a A.8.29);\n - Uso de pentesting para avaliar aplicações, sites, redes e \nambientes em nuvem da Organização;\n - Verificar como a organização prioriza e trata as \nvulnerabilidades, assegurando que as críticas e altas seja \nresolvidas da forma mais rápida quanto for possível;\n - Realização de testes de invasão física (onde isso for\n relevante para a Organização).",
+    "justification_hint": "Gerenciar vulnerabilidades técnicas previne exploração de falhas, garantindo a segurança dos sistemas e dados, e mantendo a integridade e confiabilidade da infraestrutura tecnológica da organização.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Gestão de vulnerabilidades técnicas” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.9",
+    "title": "Gestão de configuração",
+    "description": "As configurações, incluindo configurações de segurança, de hardware, software, serviços e redes, devem ser estabelecidas, documentadas, implementadas, monitoradas e analisadas criticamente.",
+    "evidence_examples": "Inventário de ativos e listagem de configurações de\n hardware e software dentro do inventário;\n - Para software desenvolvido, identificar rastreabilidade de \nmudanças e controle de versões;\n - Atentar para configurações de ambientes de rede, \nequipamentos e aplicações de segurança, dispositivos de \nendpoint de usuários, servidores e ambientes em nuvem;\n - Verificar como as mudanças em configurações são \ngerenciadas para preservar rastreabilidade e prevenção a \nerros de configuração GMUDs).",
+    "justification_hint": "Gerenciar configurações assegura que sistemas e aplicativos operem de forma segura e consistente, prevenindo vulnerabilidades e garantindo a integridade e estabilidade da infraestrutura tecnológica.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Gestão de configuração” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.10",
+    "title": "Exclusão de informações",
+    "description": "As informações armazenadas em sistemas de informação, dispositivos ou em qualquer outra mídia de armazenamento devem ser excluídas quando não forem mais necessárias.",
+    "evidence_examples": "Buscar pelas regras definidas pela Organização para o \ndescarte de informações;\n - Cruzar informações com eventuais exigências legais de \npreservação ou descarte de (CLT, LGPD, requisitos de clientes \ne de outras partes interessadas);\n - Determinados tipos de negócios são mais sensíveis a este \ncontrole  (por exemplo, um call center gravando todos os \natendimentos prestados);\n - Buscar por scritpts de deleção automática de arquivos, \narquivos temporários, imagens, vídeos, etc.\n - Atentar para o descarte seguro das informações.",
+    "justification_hint": "Excluir informações de forma segura evita vazamentos de dados e acesso não autorizado, garantindo a proteção da confidencialidade e integridade das informações da organização.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Exclusão de informações” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.11",
+    "title": "Mascaramento de dados",
+    "description": "O mascaramento de dados deve ser usado de acordo com a política específica por tema da organização sobre o controle de acesso e outros requisitos específicos por tema relacionados e requisitos de negócios, levando em consideração a legislação aplicável.",
+    "evidence_examples": "Mascaramento de caracteres em telas de login;- Em telas de consulta em sistemas internos e de suporte a clientes, buscar pelo mascaramento de dados sensíveis (por exemplo, números de cartões de crédito, números de contas bancárias, senhas do cliente, CPF, nome completo, entre outros);- Buscar por técnicas de encriptação de dados em repouso ou em transmissão (uso de SFTP, VPNs, etc.);- No desenvolvimento de sistemas, considerar esta prática como um dos itens para desenvolvimento seguro e privacy by design.",
+    "justification_hint": "Mascarar dados protege informações sensíveis ao exibi-las em formatos não identificáveis, reduzindo riscos de exposição e acesso não autorizado enquanto mantém a funcionalidade necessária para análise e uso.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Mascaramento de dados” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.12",
+    "title": "Prevenção de vazamento de dados",
+    "description": "As medidas de prevenção de vazamento de dados devem ser aplicadas a sistemas, redes e quaisquer outros dispositivos que tratem, armazenem ou transmitam informações sensíveis.",
+    "evidence_examples": "Em conjunto com outros controles (restrição de acesso a \ninformações, proteção contra malware, conscientização em \nSI, mídias de armazenamento, etc.), verificar medidas que \npossam reduzir as chances de que informações saiam da \nempresa de forma não autorizada;- Isso inclui regras para o pessoal se manifestar sobre \nassuntos da Organização em redes sociais;- Ferramentas de DLP (Data Loss Prevention) são \nrecomendadas nos casos em que a Organização possui \nativos de informação sensíveis para ela (segredos industriais, \nprojetos de produtos, cadastros contendo dados pessoais, de \ncrédito e financeiros, etc.).",
+    "justification_hint": "Prevenir vazamentos de dados garante a proteção de informações sensíveis, evitando acesso não autorizado e danos à reputação, e assegurando conformidade com normas de segurança e privacidade.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Prevenção de vazamento de dados” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.13",
+    "title": "Backup das informações",
+    "description": "Cópias de backup de informações, software e sistemas devem ser mantidas e testadas regularmente de acordo com a política específica por tema acordada sobre backup.",
+    "evidence_examples": "Existência e uso de uma política de backup e restore;- Buscar pelo backup regular e bem sucedido das\n informações e sistemas críticos para a Organização;- A frequência de backup deve ser suficiente para que perdas \nde dados sejam minimizadas, de acordo com os requisitos \noperacionais da organização (se as operações ocorrem na \ncasa de milhares de transações por hora, por exemplo, um \nbackup diário pode ser insuficiente face aos riscos\n enfrentados);- Buscar por um programa regular de testes de restore, para \nque em um situação de incidente exista confiança de que a \nrecuperação ocorrerá sem maiores problemas.",
+    "justification_hint": "Realizar backups das informações assegura a recuperação de dados em caso de falhas ou incidentes, garantindo continuidade operacional e proteção contra perda de dados críticos.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Backup das informações” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.14",
+    "title": "Redundância dos recursos de tratamento de informações",
+    "description": "Os recursos de tratamento de informações devem ser implementados com redundância suficiente para atender aos requisitos de disponibilidade.",
+    "evidence_examples": "Buscar pelas redundâncias implementadas pela \nOrganização: nos próprios equipamentos (por exemplo, \nmáquinas com dupla fonte de energia); em ambientes \ninteiros (por exemplo, espelhamento de máquinas físicas e \nvirtuais), em facilities (por exemplo, disponibilidade de\n geradores de energia de emergência para lidar com\n interrupções de fornecimento prolongadas);- Buscar por evidências que demonstrem que as\n redundâncias existentes garantem a manutenção da\n disponibilidade de informações e sistemas de acordo com as \nexigências do negócio e das partes interessadas \n(cumprimento dos SLA de disponibilidade).",
+    "justification_hint": "Implementar redundância nos recursos de tratamento de informações garante a continuidade dos serviços e a proteção contra falhas, minimizando riscos de interrupções e perda de dados críticos.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Redundância dos recursos de tratamento de informações” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.15",
+    "title": "Log",
+    "description": "Logs que registrem atividades, exceções, falhas e outros eventos relevantes devem ser produzidos, armazenados, protegidos e analisados.",
+    "evidence_examples": "Existência de logs dos mais variados dentro da\n Organização;- Existência e uso de um processo analisar os logs – pode ser \na análise por exceções ou alertas gerados pelos sistemas de \nmonitoramento de atividades;- A análise manual de logs pode ser evidenciada, mas é \nmuito difícil de ser implementada – gerenciar pelos alertas é \no caminho mais comum;- Verificar como a Organização guarda e protege os logs, e \ncomo recupera estas informações em caso de necessidade \n(conduzir uma investigação sobre um incidente de SI, por \nexemplo).",
+    "justification_hint": "Manter logs detalhados permite monitorar atividades, detectar incidentes e auditar sistemas, garantindo a segurança, integridade e conformidade das operações e dados da organização.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Log” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.16",
+    "title": "Atividades de monitoramento",
+    "description": "As redes, sistemas e aplicações devem ser monitorados por comportamentos anômalos e por ações apropriadas, tomadas para avaliar possíveis incidentes de segurança da informação.",
+    "evidence_examples": "Buscar pelo uso de soluções de monitoramento dos\n ambientes:- Algumas aplicações populares: Wazuh; Zabbix; Grafana; \nSophos; Splunk; Kaspersky; ArcSight; Qradar; Nessus; entre \noutras;- Verificar a atribuição de responsabilidades pelo\n monitoramento de ambientes e critérios para tomada de\n decisão sobre eventos detectados;- Buscar pela automação de análises básicas do ambiente acionamento de ações de resposta a\n incidentes.",
+    "justification_hint": "Monitorar atividades assegura a detecção precoce de incidentes e vulnerabilidades, permitindo respostas rápidas e mantendo a segurança e integridade dos sistemas e dados da organização.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Atividades de monitoramento” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.17",
+    "title": "Sincronização do relógio",
+    "description": "Os relógios dos sistemas de tratamento de informações utilizados pela organização devem ser sincronizados com fontes de tempo aprovadas.",
+    "evidence_examples": "Cruzar informações de registros de horários de logs entre \ndiferentes sistemas e aplicações para confirmar o \nsincronismo de relógios;- Confirmar quais são as fontes de tempo utilizadas pela organização para sincronizar relógios.",
+    "justification_hint": "Sincronizar o relógio assegura a precisão dos registros e eventos, facilitando a auditoria, detecção de incidentes e análise forense, além de garantir a integridade dos dados temporais.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Sincronização do relógio” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.18",
+    "title": "Uso de programas utilitários privilegiados",
+    "description": "O uso de programas utilitários que possam ser capazes de substituir os controles de sistema e as aplicações deve ser restrito e rigorosamente controlado.",
+    "evidence_examples": "Buscar sobre como são controlados os usos de funções \nprivilegiadas de sistemas operacionais e aplicações;\n - Verificar os registros (logs) de utilização de aplicativos\n utilitários privilegiados (por exemplo: acesso remoto à área \nde trabalho; agentes de inventário de ativos; consoles de\n administração de antivírus; funções de atualização de \nsoftwares em sistemas operacionais; etc.\n - Verificar as restrições para que usuários comuns não sejam \ncapazes de alterar ou bypassar controles de segurança.",
+    "justification_hint": "Gerenciar o uso de programas utilitários privilegiados previne exploração indevida e garante que apenas usuários autorizados executem funções críticas, protegendo a segurança e integridade dos sistemas.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Uso de programas utilitários privilegiados” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.19",
+    "title": "Instalação de software em sistemas operacionais",
+    "description": "Procedimentos e medidas devem ser implementados para gerenciar com segurança a instalação de software em sistemas operacionais.",
+    "evidence_examples": "Buscar por regras aplicadas para a atualização de\n softwares;\n - Verificar quem são os times/ pessoas responsáveis pela\n instalação/ atualização de softwares;\n - Verificar como os softwares são validados/ testados antes \nde serem instalados;\n - Verificar como são escolhidas as janelas de tempo para\n instalação, visando causar o mínimo possível de interferência \nnos ambientes de produção;\n - Verificar como são estabelecidos planos de rollback para \nos casos em que uma instalação/ atualização for mal\n sucedida.",
+    "justification_hint": "Controlar a instalação de software em sistemas operacionais previne a introdução de vulnerabilidades e garante que apenas software autorizado e seguro seja instalado, mantendo a integridade dos sistemas.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Instalação de software em sistemas operacionais” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.20",
+    "title": "Segurança de redes",
+    "description": "Redes e dispositivos de rede devem ser protegidos, gerenciados e controlados para proteger as informações em sistemas e aplicações.",
+    "evidence_examples": "Buscar pelos mapas de topologia da redes atualizados;\n - Verificar as responsabilidades por configurar e manter os \nequipamentos de rede (firewall, roteadores, switches, bridges, \netc.);\n - Verificar quais os protocolos de comunicação utilizados nas \nredes, buscando por protocolos seguros (https, SSH, FTPS);\n - Buscar pelos acessos protegidos de administradores das \nredes;\n - Verificar se as portas desnecessárias ou não utilizadas de \ndispositivos de rede estão desabilitadas (incluindo portas de \nswitches conectadas a endpoints não utilizados).",
+    "justification_hint": "Garantir a segurança de redes protege contra acessos não autorizados e ataques, assegurando a integridade, confidencialidade e disponibilidade das comunicações e dados da organização.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Segurança de redes” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.21",
+    "title": "Segurança dos serviços de rede",
+    "description": "Mecanismos de segurança, níveis de serviço e requisitos de serviços de rede devem ser identificados, implementados e monitorados.",
+    "evidence_examples": "Buscar pelas mesmas evidências descritas no controle \nanterior, focando nos acessos aos diferentes serviços que \numa rede pode oferecer, como acessar um servidor de \narquivos, um servidor de impressão ou meios de conexão \n(como VPN e wifiI).",
+    "justification_hint": "Assegurar a segurança dos serviços de rede previne vulnerabilidades e ataques, garantindo a proteção contínua das comunicações e dados, e mantendo a integridade e disponibilidade dos serviços.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Segurança dos serviços de rede” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.22",
+    "title": "Segregação de redes",
+    "description": "Grupos de serviços de informação, usuários e sistemas de informação devem ser segregados nas redes da organização.",
+    "evidence_examples": "Buscar pelas segregações na Organização, que geralmente \nocorrem da seguinte maneira:\n - Em uma mesma rede: criação de grupos de acesso \npastas de rede por grupos (por exemplo: comercial; \nmarketing; RH; Operações);\n - Em redes diferentes: buscar por redes dedicadas a \ngrupos ou serviços críticos (por exemplo, rede do time de \ndesenvolvimento; rede para as linhas de produção; redes \npara os laboratórios; etc.);\n - Buscar pela segregação das redes wifi: quais redes \nexistam, quem pode acessá-las e o que pode ser acessado \natravés delas.",
+    "justification_hint": "Segregar redes limita o acesso entre diferentes segmentos, reduzindo riscos e impedindo a propagação de ameaças, garantindo a segurança e a integridade das informações sensíveis e sistemas críticos.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Segregação de redes” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.23",
+    "title": "Filtragem da web",
+    "description": "O acesso a sites externos deve ser gerenciado para reduzir a exposição a conteúdo malicioso.",
+    "evidence_examples": "Buscar pelas regras definidas para bloqueio de acesso a \nsites com conteúdo malicioso, incluindo aqueles identificados \nno processo de inteligência contra ameaças (ver A.5.7);\n - Testar o entendimento dos usuários sobre as regras de \nacesso à internet e sites externos;\n - Buscar pelo bloqueio de conteúdo ilícito (drogas, racismo, \npornografia, violência, pirataria, etc.);\n - Buscar pelo bloqueio de conteúdo que possa ferir as \npolíticas de uso aceitável dos ativos (correntes, download de \nmúsicas e vídeo, etc. – a não ser que sejam permitidos para \npropósitos válidos de negócios).",
+    "justification_hint": "Filtrar a web protege contra conteúdos maliciosos e acessos não autorizados, reduzindo riscos de ataques e garantindo a segurança e integridade dos dados e sistemas da organização.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Filtragem da web” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.24",
+    "title": "Uso de criptografia",
+    "description": "Regras para o uso efetivo da criptografia, incluindo o gerenciamento de chaves criptográfica devem ser definidas e implementadas.",
+    "evidence_examples": "Buscar pelas regras definidas pela Organização para o uso \nde controles criptográficos – é comum existir uma política\n específica sobre o tema  - Regras podem ser impostas por partes interessadas\n (clientes ou órgão reguladores, por exemplo);\n - Buscar por evidências de implementação dos controles \ncriptográficos nas mais diversas situações – para proteção \nde comunicações, proteção de dados em repouso, etc.",
+    "justification_hint": "Utilizar criptografia protege dados sensíveis durante armazenamento e transmissão, garantindo a confidencialidade e integridade da informação contra acesso não autorizado e ameaças cibernéticas.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Uso de criptografia” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.25",
+    "title": "Ciclo de vida de desenvolvimento seguro",
+    "description": "Regras para o desenvolvimento seguro de software e sistemas devem ser estabelecidas e aplicadas.",
+    "evidence_examples": "Avaliar este controle em conjunto com os demais de A.8.26 a A.8.32);\n - Avaliar os softwares desenvolvidos que fazem parte do escopo do sistema de gestão;\n - Requisitos de segurança da informação devem ser\n pensados desde fases iniciais do projeto (especificação de requisitos/ definição de arquitetura da solução);\n - Fases de verificação de código fonte e testes devem contemplar: revisão manual ou automatizada de código; testes de funcionalidades e de segurança;\n - Avaliar a capacitação em desenvolvimento seguro\n aplicada aos times (próprios ou terceirizados).",
+    "justification_hint": "Adotar um ciclo de vida de desenvolvimento seguro previne vulnerabilidades e garante que sistemas sejam projetados, implementados e mantidos com práticas de segurança robustas, protegendo dados e operações.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Ciclo de vida de desenvolvimento seguro” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.26",
+    "title": "Requisitos de segurança da aplicação",
+    "description": "Requisitos de segurança da informação devem ser identificados, especificados e aprovados ao desenvolver ou adquirir aplicações.",
+    "evidence_examples": "Verificar como a Organização identifica os requisitos de\n segurança das aplicações, desde as fases iniciais de um\n projeto de desenvolvimento ou de aquisição de software;\n - Verificar como os requisitos de segurança identificados são \nlevados adiante e validados nas diversas fases de um projeto \nde desenvolvimento software, até sua liberação para\n produção;\n - Para software adquiridos, verificar como a Organização\n garante que a aplicação atende aos seus requisitos de\n segurança.",
+    "justification_hint": "Definir requisitos de segurança da aplicação assegura que o software atenda a padrões de proteção, mitigando vulnerabilidades e garantindo a integridade, confidencialidade e disponibilidade dos dados.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Requisitos de segurança da aplicação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.27",
+    "title": "Princípios de arquitetura e engenharia de sistemas seguros",
+    "description": "Princípios de engenharia de sistemas seguros devem ser estabelecidos, documentados, mantidos e aplicados a qualquer atividade de desenvolvimento de sistemas.",
+    "evidence_examples": "Existência e uso de uma política/ procedimento para o \ndesenvolvimento seguro;- Aplicação destes princípios aos sistemas em \ndesenvolvimento na Organização;- Atenção especial à arquitetura de proteção de processos \nde autenticação; armazenamento de informações de \nautenticação; armazenamento de dados em trânsito e\n repouso; proteção das transações realizadas nas aplicações; \ninterfaces com APIs externas; gestão das identidades e \nacessos às aplicações; capacidade da aplicação de aceitar \nconexões e usuários simultâneos.",
+    "justification_hint": "Aplicar princípios de arquitetura e engenharia de sistemas seguros garante que as soluções sejam projetadas para proteger dados e operações desde o início, minimizando riscos e vulnerabilidades.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Princípios de arquitetura e engenharia de sistemas seguros” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.28",
+    "title": "Codificação segura",
+    "description": "Princípios de codificação segura devem ser aplicados ao desenvolvimento de software.",
+    "evidence_examples": "Buscar pelo uso das recomendações do projeto OWASP e \nOwasp Top Ten Vulnerabilities;\n - Buscar por evidências de treinamento dos times de \ndesenvolvimento em princípios e técnicas de codificação \nsegura;\n - Considerar princípios aplicáveis a diferentes tipos de \nambiente: softwares instaláveis em infra estrutura interna \n(privada); softwares para ambiente web; software para \ndispositivos móveis;\n - Atentar para o uso seguro de repositórios de código, IDEs e \ncontrole da documentação e versionamento do código-fonte.",
+    "justification_hint": "Praticar codificação segura reduz vulnerabilidades no software, garantindo que o código seja resistente a ataques e proteja dados sensíveis, assegurando a integridade e a segurança das aplicações.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Codificação segura” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.29",
+    "title": "Testes de segurança em desenvolvimento e aceitação",
+    "description": "Processos de teste de segurança devem ser definidos e implementados no ciclo de vida do desenvolvimento.",
+    "evidence_examples": "Buscar por planos de teste estabelecidos para cada novo \ndesenvolvimento, atualização ou correção de erros (bugs);\n - Buscar pela realização de revisões de código antes da \nrealização dos testes;\n - Softwares não devem ser liberados antes que tenham \ncumprido de forma bem sucedida as etapas de testes\n requeridas;\n - Verificar como são realizados os scans de vulnerabilidades \ne testes de penetração nas aplicações em desenvolvimento e \nem produção.",
+    "justification_hint": "Realizar testes de segurança durante desenvolvimento e aceitação identifica e corrige vulnerabilidades, garantindo que aplicações atendam aos padrões de segurança e protegendo dados contra ameaças e falhas.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Testes de segurança em desenvolvimento e aceitação” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.30",
+    "title": "Desenvolvimento terceirizado",
+    "description": "A organização deve dirigir, monitorar e analisar criticamente as atividades relacionadas à terceirização de desenvolvimento de sistemas.",
+    "evidence_examples": "Contratos estabelecidos entre a Organização se seus\n parceiros de desenvolvimento;\n - Registros de capacitação dos terceiros nos processos de \ndesenvolvimento seguro da Organização;\n - Testar o conhecimento das equipes terceirizadas a respeito \ndas práticas de desenvolvimento seguro;\n - Verificar como o código desenvolvido por terceiros é\n estado e aprovado nos mesmos níveis exigidos pela\n Organização.",
+    "justification_hint": "Empresa terceriza o desenvolvimento de sistemas, devido a conter equipe externa de desenvolvimento, é crucial a aplicação do controle para tratamento do risco.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Desenvolvimento terceirizado” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.31",
+    "title": "Separação dos ambientes de desenvolvimento, teste e produção",
+    "description": "Ambientes de desenvolvimento, testes e produção devem ser separados e protegidos.",
+    "evidence_examples": "Configurações válidas dos ambientes de desenvolvimento, \ntestes e produção;\n - Evidenciar que exista segregação de funções nos \nambientes (quem desenvolve não testa; quem testa e aprova \nnão implementa em produção);\n - Verificar como a Organização assegura que apenas \ncódigos aprovados são implementados;\n - Sempre que possível, uma única pessoa não deve ter\n liberdade para desenvolver, testar e colocar um software em \nprodução;\n - Os processos para liberação do software em produção \ndevem ser rigidamente controlados (ver A.8.32).",
+    "justification_hint": "Separar ambientes de desenvolvimento, teste e produção previne a contaminação de dados e sistemas, garantindo que mudanças e testes não comprometam a integridade e segurança dos ambientes produtivos.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Separação dos ambientes de desenvolvimento, teste e produção” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.32",
+    "title": "Gestão de mudanças",
+    "description": "Mudanças nos recursos de tratamento de informaçõese sistemas de informação devem estar sujeitas a procedimentos de gestão de mudanças.",
+    "evidence_examples": "Existência e uso do procedimento para gestão de \nmudanças (como um documento específico ou como \nparte do conteúdo de outro documento);\n  - Buscar por registros de GMUDs realizadas, nas diversas \nmodalidades que possam ocorrer na Organização.",
+    "justification_hint": "Gerenciar mudanças de forma rigorosa assegura que alterações no sistema sejam avaliadas e controladas, prevenindo impactos negativos na segurança e integridade dos dados e operações.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Gestão de mudanças” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.33",
+    "title": "Informações de teste",
+    "description": "Informações de teste devem ser adequadamente selecionadas, protegidas e gerenciadas.",
+    "evidence_examples": "Buscar de que forma a organização seleciona e aplica os \ndados de teste nas aplicações que pretende testar (próprias \nou de terceiros);\n  - Verificar como os dados de teste são segregados e \nmantidos de forma segura;\n  - Verificar como os dados de testes são apagados após o \nseu uso.",
+    "justification_hint": "Proteger informações de teste evita que dados sensíveis sejam expostos ou comprometidos, garantindo que o ambiente de testes não represente risco para a segurança e integridade dos dados reais.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Informações de teste” na prática? Descreva processos, periodicidade e responsáveis."
+  },
+  {
+    "kind": "controle",
+    "code": "A.8.34",
+    "title": "Proteção de sistemas de informação durante os testes de auditoria",
+    "description": "Testes de auditoria e outras atividades de garantia envolvendo a avaliação de sistemas operacionais devem ser planejados e acordados entre o testador e a gestão apropriada.",
+    "evidence_examples": "Buscar por situações em que a Organização faça testes de \nauditoria em sistemas (por exemplo, pentestings);\n - Verificar como a organização acordar com o testador as \nmelhores práticas para realizar os testes, incluindo horários, \nlargura de banda necessária, dispositivos a serem usados \nnos testes, etc.;\n - Verificar quais foram os acordos estabelecidos com o \ntestador para preservação das evidências dos testes.",
+    "justification_hint": "Os testes de auditoria/evidências são conduzidos por terceiros ou com o apoio dos usuários das áreas envolvidas nos processos auditados, sendo necessário a aplicação do controle para mapeamento do risco.",
+    "group": "Tecnológicos",
+    "question": "Como a organização aplica o controle “Proteção de sistemas de informação durante os testes de auditoria” na prática? Descreva processos, periodicidade e responsáveis."
+  }
+]
