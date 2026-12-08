@@ -1141,3 +1141,145 @@ def test_direct_evidence_reviews_validate_role_scope_and_stale_forms(ctx):
         assert 'Indique a data do treinamento.' not in client.get('/verificacao?q=7.2').text
         with db.connect() as conn:
             assert conn.execute('PRAGMA foreign_key_check').fetchall() == []
+
+
+def test_dossier_exports_confirmed_evidence_and_governance_for_active_tenant(ctx):
+    from zipfile import ZipFile
+    from app.main import app
+
+    _, db, _ = ctx
+    today = db.local_date().isoformat()
+    with TestClient(app) as client, TestClient(app) as reader:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Empresa do dossiê')
+        client.post('/usuarios', data={'csrf_field': csrf, 'name': 'Leitor do dossiê', 'role': 'viewer',
+                                       'email': 'dossie-leitor@test.local', 'password': 'senha-teste-do-dossie'})
+        with db.connect() as conn:
+            oid = conn.execute('SELECT id FROM organizations WHERE name=?', ('Empresa do dossiê',)).fetchone()[0]
+            items = dict(conn.execute('SELECT item_code,id FROM assessments WHERE org_id=?', (oid,)))
+
+        for code, name, payload, status in (
+            ('5.2', 'politica-aceita.txt', b'Politica aceita.', 'aceita'),
+            ('7.2', 'registro-pendente.txt', b'Registro incompleto.', 'complementar'),
+            ('7.3', 'registro-sem-parecer.txt', b'Sem parecer.', ''),
+        ):
+            item_id = items[code]
+            client.post(f'/item/{item_id}/evidencias', data={'csrf_field': csrf},
+                        files={'arquivo': (name, payload)})
+            if status:
+                with db.connect() as conn:
+                    evidence_id = conn.execute('SELECT id FROM evidences WHERE org_id=? AND assessment_id=?',
+                                               (oid, item_id)).fetchone()[0]
+                client.post(f'/item/{item_id}/evidencias/anexo/{evidence_id}/revisar', data={
+                    'csrf_field': csrf, 'status': status, 'previous_review_id': 0, 'note': 'Parecer do requisito.',
+                })
+                if status == 'aceita':
+                    accepted_id = evidence_id
+
+        client.post('/inventario', data={'csrf_field': csrf, 'title': 'Registro de auditoria', 'category': 'Relatório'},
+                    files={'arquivo': ('relatorio.txt', b'Relatorio privado.')})
+        with db.connect() as conn:
+            report = conn.execute('SELECT id FROM inventory_versions WHERE org_id=?', (oid,)).fetchone()[0]
+        audit = client.post('/auditorias/salvar', data={
+            'csrf_field': csrf, 'title': 'Auditoria de acesso', 'scope': 'Acessos da sede',
+            'criteria': 'Política vigente', 'auditor': 'Equipe auditora', 'scheduled_on': today,
+            'status': 'concluida', 'result': 'Amostras de acesso conferidas.', 'report_version_id': report,
+        }, follow_redirects=False).headers['location']
+        finding = client.post(audit + '/achados', data={
+            'csrf_field': csrf, 'title': 'Registro de revogação faltante', 'kind': 'nao_conformidade',
+            'description': 'Faltou registrar a revogação de um acesso.', 'assessment_id': items['A.5.1'],
+        }, follow_redirects=False).headers['location']
+        client.post('/auditorias/acoes/salvar', data={
+            'csrf_field': csrf, 'finding_id': finding.rsplit('-', 1)[1], 'owner': 'Segurança',
+            'description': 'Formalizar revogação de acessos.', 'status': 'aberta', 'due_date': today,
+        })
+        client.post('/auditorias/direcao/salvar', data={
+            'csrf_field': csrf, 'title': 'Reunião de análise crítica', 'held_on': today,
+            'participants': 'Direção', 'conclusions': 'Reavaliar indicadores trimestralmente.',
+            'audit_id': audit.rsplit('/', 1)[1], 'minutes_version_id': report,
+        })
+
+        url = '/relatorio/dossie'
+        assert 'Baixar dossiê' in client.get('/relatorio').text
+        assert client.post(url, data={'csrf_field': 'inválido'}).status_code == 403
+        login(reader, 'dossie-leitor@test.local', 'senha-teste-do-dossie')
+        reader_report = reader.get('/relatorio')
+        assert 'Baixar dossiê' not in reader_report.text
+        assert reader.post(url, data={'csrf_field': token(reader_report.text)}).status_code == 403
+
+        result = client.post(url, data={'csrf_field': csrf})
+        assert result.status_code == 200 and result.headers['content-type'] == 'application/zip'
+        assert result.headers['cache-control'] == 'no-store'
+        with ZipFile(io.BytesIO(result.content)) as bundle:
+            index = bundle.read('indice.html').decode()
+            for title in ('Empresa do dossiê', 'politica-aceita.txt', 'Auditoria de acesso',
+                          'Registro de revogação faltante', 'Formalizar revogação de acessos.',
+                          'Reavaliar indicadores trimestralmente.'):
+                assert title in index
+            assert 'registro-pendente.txt' not in index and 'registro-sem-parecer.txt' not in index
+            assert bundle.read(f'arquivos/anexo-{accepted_id}.txt') == b'Politica aceita.'
+            assert bundle.read(f'arquivos/versao-{report}.txt') == b'Relatorio privado.'
+            assert len(bundle.namelist()) == 4
+            soa = Document(io.BytesIO(bundle.read('soa.docx')))
+            assert sum(len(table.rows)-1 for table in soa.tables) == 93
+        with db.connect() as conn:
+            assert conn.execute("SELECT COUNT(*) FROM audit_log WHERE org_id=? AND action='dossie.exportado'", (oid,)).fetchone()[0] == 1
+        create_client(client, csrf, 'Outra empresa do dossiê')
+        separated = client.post(url, data={'csrf_field': csrf})
+        with ZipFile(io.BytesIO(separated.content)) as bundle:
+            assert set(bundle.namelist()) == {'indice.html', 'soa.docx'}
+            assert 'Empresa do dossiê' not in bundle.read('indice.html').decode()
+
+
+def test_backup_restores_an_empty_volume_and_rejects_invalid_archives(ctx, monkeypatch, tmp_path):
+    from hashlib import sha256
+    from zipfile import ZipFile
+    from app import backup
+
+    _, db, _ = ctx
+    source = tmp_path / 'source'
+    target = tmp_path / 'target'
+    source.mkdir()
+    target.mkdir()
+    monkeypatch.setattr(db, 'DB_PATH', source / 'sgsi.sqlite3')
+    monkeypatch.setattr(db, 'STORAGE_PATH', source / 'uploads')
+    db.init_db()
+    payload = b'Evidencia da instalacao de teste.'
+    with db.connect() as conn:
+        oid = db.create_org(conn, 'Empresa restaurada', 'empresa-restaurada')
+        item = conn.execute('SELECT id FROM assessments WHERE org_id=? LIMIT 1', (oid,)).fetchone()[0]
+        conn.execute('''INSERT INTO evidences (org_id,assessment_id,original_name,storage_name,mime,file_size,sha256,created_at)
+                        VALUES (?,?,?,?,?,?,?,?)''',
+                     (oid, item, 'evidencia.txt', 'teste.txt', 'text/plain', len(payload),
+                      sha256(payload).hexdigest(), db.timestamp()))
+    relative = Path(f'org-{oid}/evidence/teste.txt')
+    stored = db.STORAGE_PATH / relative
+    stored.parent.mkdir(parents=True)
+    stored.write_bytes(payload)
+    data = io.BytesIO()
+    backup.create(data)
+    contents = data.getvalue()
+
+    traversal = io.BytesIO(contents)
+    with ZipFile(traversal, 'a') as archive:
+        archive.writestr('../escape.txt', b'Arquivo fora do volume.')
+    corrupt = io.BytesIO()
+    with ZipFile(io.BytesIO(contents)) as valid, ZipFile(corrupt, 'w') as archive:
+        for name in valid.namelist():
+            archive.writestr(name, b'Arquivo modificado' if name.endswith('teste.txt') else valid.read(name))
+
+    monkeypatch.setattr(db, 'DB_PATH', target / 'sgsi.sqlite3')
+    monkeypatch.setattr(db, 'STORAGE_PATH', target / 'uploads')
+    with pytest.raises(ValueError, match='caminho ou tipo'):
+        backup.restore(io.BytesIO(traversal.getvalue()))
+    with pytest.raises(ValueError, match='Falha na verificação'):
+        backup.restore(io.BytesIO(corrupt.getvalue()))
+    assert list(target.iterdir()) == []
+    backup.restore(io.BytesIO(contents))
+    with pytest.raises(ValueError, match='volume já contém dados'):
+        backup.restore(io.BytesIO(contents))
+    assert (db.STORAGE_PATH / relative).read_bytes() == payload
+    with db.connect() as conn:
+        assert conn.execute('SELECT name FROM organizations WHERE id=?', (oid,)).fetchone()[0] == 'Empresa restaurada'
+        assert conn.execute('PRAGMA foreign_key_check').fetchall() == []

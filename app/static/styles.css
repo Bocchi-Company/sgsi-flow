@@ -364,3 +364,8 @@ tr[id^="risco-"]:target { background: #edf2ff; }
 .evidence-review-history ul { list-style: none; padding: 0 12px 10px; margin: 0; }
 .evidence-review-history li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .evidence-review-history a { display: block; white-space: normal; }
+
+.dossier-panel { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 20px; padding: 16px 20px; margin-bottom: 18px; }
+.dossier-panel > div { flex: 1 1 325px; }
+.dossier-panel h2 { margin: 0 0 3px; font-size: 17px; }
+.dossier-panel p { margin: 0; color: #405372; }

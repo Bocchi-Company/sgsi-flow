@@ -11,6 +11,7 @@
 - Guia de implementação com próximo passo sugerido, informações a reunir, exemplos de evidências e modelos relacionados.
 - Lista de verificação dos 23 requisitos com registros existentes, pendências, exemplos e links para resolver cada ponto.
 - Pareceres por evidência em cada requisito ou controle, com histórico, autor, orientação para complemento e vínculo à cópia revisada.
+- Dossiê de auditoria em ZIP para administradores, com SoA, evidências aceitas e registros de auditoria, direção e ações.
 - Fila de pendências com responsáveis e prazos, busca por código ou contexto e links diretos para a avaliação, o documento ou o risco.
 - Programa de auditoria interna, achados e ações corretivas, análises da direção e acompanhamento de suas decisões.
 - Inventário privado de documentos existentes, com versão, responsável, próxima revisão e vínculos reutilizáveis como evidência.
@@ -108,6 +109,8 @@ Documentos com histórico de versões, revisões ou uso em avaliações são arq
 6. Revisa campos pendentes e o conteúdo efetivo, emite nova versão caso necessário e registra a aprovação (não substitui assinatura formal).
 7. Exporta a SoA e o relatório CSV para acompanhamento e auditoria.
 
+Em **Relatórios & SoA**, um administrador pode clicar em **Baixar dossiê**. Extraia o ZIP e abra `indice.html`. A exportação inclui a minuta da SoA com as decisões vigentes, as evidências atuais com parecer **Aceita**, as auditorias, os achados, as análises da direção e as ações corretivas e de acompanhamento. Os anexos associados diretamente a esses registros, como a ata e o relatório, aparecem junto ao registro correspondente na cópia selecionada. O dossiê reúne os dados do cliente ativo e pode ser aberto offline.
+
 ## Estrutura de projeto
 
 ```
@@ -126,6 +129,36 @@ app/assets/cronograma_original.xlsx Planilha de referência original
 
 Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. A migração 3 inicia o histórico com a cópia armazenada de cada documento. A migração 4 adiciona os registros de auditoria e direção. A migração 5 adiciona os pareceres de evidências. As avaliações, evidências e versões existentes são preservadas e os arquivos sem parecer aparecem como **Aguardando revisão**. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`.
 
+## Backup e restauração no Docker
+
+Execute na pasta do projeto em Linux, com o Compose e a imagem da versão atual já construída. O backup reúne o banco SQLite e os arquivos privados **de todos os clientes da instalação**. Guarde o ZIP e uma cópia do `.env` em local protegido, com acesso restrito. O arquivo `.env` é guardado separadamente do ZIP.
+
+Para manter os arquivos e o banco no mesmo ponto do tempo, pare o serviço enquanto cria a cópia. Use um nome novo a cada execução.
+
+```bash
+docker compose stop web
+./scripts/backup_docker.sh criar "$HOME/sgsi-$(date +%F-%H%M).sgsi.zip"
+docker compose up -d --wait
+```
+
+Para conferir um backup, informe o nome do arquivo criado. A verificação confere os hashes, a integridade do SQLite e a presença dos anexos referenciados. Pode ser feita com o serviço em funcionamento.
+
+```bash
+./scripts/backup_docker.sh verificar "$HOME/sgsi-AAAA-MM-DD-HHMM.sgsi.zip"
+```
+
+Para recuperar a instalação ou testar a cópia, use um novo nome de projeto Compose e uma porta livre. Faça isso em um novo terminal, com o `.env` original disponível. Mantenha o serviço de recuperação parado até concluir a restauração. A rotina exige um volume vazio.
+
+```bash
+export COMPOSE_PROJECT_NAME=sgsi-recuperacao
+export APP_PORT=8010
+docker compose build web
+./scripts/backup_docker.sh restaurar "$HOME/sgsi-AAAA-MM-DD-HHMM.sgsi.zip"
+docker compose up -d --wait
+```
+
+Abra **http://localhost:8010** com uma conta existente no backup. Confira o cliente, o histórico e o download de uma evidência antes de usar a instalação recuperada. Execute o backup e o teste de restauração de acordo com a frequência definida pela organização.
+
 ## Testes
 
 Requer `pytest` e `httpx` no ambiente de testes: `pip install pytest httpx`. Execute `pytest -q` na raiz do projeto. Os testes usam armazenamento temporário, sem alterar o banco de produção.
@@ -135,7 +168,7 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 ## Limitações e medidas necessárias para uso em produção
 
 - **Revisão independente de segurança e privacidade** antes da hospedagem na internet. Usar HTTPS com proxy confiável; configurar `COOKIE_SECURE=true`, autenticação mais forte (MFA/SSO), rotação de chaves, políticas de sessão, proteção por IP/WAF e monitoramento.
-- SQLite e armazenamento local são adequados ao piloto **em uma única instância**. Para operação comercial em escala, migrar para PostgreSQL com isolamento reforçado (RLS), armazenamento criptografado privado e backup/restauração testados.
+- SQLite e armazenamento local são adequados ao piloto **em uma única instância**. A rotina de backup neste README atende a essa configuração. Para operação comercial em escala, migrar para PostgreSQL com isolamento reforçado (RLS), armazenamento criptografado privado e validar a estratégia de recuperação dessa infraestrutura.
 - Evidências podem conter dados pessoais ou sigilosos. Definir base legal, retenção, descarte, permissões, criptografia em repouso, antivírus e trilha de acesso alinhados à LGPD. **O MVP não inclui antivírus**, assinatura digital, fluxo de revisão em múltiplas etapas, MFA, backups automáticos nem interpretação automática do conteúdo probatório.
 - A pontuação de riscos é um exemplo de matriz 5×5, **não** substitui a definição e aprovação da metodologia de riscos da empresa. Ainda não há risco residual, inventário integrado de ativos, aceite formal e teste de eficácia automatizado.
 - A biblioteca traz documentos do usuário. Verifique os direitos de uso e revisão dos modelos; não os redistribua publicamente sem a autorização do titular.
@@ -147,4 +180,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.9.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.10.0** · [Changelog e prioridades](CHANGELOG.md)

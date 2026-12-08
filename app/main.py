@@ -4,13 +4,15 @@ from collections import Counter
 from contextlib import asynccontextmanager
 from datetime import date,datetime,timezone,timedelta
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import quote, urlencode
 from fastapi import FastAPI,Request,Form,UploadFile,File,Depends,HTTPException
 from fastapi.responses import RedirectResponse,FileResponse,HTMLResponse,StreamingResponse,JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
-from . import db, governanca, inventario, pendencias, revisao_evidencias, verificacao
+from starlette.background import BackgroundTask
+from . import db, dossie, governanca, inventario, pendencias, revisao_evidencias, verificacao
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -21,7 +23,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.9.0'
+VERSION = '0.10.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 
 @asynccontextmanager
@@ -63,7 +65,7 @@ def csrf_token(req):
 
 def csrf(req,given):
     token=req.session.get('csrf','')
-    if not token or not hmac.compare_digest(token,str(given or '')):
+    if not token or not hmac.compare_digest(token.encode(), str(given or '').encode()):
         raise HTTPException(status_code=403,detail='Formulário expirado. Atualize a página e tente novamente.')
 
 def logged(req):
@@ -1055,16 +1057,24 @@ def approve_doc(req:Request,doc_id:int,csrf_field:str=Form(...)):
     flash(req,'Aprovação administrativa registrada (não equivale a assinatura digital).','success')
     return redirect('/documentos')
 
+def soa_controls(c, oid):
+    rows = [enrich(dict(r)) for r in c.execute('''
+        SELECT a.*,(SELECT COUNT(*) FROM assessment_evidence e
+                    WHERE e.org_id=a.org_id AND e.assessment_id=a.id) evidence_count
+        FROM assessments a WHERE a.org_id=? AND a.item_kind='controle' ORDER BY a.id
+    ''', (oid,))]
+    for r in rows:
+        r['applicable_label']=APPLICABLE.get(r['applicable'],'-')
+        r['status_label']=STATUSES.get(r['status'],'-')
+    return rows
+
+
 @app.post('/exportar/soa')
 def export_soa(req:Request,csrf_field:str=Form(...)):
     u=must_login(req);must_write(u);oid=must_org(req,u);csrf(req,csrf_field)
     org=org_row(oid)
     with db.connect() as c:
-        rows=[enrich(dict(r)) for r in c.execute('''SELECT a.*,(SELECT COUNT(*) FROM assessment_evidence e WHERE e.org_id=a.org_id AND e.assessment_id=a.id) evidence_count
-            FROM assessments a WHERE a.org_id=? AND a.item_kind='controle' ORDER BY a.id''',(oid,)).fetchall()]
-    for r in rows:
-        r['applicable_label']=APPLICABLE.get(r['applicable'],'-')
-        r['status_label']=STATUSES.get(r['status'],'-')
+        rows = soa_controls(c, oid)
     count=sum(r['applicable']=='a_definir' or not r['applicability_reason'].strip() for r in rows)
     dest=db.STORAGE_PATH/f'org-{oid}'/'documents'
     dest.mkdir(parents=True,exist_ok=True)
@@ -1416,6 +1426,35 @@ def report(req:Request):
     missing_evidence=[r for r in records if r['status']!='nao_iniciado' and r['evidence_count']==0 and r['applicable']!='nao']
     soa_pending = [r for r in records if applicability_task(r)]
     return page(req,'report.html',u,nav='relatorio',metrics=metrics,pending=pending[:18],no_evidence=missing_evidence[:18],soa_pending=soa_pending[:18],pending_n=len(pending),missing_n=len(missing_evidence),soa_pending_n=len(soa_pending))
+
+
+@app.post('/relatorio/dossie')
+def export_dossier(req: Request, csrf_field: str = Form(...)):
+    u = must_login(req)
+    must_admin(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    with db.connect() as c:
+        c.execute('BEGIN')
+        org = c.execute('SELECT * FROM organizations WHERE id=?', (oid,)).fetchone()
+        controls = soa_controls(c, oid)
+        records = dossie.collect(c, oid)
+    scratch = TemporaryDirectory(prefix='sgsi-dossie-')
+    try:
+        package = dossie.build(Path(scratch.name), org, controls, records, views.env.get_template('dossier_index.html'))
+        with db.connect() as c:
+            db.audit(c, oid, u['id'], 'dossie.exportado', 'dossie:auditoria', str(len(records['evidence'])))
+        return FileResponse(package, media_type='application/zip', filename=f"dossie-{org['slug']}-{db.local_date()}.zip",
+                            background=BackgroundTask(scratch.cleanup))
+    except (OSError, ValueError) as error:
+        scratch.cleanup()
+        message = str(error) if isinstance(error, ValueError) else 'Não foi possível gerar o dossiê. Confira o armazenamento e tente novamente.'
+        flash(req, message, 'error')
+        return redirect('/relatorio')
+    except BaseException:
+        scratch.cleanup()
+        raise
+
 
 @app.get('/relatorio/exportar.csv')
 def report_csv(req:Request):

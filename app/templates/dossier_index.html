@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Dossiê de auditoria · {{ org.name }}</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #17243b; background: #f4f6fa; }
+    body { max-width: 62rem; margin: auto; padding: 1.25rem; }
+    h1, h2, h3, h4 { line-height: 1.25; }
+    h1 { margin-bottom: .35rem; }
+    p, dd { line-height: 1.55; overflow-wrap: anywhere; }
+    nav { display: flex; gap: .75rem 1.25rem; flex-wrap: wrap; margin: 1.4rem 0; }
+    a { color: #214aa0; }
+    section { margin-bottom: 1rem; padding: 1rem 1.25rem; border: 1px solid #dbe2ed; border-radius: .65rem; background: white; }
+    section > h2 { margin-top: 0; }
+    article + article { border-top: 1px solid #dbe2ed; padding-top: .75rem; }
+    article p, dl { margin: .4rem 0; }
+    dt { font-weight: 650; margin-top: .55rem; }
+    dd { margin: 0; white-space: pre-wrap; }
+    li { margin-bottom: .65rem; }
+    .detail { padding-left: 1rem; border-left: 2px solid #a7b9db; margin: 1rem 0; }
+    .help { color: #3b4e6d; }
+    @media print { :root, section { background: white; } nav { display: none; } }
+  </style>
+</head>
+<body>
+{% macro file_link(version_id) %}
+  {% if version_id %}{% set file = versions[version_id] %}
+  <p><a href="{{ file.entry }}">{{ file.title }}</a></p>{% endif %}
+{% endmacro %}
+{% macro action_list(actions) %}
+  {% for action in actions %}
+  <div class="detail">
+    <h4>{{ action_status[action.status] }} · {{ action.description }}</h4>
+    <dl>
+      <dt>Responsável e prazo</dt><dd>{{ action.owner or 'Sem responsável' }} · {{ action.due_date|date_br if action.due_date else 'Sem prazo' }}</dd>
+      {% if action.cause %}<dt>Causa</dt><dd>{{ action.cause }}</dd>{% endif %}
+      {% if action.correction %}<dt>Correção imediata</dt><dd>{{ action.correction }}</dd>{% endif %}
+      {% if action.verification %}<dt>Resultado da verificação</dt><dd>{{ action.verification }}</dd>{% endif %}
+      {% if action.closed_at %}<dt>Encerramento</dt><dd>{{ action.closed_at|datetime_br }}{% if action.closed_by_name %} · {{ action.closed_by_name }}{% endif %}</dd>{% endif %}
+    </dl>
+    {{ file_link(action.verification_version_id) }}
+  </div>
+  {% else %}<p class="help">Nenhuma ação registrada.</p>{% endfor %}
+{% endmacro %}
+<header>
+  <h1>Dossiê de auditoria</h1>
+  <p>{{ org.name }} · Exportado em {{ created_at|datetime_br }}</p>
+  <p><strong>Escopo do SGSI</strong> · {{ org.scope or 'A preencher nos dados da organização.' }}</p>
+</header>
+<nav aria-label="Índice">
+  <a href="#soa">Declaração de Aplicabilidade</a>
+  <a href="#evidencias">Evidências aceitas</a>
+  <a href="#auditorias">Auditorias internas</a>
+  <a href="#direcao">Análises da direção</a>
+</nav>
+<section id="soa">
+  <h2>Declaração de Aplicabilidade (SoA)</h2>
+  <p><a href="soa.docx">Abrir minuta gerada a partir das avaliações registradas</a></p>
+  <p>{{ soa_pending }} {{ 'controle com decisão ou justificativa a revisar' if soa_pending == 1 else 'controles com decisões ou justificativas a revisar' }}.</p>
+</section>
+<section id="evidencias">
+  <h2>Evidências aceitas</h2>
+  <p class="help">Cada parecer se refere ao arquivo e ao requisito ou controle indicado. A lista usa as evidências vigentes na data da exportação.</p>
+  <ul>
+    {% for record in evidence %}
+    <li><strong>{{ record.item_code }}</strong> · <a href="{{ record.file.entry }}">{{ record.file.title }}</a>
+      <p>{{ record.reviewed_at|datetime_br }}{% if record.reviewer_name %} · {{ record.reviewer_name }}{% endif %}</p>
+      {% if record.note %}<p>{{ record.note }}</p>{% endif %}
+    </li>
+    {% else %}<li>Nenhuma evidência vigente com parecer Aceita.</li>{% endfor %}
+  </ul>
+</section>
+<section id="auditorias">
+  <h2>Auditorias internas</h2>
+  {% for audit in audits %}
+  <article>
+    <h3>{{ audit.title }}</h3>
+    <p>{{ audit_status[audit.status] }} · {{ audit.scheduled_on|date_br }} · {{ audit.auditor }}</p>
+    <dl>
+      <dt>Escopo</dt><dd>{{ audit.scope }}</dd>
+      <dt>Critérios</dt><dd>{{ audit.criteria }}</dd>
+      {% if audit.result %}<dt>Resultado</dt><dd>{{ audit.result }}</dd>{% endif %}
+    </dl>
+    {{ file_link(audit.report_version_id) }}
+    {% for finding in findings_by_audit[audit.id] %}
+    <div class="detail">
+      <h4>{{ finding_kinds[finding.kind] }} · {{ finding.title }}</h4>
+      <p>{% if finding.ref %}{{ finding.ref }} · {% endif %}{{ finding.description }}</p>
+      {{ file_link(finding.evidence_version_id) }}
+      {{ action_list(actions_by_finding[finding.id]) }}
+    </div>
+    {% endfor %}
+  </article>
+  {% else %}<p>Nenhuma auditoria interna registrada.</p>{% endfor %}
+</section>
+<section id="direcao">
+  <h2>Análises da direção</h2>
+  {% for review in reviews %}
+  <article>
+    <h3>{{ review.title }}</h3>
+    <p>{{ review.held_on|date_br }}{% if review.audit_title %} · {{ review.audit_title }}{% endif %}</p>
+    <dl>
+      <dt>Participantes</dt><dd>{{ review.participants }}</dd>
+      {% if review.inputs %}<dt>Informações analisadas</dt><dd>{{ review.inputs }}</dd>{% endif %}
+      <dt>Decisões</dt><dd>{{ review.conclusions }}</dd>
+    </dl>
+    {{ file_link(review.minutes_version_id) }}
+    {{ action_list(actions_by_review[review.id]) }}
+  </article>
+  {% else %}<p>Nenhuma análise da direção registrada.</p>{% endfor %}
+</section>
+</body>
+</html>

@@ -7,7 +7,8 @@ DECISIONS = {'aceita': 'Aceita', 'complementar': 'Precisa de complemento'}
 AWAITING = 'Aguardando revisão'
 
 CURRENT = '''
-    SELECT s.*,a.item_code,a.owner,a.due_date,r.id AS review_id,r.status,r.note
+    SELECT s.*,a.item_code,a.owner,a.due_date,r.id AS review_id,r.status,r.note,
+           r.reviewed_at,u.name AS reviewer_name
     FROM assessment_review_sources s
     JOIN assessments a ON a.org_id=s.org_id AND a.id=s.assessment_id
     LEFT JOIN assessment_evidence_reviews r ON r.id=(
@@ -16,6 +17,7 @@ CURRENT = '''
             AND last.evidence_id IS s.evidence_id AND last.version_id IS s.version_id
         ORDER BY last.id DESC LIMIT 1
     )
+    LEFT JOIN users u ON u.id=r.reviewed_by AND (u.org_id=s.org_id OR u.role='platform')
     WHERE s.org_id=?
 '''
 
@@ -42,6 +44,11 @@ def requirements(conn, oid):
 
 def complements(conn, oid):
     return conn.execute(CURRENT + " AND r.status='complementar' AND a.applicable!='nao' ORDER BY a.id,s.source,s.source_id",
+                        (oid,))
+
+
+def accepted(conn, oid):
+    return conn.execute(CURRENT + " AND r.status='aceita' AND a.applicable!='nao' ORDER BY a.id,s.source,s.source_id",
                         (oid,))
 
 

@@ -3,5 +3,7 @@ __pycache__/
 .pytest_cache/
 *.pyc
 /data/
+*.sgsi.zip
+*.sgsi.zip.part.*
 venv/
 .venv/

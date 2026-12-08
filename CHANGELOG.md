@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0
+
+- Dossiê de auditoria em ZIP por cliente, com índice local, minuta atual da SoA, evidências aceitas e registros de auditoria, direção e ações.
+- Rotina para criar e verificar backups do banco e dos anexos da instalação Docker e restaurar em um volume vazio.
+
 ## 0.9.0
 
 - Administradores registram pareceres por anexo direto ou versão do inventário em cada requisito ou controle, com autor, data e histórico.
