@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import date
 import unicodedata
 
-from . import inventario
+from . import governanca, inventario
 from .orientacao import DOCUMENT_STAGE, RISK_STAGE, Task, build_journey
 
 PERIODS = {
@@ -15,6 +15,7 @@ PERIODS = {
     'futuras': 'Vencem após 7 dias',
 }
 OWNER_UNSET = 'sem-responsavel'
+GOVERNANCE_STAGE = 'Auditoria e direção'
 
 
 def search_key(value):
@@ -81,11 +82,39 @@ def risk_tasks(conn, oid):
                    status='Em tratamento' if risk['status'] == 'em_tratamento' else 'Aberto')
 
 
+def governance_tasks(conn, oid):
+    for audit in governanca.audit_list(conn, oid):
+        if audit['status'] != 'concluida':
+            yield Task(audit['title'], 'Conduza a auditoria conforme o plano e registre os achados e o resultado.',
+                       f"/auditorias/{audit['id']}", 'Abrir auditoria', ref='9.2',
+                       due_date=audit['scheduled_on'], owner=audit['auditor'],
+                       status=governanca.AUDIT_STATUS[audit['status']])
+    for finding in governanca.findings_without_action(conn, oid):
+        ref = f"10.2 · {finding['ref']}" if finding['ref'] and finding['ref'] != '10.2' else '10.2'
+        yield Task(finding['title'], 'Defina a ação corretiva, o responsável e o prazo para este achado.',
+                   f"/auditorias/{finding['audit_id']}#achado-{finding['id']}", 'Abrir achado',
+                   ref=ref, status='Ação a definir')
+    for action in governanca.open_actions(conn, oid):
+        if action['finding_id'] is not None:
+            url = f"/auditorias/{action['audit_id']}#acao-{action['id']}"
+            title = action['finding_title']
+            ref = '10.2' if action['kind'] == 'nao_conformidade' else '9.2'
+            if action['ref'] and action['ref'] != ref:
+                ref += f" · {action['ref']}"
+        else:
+            url = f"/auditorias/direcao/{action['review_id']}#acao-{action['id']}"
+            title = action['review_title']
+            ref = '9.3'
+        yield Task(title, action['description'], url, 'Abrir ação', ref=ref, due_date=action['due_date'],
+                   owner=action['owner'], status=governanca.ACTION_STATUS[action['status']])
+
+
 def build_queue(conn, org, role, today):
     stages = build_journey(conn, org, role, include_inventory_links=False)
     entries = [(stage.title, task) for stage in stages for task in stage.tasks]
     entries.extend((DOCUMENT_STAGE, task) for task in inventory_tasks(conn, org['id'], today))
     entries.extend((RISK_STAGE, task) for task in risk_tasks(conn, org['id']))
+    entries.extend((GOVERNANCE_STAGE, task) for task in governance_tasks(conn, org['id']))
     queue = [Entry(task, stage, *deadline_state(task.due_date, today)) for stage, task in entries]
     priority = {period: index for index, period in enumerate(PERIODS)}
     return sorted(queue, key=lambda entry: (priority[entry.period], entry.deadline or date.max))

@@ -258,7 +258,7 @@ def test_draft_migration_preserves_legacy_assessments(ctx, monkeypatch, tmp_path
     db.init_db()
     db.init_db()
     with db.connect() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 3
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 4
         assert conn.execute("SELECT implementation FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()[0] == 'Registro pré-existente'
         assert conn.execute('SELECT COUNT(*) FROM assessments WHERE org_id=?', (oid,)).fetchone()[0] == 116
         assert conn.execute('SELECT COUNT(*) FROM assessment_drafts').fetchone()[0] == 0
@@ -664,7 +664,7 @@ def test_inventory_migration_imports_existing_copy_without_adding_confirmations(
     db.init_db()
     db.init_db()
     with db.connect() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 3
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 4
         revision = conn.execute('SELECT * FROM inventory_versions WHERE org_id=? AND document_id=?', (oid, did)).fetchone()
         assert revision['revision'] == 1 and revision['version'] == '2.0'
         assert revision['created_by'] is None and revision['storage_name'] == 'legado.txt'
@@ -758,3 +758,133 @@ def test_inventory_reviews_and_assessments_retain_exact_version(ctx):
         create_client(client, csrf, 'Versões de outro cliente')
         assert client.get(f'{url}/versoes/{v1}/baixar').status_code == 404
         assert client.post(review_url, data={'csrf_field': csrf, 'note': 'Outra organização'}).status_code == 404
+
+
+def test_audit_and_management_review_drive_action_queue(ctx):
+    from datetime import timedelta
+    from app.main import app
+
+    _, db, _ = ctx
+    today = db.local_date().isoformat()
+    due = (db.local_date() - timedelta(days=1)).isoformat()
+    with TestClient(app) as client:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Organização de auditoria')
+        client.post('/inventario', data={'csrf_field': csrf, 'title': 'Evidência da auditoria', 'category': 'Ata',
+                                         'version': '1.0'}, files={'arquivo': ('ata.txt', b'Registro para auditoria.')})
+        with db.connect() as conn:
+            oid = conn.execute("SELECT id FROM organizations WHERE name='Organização de auditoria'").fetchone()['id']
+            document = conn.execute('SELECT id,document_id FROM inventory_versions WHERE org_id=?', (oid,)).fetchone()
+            item = conn.execute("SELECT id FROM assessments WHERE org_id=? AND item_code='A.5.1'", (oid,)).fetchone()['id']
+
+        audit_form = {'csrf_field': csrf, 'title': 'Auditoria interna de segurança', 'scope': 'Políticas da sede.',
+                      'criteria': 'Política interna vigente e requisitos selecionados.', 'auditor': 'Equipe auditora',
+                      'scheduled_on': today, 'status': 'planejada', 'report_version_id': document['id']}
+        created = client.post('/auditorias/salvar', data=audit_form, follow_redirects=False)
+        audit = created.headers['location']
+        aid = int(audit.rsplit('/', 1)[1])
+        assert 'Auditoria interna de segurança' in client.get('/auditorias').text
+        assert 'Abrir auditoria · Auditoria interna de segurança' in client.get('/pendencias?q=auditoria+interna+de+seguranca').text
+        draft = client.get(audit).text
+        assert 'Baixar relatório' in draft
+        invalid = client.post('/auditorias/salvar', data={**audit_form, 'audit_id': aid, 'status': 'concluida',
+                                                          'updated_at': field_value(draft, 'updated_at')})
+        assert 'Registre o resultado da auditoria' in invalid.text
+
+        finding = client.post(audit + '/achados', data={
+            'csrf_field': csrf, 'title': 'Comunicação da política sem registro',
+            'kind': 'nao_conformidade', 'description': 'A amostra não apresentou registro de comunicação.',
+            'assessment_id': item, 'evidence_version_id': document['id'],
+        }, follow_redirects=False)
+        fid = int(finding.headers['location'].rsplit('-', 1)[1])
+        assert 'Defina a ação corretiva' in client.get('/pendencias?q=comunicacao+da+politica+sem+registro').text
+
+        action = {'csrf_field': csrf, 'finding_id': fid, 'description': 'Registrar a divulgação no portal interno.',
+                  'owner': 'Gestão SGSI', 'due_date': due, 'status': 'aberta', 'correction': 'Aviso distribuído.'}
+        saved = client.post('/auditorias/acoes/salvar', data=action, follow_redirects=False)
+        gid = int(saved.headers['location'].rsplit('-', 1)[1])
+        task = client.get('/pendencias', params={'responsavel': 'nome:gestão sgsi', 'prazo': 'atrasadas'}).text
+        assert 'Registrar a divulgação no portal interno.' in task and f'{audit}#acao-{gid}' in task
+        with db.connect() as conn:
+            proof_stamp = conn.execute('SELECT updated_at FROM governance_actions WHERE org_id=? AND id=?',
+                                       (oid, gid)).fetchone()[0]
+        update = {**action, 'action_id': gid, 'updated_at': proof_stamp, 'status': 'encerrada'}
+        assert 'Registre o resultado da verificação' in client.post('/auditorias/acoes/salvar', data=update).text
+        closed = client.post('/auditorias/acoes/salvar', data={
+            **update, 'cause': 'O fluxo de publicação não previa registro.', 'verification': 'Amostra conferida no portal.',
+            'verification_version_id': document['id'],
+        })
+        assert 'Amostra conferida no portal.' in closed.text and 'Encerrada em' in closed.text
+        assert 'Baixar evidência da verificação' in closed.text
+        assert 'O plano mudou em outra sessão' in client.post('/auditorias/salvar', data={
+            **audit_form, 'audit_id': aid, 'updated_at': 'obsoleto',
+        }).text
+        assert 'Registrar a divulgação no portal interno.' not in client.get('/pendencias?q=registrar+a+divulgacao').text
+
+        concluded = client.post('/auditorias/salvar', data={
+            **audit_form, 'audit_id': aid, 'status': 'concluida', 'result': 'Amostra examinada e achado acompanhado.',
+            'updated_at': field_value(client.get(audit).text, 'updated_at'),
+        })
+        assert 'Amostra examinada e achado acompanhado.' in concluded.text
+        assert 'Abrir auditoria · Auditoria interna de segurança' not in client.get('/pendencias?q=auditoria+interna+de+seguranca').text
+
+        review = client.post('/auditorias/direcao/salvar', data={
+            'csrf_field': csrf, 'title': 'Reunião da direção', 'held_on': today, 'participants': 'Direção e SGSI',
+            'inputs': 'Resultado da auditoria e riscos.', 'conclusions': 'Acompanhar a divulgação trimestral.',
+            'audit_id': aid, 'minutes_version_id': document['id'],
+        }, follow_redirects=False)
+        review_url = review.headers['location']
+        review_id = int(review_url.rsplit('/', 1)[1])
+        assert 'Acompanhar a divulgação trimestral.' in client.get(review_url).text
+        client.post('/auditorias/acoes/salvar', data={
+            'csrf_field': csrf, 'review_id': review_id, 'description': 'Programar a comunicação trimestral.',
+            'status': 'aberta', 'owner': 'Direção', 'due_date': today,
+        })
+        queue = client.get('/pendencias', params={'responsavel': 'nome:direção', 'prazo': 'proximas'}).text
+        assert 'Programar a comunicação trimestral.' in queue and review_url in queue
+
+        archive = client.post(f'/inventario/{document["document_id"]}/excluir', data={'csrf_field': csrf})
+        assert 'Documento arquivado' in archive.text
+        link = f'/inventario/{document["document_id"]}/versoes/{document["id"]}/baixar'
+        assert link in client.get(audit).text and link in client.get(review_url).text
+        assert client.get(link).content == b'Registro para auditoria.'
+
+
+def test_governance_separates_organizations_and_blocks_viewer_writes(ctx):
+    from app.main import app
+
+    _, db, _ = ctx
+    with TestClient(app) as client, TestClient(app) as viewer:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Auditoria restrita')
+        client.post('/usuarios', data={'csrf_field': csrf, 'name': 'Leitor de auditoria', 'role': 'viewer',
+                                       'email': 'auditoria-viewer@test.local', 'password': 'auditoria-viewer-password'})
+        audit_form = {'csrf_field': csrf, 'title': 'Auditoria reservada', 'scope': 'Sede', 'criteria': 'Política',
+                      'scheduled_on': db.local_date().isoformat(), 'auditor': 'Equipe interna'}
+        assert client.post('/auditorias/salvar', data={**audit_form, 'csrf_field': 'errado'}).status_code == 403
+        created = client.post('/auditorias/salvar', data=audit_form, follow_redirects=False)
+        audit = created.headers['location']
+        aid = int(audit.rsplit('/', 1)[1])
+        finding_form = {'csrf_field': csrf, 'title': 'Achado reservado', 'kind': 'observacao',
+                        'description': 'Observação restrita.'}
+        result = client.post(audit + '/achados', data=finding_form, follow_redirects=False)
+        fid = int(result.headers['location'].rsplit('-', 1)[1])
+        login(viewer, 'auditoria-viewer@test.local', 'auditoria-viewer-password')
+        readable = viewer.get(audit).text
+        assert 'Achado reservado' in readable and 'Adicionar achado' not in readable
+        assert viewer.post('/auditorias/acoes/salvar', data={'csrf_field': token(readable), 'finding_id': fid,
+                                                            'description': 'Ação proibida'}).status_code == 403
+
+        create_client(client, csrf, 'Auditoria de outra organização')
+        assert client.get(audit).status_code == 404
+        assert client.post(audit + '/achados', data=finding_form).status_code == 404
+        assert client.post('/auditorias/acoes/salvar', data={'csrf_field': csrf, 'finding_id': fid,
+                                                           'description': 'Ação indevida'}).status_code == 404
+        assert client.post('/auditorias/direcao/salvar', data={'csrf_field': csrf, 'title': 'Análise indevida',
+                    'held_on': db.local_date().isoformat(), 'participants': 'Direção', 'conclusions': 'Decisões',
+                    'audit_id': aid}).status_code == 404
+        assert 'Auditoria reservada' not in client.get('/pendencias?q=auditoria+reservada').text
+        with db.connect() as conn:
+            assert conn.execute('PRAGMA foreign_key_check').fetchall() == []

@@ -281,6 +281,14 @@
   </section>
 
   <aside class="detail-aside">
+    {% if item.kind == 'requisito' and item.code in ['9.2', '9.3', '10.2'] %}
+    <section class="panel guidance-panel">
+      <h3>Auditoria e direção</h3>
+      {% if item.code == '9.3' %}<a class="text-link" href="/auditorias#analises">Abrir análises da direção</a>
+      {% elif item.code == '10.2' %}<a class="text-link" href="/pendencias?q=10.2">Consultar pendências de ação corretiva</a>
+      {% else %}<a class="text-link" href="/auditorias#programa">Abrir programa de auditoria</a>{% endif %}
+    </section>
+    {% endif %}
     {% if step != 'evidencias' and inventory_documents|selectattr('gaps')|list %}
     <section class="panel guidance-panel">
       <h3>Pendências da documentação</h3>

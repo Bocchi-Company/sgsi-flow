@@ -1,0 +1,73 @@
+{% macro version_picker(name, label, selected, versions, prefix) %}
+<div>
+  <label for="{{ prefix }}-{{ name }}">{{ label }} <span class="field-help">(opcional)</span></label>
+  <select id="{{ prefix }}-{{ name }}" name="{{ name }}">
+    <option value="">Selecione uma cópia do inventário</option>
+    {% for version in versions %}
+    <option value="{{ version.id }}"{% if selected == version.id %} selected{% endif %}>{{ version.title }} · Cópia {{ version.revision }}{% if version.version %} · Versão {{ version.version }}{% endif %}</option>
+    {% endfor %}
+  </select>
+</div>
+{% endmacro %}
+
+{% macro version_link(version, label) %}
+{% if version %}
+<a class="text-link" href="/inventario/{{ version.document_id }}/versoes/{{ version.id }}/baixar">{{ label }} · {{ version.title }} · Cópia {{ version.revision }}</a>
+{% endif %}
+{% endmacro %}
+
+{% macro action_form(action, finding_id, review_id, statuses, csrf, versions) %}
+{% set prefix = 'action-' ~ action.id if action.id else ('finding-action-' ~ finding_id if finding_id else 'review-action-' ~ review_id) %}
+<form class="form-stack assessment-form" method="post" action="/auditorias/acoes/salvar">
+  <input type="hidden" name="csrf_field" value="{{ csrf }}">
+  {% if action.id %}
+  <input type="hidden" name="action_id" value="{{ action.id }}">
+  <input type="hidden" name="updated_at" value="{{ action.updated_at }}">
+  {% elif finding_id %}
+  <input type="hidden" name="finding_id" value="{{ finding_id }}">
+  {% else %}
+  <input type="hidden" name="review_id" value="{{ review_id }}">
+  {% endif %}
+  <div><label for="{{ prefix }}-description">O que precisa ser feito?</label>
+    <textarea name="description" id="{{ prefix }}-description" rows="3" maxlength="4000" required>{{ action.description or '' }}</textarea></div>
+  <div class="input-grid">
+    <div><label for="{{ prefix }}-owner">Responsável</label>
+      <input id="{{ prefix }}-owner" name="owner" maxlength="150" value="{{ action.owner or '' }}"></div>
+    <div><label for="{{ prefix }}-due">Prazo</label>
+      <input id="{{ prefix }}-due" name="due_date" type="date" value="{{ action.due_date or '' }}"></div>
+  </div>
+  {% if finding_id %}
+  <div class="input-grid">
+    <div><label for="{{ prefix }}-cause">Causa identificada</label>
+      <textarea name="cause" id="{{ prefix }}-cause" rows="2" maxlength="4000">{{ action.cause or '' }}</textarea></div>
+    <div><label for="{{ prefix }}-correction">Correção imediata</label>
+      <textarea name="correction" id="{{ prefix }}-correction" rows="2" maxlength="4000">{{ action.correction or '' }}</textarea></div>
+  </div>
+  {% endif %}
+  <div><label for="{{ prefix }}-status">Situação da ação</label>
+    <select id="{{ prefix }}-status" name="status">
+      {% for value, label in statuses.items() %}<option value="{{ value }}"{% if action.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select></div>
+  <div><label for="{{ prefix }}-verification">Resultado da verificação</label>
+    <textarea name="verification" id="{{ prefix }}-verification" rows="2" maxlength="4000" aria-describedby="{{ prefix }}-verification-help">{{ action.verification or '' }}</textarea>
+    <small class="field-help" id="{{ prefix }}-verification-help">Para encerrar, informe o que foi verificado e o resultado observado.</small></div>
+  {% if versions %}{{ version_picker('verification_version_id', 'Evidência da verificação', action.verification_version_id, versions, prefix) }}{% endif %}
+  <div class="form-actions"><button type="submit" class="btn btn-primary">{{ 'Salvar ação' if action.id else 'Registrar ação' }}</button></div>
+</form>
+{% endmacro %}
+
+{% macro action_entry(action, finding_id, review_id, statuses, csrf, can_edit, versions, version_by_id) %}
+<article class="governance-record" id="acao-{{ action.id }}">
+  <p class="governance-body"><strong>{{ action.description }}</strong></p>
+  <p class="governance-meta">{{ statuses[action.status] }} · {{ action.owner or 'Sem responsável' }}{% if action.due_date %} · Prazo {{ action.due_date|date_br }}{% endif %}</p>
+  {% if action.cause %}<p class="governance-body"><strong>Causa</strong> {{ action.cause }}</p>{% endif %}
+  {% if action.correction %}<p class="governance-body"><strong>Correção imediata</strong> {{ action.correction }}</p>{% endif %}
+  {% if action.verification %}<p class="governance-body"><strong>Resultado da verificação</strong> {{ action.verification }}</p>{% endif %}
+  {{ version_link(version_by_id.get(action.verification_version_id), 'Baixar evidência da verificação') }}
+  {% if action.closed_at %}<p class="governance-meta">Encerrada em {{ action.closed_at|datetime_br }}{% if action.closed_by_name %} por {{ action.closed_by_name }}{% endif %}</p>{% endif %}
+  {% if can_edit %}<details class="governance-disclosure">
+    <summary>Editar ação</summary>
+    {{ action_form(action, finding_id, review_id, statuses, csrf, versions) }}
+  </details>{% endif %}
+</article>
+{% endmacro %}

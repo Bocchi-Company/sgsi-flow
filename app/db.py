@@ -240,6 +240,87 @@ MIGRATIONS = {
                 strftime('%Y-%m-%dT%H:%M:%f+00:00','now')
             FROM inventory_documents;
     ''',
+    4: '''
+        CREATE TABLE IF NOT EXISTS internal_audits (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            org_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+            title TEXT NOT NULL,
+            scope TEXT NOT NULL,
+            criteria TEXT NOT NULL,
+            auditor TEXT NOT NULL,
+            scheduled_on TEXT NOT NULL,
+            status TEXT NOT NULL CHECK (status IN ('planejada','em_execucao','concluida')),
+            result TEXT NOT NULL DEFAULT '',
+            report_version_id INTEGER,
+            completed_at TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            UNIQUE (org_id,id),
+            FOREIGN KEY (org_id,report_version_id) REFERENCES inventory_versions(org_id,id) ON DELETE RESTRICT
+        );
+        CREATE TABLE IF NOT EXISTS audit_findings (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            org_id INTEGER NOT NULL,
+            audit_id INTEGER NOT NULL,
+            title TEXT NOT NULL,
+            kind TEXT NOT NULL CHECK (kind IN ('nao_conformidade','observacao','oportunidade')),
+            description TEXT NOT NULL,
+            assessment_id INTEGER,
+            evidence_version_id INTEGER,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            UNIQUE (org_id,id),
+            FOREIGN KEY (org_id,audit_id) REFERENCES internal_audits(org_id,id) ON DELETE CASCADE,
+            FOREIGN KEY (org_id,assessment_id) REFERENCES assessments(org_id,id) ON DELETE RESTRICT,
+            FOREIGN KEY (org_id,evidence_version_id) REFERENCES inventory_versions(org_id,id) ON DELETE RESTRICT
+        );
+        CREATE TABLE IF NOT EXISTS management_reviews (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            org_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+            audit_id INTEGER,
+            title TEXT NOT NULL,
+            held_on TEXT NOT NULL,
+            participants TEXT NOT NULL,
+            inputs TEXT NOT NULL,
+            conclusions TEXT NOT NULL,
+            minutes_version_id INTEGER,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            UNIQUE (org_id,id),
+            FOREIGN KEY (org_id,audit_id) REFERENCES internal_audits(org_id,id) ON DELETE RESTRICT,
+            FOREIGN KEY (org_id,minutes_version_id) REFERENCES inventory_versions(org_id,id) ON DELETE RESTRICT
+        );
+        CREATE TABLE IF NOT EXISTS governance_actions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            org_id INTEGER NOT NULL,
+            finding_id INTEGER,
+            review_id INTEGER,
+            description TEXT NOT NULL,
+            cause TEXT NOT NULL DEFAULT '',
+            correction TEXT NOT NULL DEFAULT '',
+            owner TEXT NOT NULL DEFAULT '',
+            due_date TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL CHECK (status IN ('aberta','em_andamento','em_verificacao','encerrada')),
+            verification TEXT NOT NULL DEFAULT '',
+            verification_version_id INTEGER,
+            closed_by INTEGER REFERENCES users(id),
+            closed_at TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            CHECK ((finding_id IS NULL) <> (review_id IS NULL)),
+            FOREIGN KEY (org_id,finding_id) REFERENCES audit_findings(org_id,id) ON DELETE CASCADE,
+            FOREIGN KEY (org_id,review_id) REFERENCES management_reviews(org_id,id) ON DELETE CASCADE,
+            FOREIGN KEY (org_id,verification_version_id) REFERENCES inventory_versions(org_id,id) ON DELETE RESTRICT
+        );
+        CREATE INDEX IF NOT EXISTS idx_audit_findings ON audit_findings(org_id,audit_id);
+        CREATE INDEX IF NOT EXISTS idx_internal_audits_inventory ON internal_audits(org_id,report_version_id);
+        CREATE INDEX IF NOT EXISTS idx_audit_findings_inventory ON audit_findings(org_id,evidence_version_id);
+        CREATE INDEX IF NOT EXISTS idx_management_reviews_inventory ON management_reviews(org_id,minutes_version_id);
+        CREATE INDEX IF NOT EXISTS idx_governance_actions_status ON governance_actions(org_id,status);
+        CREATE INDEX IF NOT EXISTS idx_governance_actions_finding ON governance_actions(org_id,finding_id);
+        CREATE INDEX IF NOT EXISTS idx_governance_actions_review ON governance_actions(org_id,review_id);
+        CREATE INDEX IF NOT EXISTS idx_governance_actions_inventory ON governance_actions(org_id,verification_version_id);
+    ''',
 }
 
 

@@ -270,3 +270,26 @@ tr[id^="risco-"]:target { background: #edf2ff; }
 .assessment-inventory-history { margin-top: 16px; border: 1px solid var(--line); border-radius: 9px; }
 .assessment-inventory-history section { padding: 6px 12px 12px; }
 .assessment-inventory-history section h3, .assessment-inventory-history section p { margin: 2px 0 6px; font-size: 13px; }
+
+.governance-panel { padding: 20px 24px; margin-bottom: 18px; }
+.governance-panel h2 { margin: 0 0 12px; font-size: 17px; }
+.governance-panel h3 { margin: 0; font-size: 15px; overflow-wrap: anywhere; }
+.governance-panel h4 { margin: 14px 0 6px; }
+.governance-list { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+.governance-record { border: 1px solid var(--line); border-radius: 9px; padding: 12px 14px; overflow-wrap: anywhere; }
+.governance-record + .governance-record { margin-top: 9px; }
+.governance-list > .governance-record + .governance-record { margin-top: 0; }
+.governance-record:target { border-color: #8fa9ee; }
+.governance-finding { margin-top: 10px; }
+.governance-panel .text-link { display: inline; white-space: normal; overflow-wrap: anywhere; }
+.governance-record-heading { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.governance-meta { margin: 5px 0; font-size: 12px; color: #405372; }
+.governance-body { margin: 4px 0 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.governance-status { display: inline-block; padding: 2px 7px; border-radius: 5px; color: #314b76; background: #edf2ff; font-size: 12px; }
+.governance-disclosure { margin-top: 10px; }
+.governance-disclosure > summary { cursor: pointer; color: #314b76; font-weight: 650; padding: 7px 0; }
+.governance-panel .assessment-form :is(select, textarea, input) { min-width: 0; max-width: 100%; }
+.governance-panel :is(summary, a, button):focus-visible { outline: 2px solid #314b96; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .governance-panel { padding: 16px; }
+}

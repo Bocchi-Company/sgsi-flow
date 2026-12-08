@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Auditoria e direção{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><h1>Auditoria e direção</h1><p>Planeje auditorias internas, acompanhe achados e registre as decisões da direção.</p></div>
+  <div class="inventory-actions">
+    {% if user.role != 'viewer' %}
+    <a class="btn btn-primary" href="/auditorias/nova">Planejar auditoria</a>
+    <a class="btn btn-outline" href="/auditorias/direcao/nova">Registrar análise da direção</a>
+    {% endif %}
+    <a class="btn btn-outline" href="/pendencias">Ver fila</a>
+  </div>
+</header>
+
+<section class="panel governance-panel" id="programa" aria-labelledby="audit-heading">
+  <h2 id="audit-heading">Programa de auditoria interna</h2>
+  {% if audits %}
+  <ul class="governance-list">
+    {% for audit in audits %}
+    <li class="governance-record">
+      <div class="governance-record-heading">
+        <h3><a href="/auditorias/{{ audit.id }}" class="text-link">{{ audit.title }}</a></h3>
+        <span class="governance-status">{{ audit_status[audit.status] }}</span>
+      </div>
+      <p class="governance-meta">{{ audit.scheduled_on|date_br }} · Auditoria por {{ audit.auditor }} · {{ audit.finding_count }} {{ 'achado' if audit.finding_count == 1 else 'achados' }}</p>
+      <p class="governance-body">{{ audit.scope|truncate(240) }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Adicione uma auditoria com data, escopo, critérios e responsável para iniciar o programa.</p>
+  {% endif %}
+</section>
+
+<section class="panel governance-panel" id="analises" aria-labelledby="review-heading">
+  <h2 id="review-heading">Análise crítica pela direção</h2>
+  {% if reviews %}
+  <ul class="governance-list">
+    {% for review in reviews %}
+    <li class="governance-record">
+      <h3><a href="/auditorias/direcao/{{ review.id }}" class="text-link">{{ review.title }}</a></h3>
+      <p class="governance-meta">{{ review.held_on|date_br }} · {{ review.open_action_count }} {{ 'ação aberta' if review.open_action_count == 1 else 'ações abertas' }}{% if review.audit_title %} · {{ review.audit_title }}{% endif %}</p>
+      <p class="governance-body">{{ review.conclusions|truncate(240) }}</p>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Registre a reunião, o que foi considerado e as decisões que precisam de acompanhamento.</p>
+  {% endif %}
+</section>
+{% endblock %}

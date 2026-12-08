@@ -10,7 +10,7 @@ from fastapi.responses import RedirectResponse,FileResponse,HTMLResponse,Streami
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
-from . import db, inventario, pendencias
+from . import db, governanca, inventario, pendencias
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -21,7 +21,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.6.0'
+VERSION = '0.7.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 
 @asynccontextmanager
@@ -1046,6 +1046,297 @@ def risk_status(req:Request,risk_id:int,status:str=Form(...),csrf_field:str=Form
         c.execute('UPDATE risks SET status=?,updated_at=? WHERE id=? AND org_id=?',(status,db.timestamp(),risk_id,oid))
         db.audit(c,oid,u['id'],'risco.atualizado',f'risco:{risk_id}',status)
     return redirect('/riscos')
+
+def governance_record(conn, oid, table, record_id):
+    if table not in ('internal_audits', 'audit_findings', 'management_reviews', 'governance_actions'):
+        raise ValueError('Tipo de registro inválido.')
+    row = conn.execute(f'SELECT * FROM {table} WHERE org_id=? AND id=?', (oid, record_id)).fetchone()
+    if not row:
+        raise HTTPException(404, detail='Registro não encontrado neste cliente.')
+    return row
+
+
+def check_governance_version(conn, oid, version_id):
+    if version_id is not None and not conn.execute(
+        'SELECT 1 FROM inventory_versions WHERE org_id=? AND id=?', (oid, version_id)
+    ).fetchone():
+        raise HTTPException(404, detail='Versão do documento não encontrada neste cliente.')
+
+
+@app.get('/auditorias')
+def internal_audits_page(req: Request):
+    u = must_login(req)
+    oid = must_org(req, u)
+    with db.connect() as c:
+        audits = governanca.audit_list(c, oid)
+        reviews = governanca.review_list(c, oid)
+    return page(req, 'governance.html', u, nav='governanca', audits=audits, reviews=reviews,
+                audit_status=governanca.AUDIT_STATUS)
+
+
+@app.get('/auditorias/nova')
+def internal_audit_new(req: Request):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    with db.connect() as c:
+        versions = governanca.versions_for_link(c, oid)
+    return page(req, 'audit_detail.html', u, nav='governanca', audit={}, versions=versions,
+                audit_status=governanca.AUDIT_STATUS)
+
+
+@app.post('/auditorias/salvar')
+def internal_audit_save(req: Request, title: str = Form(..., max_length=180),
+                        scope: str = Form(..., max_length=4000), criteria: str = Form(..., max_length=4000),
+                        auditor: str = Form(..., max_length=150), scheduled_on: str = Form(..., max_length=10),
+                        status: str = Form('planejada'), result: str = Form('', max_length=6000),
+                        report_version_id: int | None = Form(None), audit_id: int | None = Form(None),
+                        updated_at: str = Form(''), csrf_field: str = Form(...)):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    title, scope, criteria, auditor, result = (value.strip() for value in (title, scope, criteria, auditor, result))
+    url = f'/auditorias/{audit_id}' if audit_id is not None else '/auditorias/nova'
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        old = governance_record(c, oid, 'internal_audits', audit_id) if audit_id is not None else None
+        check_governance_version(c, oid, report_version_id)
+        if old and old['updated_at'] != updated_at:
+            flash(req, 'O plano mudou em outra sessão. Confira os dados antes de editar.', 'error')
+            return redirect(url)
+        if not all((title, scope, criteria, auditor)) or not governanca.is_date(scheduled_on) or status not in governanca.AUDIT_STATUS:
+            flash(req, 'Confira o título, o escopo, os critérios, o auditor, a data e a situação.', 'error')
+            return redirect(url)
+        if status == 'concluida' and not result:
+            flash(req, 'Registre o resultado da auditoria antes de concluir.', 'error')
+            return redirect(url)
+        now = db.timestamp('microseconds')
+        completed_at = (old['completed_at'] if old and old['status'] == 'concluida' else now) if status == 'concluida' else ''
+        data = dict(oid=oid, audit_id=audit_id, title=title, scope=scope, criteria=criteria, auditor=auditor,
+                    scheduled_on=scheduled_on, status=status, result=result, version=report_version_id,
+                    completed_at=completed_at, now=now)
+        if old:
+            c.execute('''UPDATE internal_audits SET title=:title,scope=:scope,criteria=:criteria,auditor=:auditor,
+                scheduled_on=:scheduled_on,status=:status,result=:result,report_version_id=:version,
+                completed_at=:completed_at,updated_at=:now WHERE org_id=:oid AND id=:audit_id''', data)
+        else:
+            audit_id = c.execute('''INSERT INTO internal_audits
+                (org_id,title,scope,criteria,auditor,scheduled_on,status,result,report_version_id,completed_at,created_at,updated_at)
+                VALUES (:oid,:title,:scope,:criteria,:auditor,:scheduled_on,:status,:result,:version,:completed_at,:now,:now)
+            ''', data).lastrowid
+        db.audit(c, oid, u['id'], 'auditoria_interna.atualizada' if old else 'auditoria_interna.criada',
+                 f'auditoria:{audit_id}', status)
+    flash(req, 'Auditoria registrada.', 'success')
+    return redirect(f'/auditorias/{audit_id}')
+
+
+@app.get('/auditorias/direcao/nova')
+def management_review_new(req: Request, auditoria: int | None = None):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    with db.connect() as c:
+        if auditoria is not None:
+            governance_record(c, oid, 'internal_audits', auditoria)
+        versions = governanca.versions_for_link(c, oid)
+        audits = governanca.audit_list(c, oid)
+    return page(req, 'management_review.html', u, nav='governanca', review={'audit_id': auditoria},
+                audits=audits, versions=versions)
+
+
+@app.get('/auditorias/direcao/{review_id}')
+def management_review_detail(req: Request, review_id: int):
+    u = must_login(req)
+    oid = must_org(req, u)
+    with db.connect() as c:
+        review = governance_record(c, oid, 'management_reviews', review_id)
+        versions = governanca.versions_for_link(c, oid)
+        audits = governanca.audit_list(c, oid)
+        actions = governanca.review_actions(c, oid, review_id)
+    return page(req, 'management_review.html', u, nav='governanca', review=review, versions=versions,
+                audits=audits, actions=actions, action_status=governanca.ACTION_STATUS,
+                version_by_id={version['id']: version for version in versions},
+                minutes=governanca.selected_version(versions, review['minutes_version_id']))
+
+
+@app.post('/auditorias/direcao/salvar')
+def management_review_save(req: Request, title: str = Form(..., max_length=180),
+                           held_on: str = Form(..., max_length=10), participants: str = Form(..., max_length=2000),
+                           inputs: str = Form('', max_length=6000), conclusions: str = Form(..., max_length=6000),
+                           audit_id: int | None = Form(None), minutes_version_id: int | None = Form(None),
+                           review_id: int | None = Form(None), updated_at: str = Form(''),
+                           csrf_field: str = Form(...)):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    title, participants, conclusions = title.strip(), participants.strip(), conclusions.strip()
+    url = f'/auditorias/direcao/{review_id}' if review_id is not None else '/auditorias/direcao/nova'
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        old = governance_record(c, oid, 'management_reviews', review_id) if review_id is not None else None
+        if audit_id is not None:
+            governance_record(c, oid, 'internal_audits', audit_id)
+        check_governance_version(c, oid, minutes_version_id)
+        if old and old['updated_at'] != updated_at:
+            flash(req, 'A análise mudou em outra sessão. Confira os dados antes de editar.', 'error')
+            return redirect(url)
+        if not all((title, participants, conclusions)) or not governanca.is_date(held_on):
+            flash(req, 'Confira o título, a data, os participantes e as decisões registradas.', 'error')
+            return redirect(url)
+        data = dict(oid=oid, rid=review_id, aid=audit_id, title=title, held_on=held_on, participants=participants,
+                    inputs=inputs.strip(), conclusions=conclusions, version=minutes_version_id,
+                    now=db.timestamp('microseconds'))
+        if old:
+            c.execute('''UPDATE management_reviews SET audit_id=:aid,title=:title,held_on=:held_on,participants=:participants,
+                inputs=:inputs,conclusions=:conclusions,minutes_version_id=:version,updated_at=:now
+                WHERE org_id=:oid AND id=:rid''', data)
+        else:
+            review_id = c.execute('''INSERT INTO management_reviews
+                (org_id,audit_id,title,held_on,participants,inputs,conclusions,minutes_version_id,created_at,updated_at)
+                VALUES (:oid,:aid,:title,:held_on,:participants,:inputs,:conclusions,:version,:now,:now)
+            ''', data).lastrowid
+        db.audit(c, oid, u['id'], 'analise_direcao.atualizada' if old else 'analise_direcao.registrada', f'analise:{review_id}')
+    flash(req, 'Análise da direção registrada.', 'success')
+    return redirect(f'/auditorias/direcao/{review_id}')
+
+
+@app.get('/auditorias/{audit_id}')
+def internal_audit_detail(req: Request, audit_id: int):
+    u = must_login(req)
+    oid = must_org(req, u)
+    with db.connect() as c:
+        audit = governance_record(c, oid, 'internal_audits', audit_id)
+        versions = governanca.versions_for_link(c, oid)
+        items = [enrich(dict(row)) for row in c.execute(
+            'SELECT id,item_code,item_kind FROM assessments WHERE org_id=? ORDER BY id', (oid,))]
+        findings = governanca.audit_findings(c, oid, audit_id)
+        actions = governanca.audit_actions(c, oid, audit_id)
+        reviews = [review for review in governanca.review_list(c, oid) if review['audit_id'] == audit_id]
+    version_by_id = {version['id']: version for version in versions}
+    return page(req, 'audit_detail.html', u, nav='governanca', audit=audit, versions=versions, items=items,
+                findings=findings, actions=actions, reviews=reviews, version_by_id=version_by_id,
+                report=version_by_id.get(audit['report_version_id']), audit_status=governanca.AUDIT_STATUS,
+                action_status=governanca.ACTION_STATUS, finding_kinds=governanca.FINDING_KINDS)
+
+
+@app.post('/auditorias/{audit_id}/achados')
+def audit_finding_save(req: Request, audit_id: int, title: str = Form(..., max_length=180),
+                       kind: str = Form(...), description: str = Form(..., max_length=6000),
+                       assessment_id: int | None = Form(None), evidence_version_id: int | None = Form(None),
+                       finding_id: int | None = Form(None), updated_at: str = Form(''),
+                       csrf_field: str = Form(...)):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    url = f'/auditorias/{audit_id}'
+    title, description = title.strip(), description.strip()
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        governance_record(c, oid, 'internal_audits', audit_id)
+        old = governance_record(c, oid, 'audit_findings', finding_id) if finding_id is not None else None
+        if old and old['audit_id'] != audit_id:
+            raise HTTPException(404, detail='Achado não encontrado nesta auditoria.')
+        if assessment_id is not None:
+            check_item(c, oid, assessment_id)
+        check_governance_version(c, oid, evidence_version_id)
+        if old and old['updated_at'] != updated_at:
+            flash(req, 'O achado mudou em outra sessão. Confira os dados antes de editar.', 'error')
+            return redirect(f'{url}#achado-{finding_id}')
+        if not title or not description or kind not in governanca.FINDING_KINDS:
+            flash(req, 'Informe o título, o tipo e o que foi observado no achado.', 'error')
+            return redirect(f'{url}#achados')
+        if old and kind == 'nao_conformidade' and old['kind'] != kind and c.execute(
+            "SELECT 1 FROM governance_actions WHERE org_id=? AND finding_id=? AND status='encerrada' AND cause=''",
+            (oid, finding_id)
+        ).fetchone():
+            flash(req, 'Registre a causa nas ações encerradas antes de classificar o achado como não conformidade.', 'error')
+            return redirect(f'{url}#achado-{finding_id}')
+        data = dict(oid=oid, aid=audit_id, fid=finding_id, title=title, kind=kind, description=description,
+                    assessment=assessment_id, version=evidence_version_id, now=db.timestamp('microseconds'))
+        if old:
+            c.execute('''UPDATE audit_findings SET title=:title,kind=:kind,description=:description,
+                assessment_id=:assessment,evidence_version_id=:version,updated_at=:now
+                WHERE org_id=:oid AND audit_id=:aid AND id=:fid''', data)
+        else:
+            finding_id = c.execute('''INSERT INTO audit_findings
+                (org_id,audit_id,title,kind,description,assessment_id,evidence_version_id,created_at,updated_at)
+                VALUES (:oid,:aid,:title,:kind,:description,:assessment,:version,:now,:now)
+            ''', data).lastrowid
+        db.audit(c, oid, u['id'], 'achado.atualizado' if old else 'achado.registrado', f'achado:{finding_id}', kind)
+    flash(req, 'Achado registrado.', 'success')
+    return redirect(f'{url}#achado-{finding_id}')
+
+
+@app.post('/auditorias/acoes/salvar')
+def governance_action_save(req: Request, description: str = Form(..., max_length=4000),
+                           cause: str = Form('', max_length=4000), correction: str = Form('', max_length=4000),
+                           owner: str = Form('', max_length=150), due_date: str = Form('', max_length=10),
+                           status: str = Form('aberta'), verification: str = Form('', max_length=4000),
+                           verification_version_id: int | None = Form(None),
+                           finding_id: int | None = Form(None), review_id: int | None = Form(None),
+                           action_id: int | None = Form(None), updated_at: str = Form(''),
+                           csrf_field: str = Form(...)):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    description, cause, correction, verification = (value.strip() for value in (description, cause, correction, verification))
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        old = governance_record(c, oid, 'governance_actions', action_id) if action_id is not None else None
+        check_governance_version(c, oid, verification_version_id)
+        if old:
+            finding_id, review_id = old['finding_id'], old['review_id']
+        if (finding_id is None) == (review_id is None):
+            raise HTTPException(400, detail='Selecione um achado ou uma análise da direção.')
+        finding = governance_record(c, oid, 'audit_findings', finding_id) if finding_id is not None else None
+        if finding:
+            url = f"/auditorias/{finding['audit_id']}#achado-{finding_id}"
+        else:
+            governance_record(c, oid, 'management_reviews', review_id)
+            url = f'/auditorias/direcao/{review_id}#acoes'
+        if old and old['updated_at'] != updated_at:
+            flash(req, 'A ação mudou em outra sessão. Confira os dados antes de editar.', 'error')
+            return redirect(url)
+        if not description or (due_date and not governanca.is_date(due_date)) or status not in governanca.ACTION_STATUS:
+            flash(req, 'Confira a descrição, o prazo e a situação da ação.', 'error')
+            return redirect(url)
+        if status == 'encerrada' and (not verification or (finding and finding['kind'] == 'nao_conformidade' and not cause)):
+            flash(req, 'Registre o resultado da verificação e, em não conformidades, a causa identificada.', 'error')
+            return redirect(url)
+
+        now = db.timestamp('microseconds')
+        closed_by = None
+        closed_at = ''
+        if status == 'encerrada':
+            unchanged = old and old['status'] == 'encerrada' and all(
+                old[key] == value for key, value in (
+                    ('description', description), ('cause', cause), ('correction', correction), ('verification', verification),
+                    ('verification_version_id', verification_version_id)
+                )
+            )
+            closed_by = old['closed_by'] if unchanged else u['id']
+            closed_at = old['closed_at'] if unchanged else now
+        data = dict(oid=oid, id=action_id, fid=finding_id, rid=review_id, description=description,
+                    cause=cause, correction=correction, owner=owner.strip(), due=due_date, status=status,
+                    verification=verification, version=verification_version_id, closed_by=closed_by, closed_at=closed_at, now=now)
+        if old:
+            c.execute('''UPDATE governance_actions SET description=:description,cause=:cause,correction=:correction,
+                owner=:owner,due_date=:due,status=:status,verification=:verification,verification_version_id=:version,closed_by=:closed_by,
+                closed_at=:closed_at,updated_at=:now WHERE org_id=:oid AND id=:id''', data)
+        else:
+            action_id = c.execute('''INSERT INTO governance_actions
+                (org_id,finding_id,review_id,description,cause,correction,owner,due_date,status,verification,verification_version_id,
+                 closed_by,closed_at,created_at,updated_at)
+                VALUES (:oid,:fid,:rid,:description,:cause,:correction,:owner,:due,:status,:verification,:version,
+                        :closed_by,:closed_at,:now,:now)''', data).lastrowid
+        db.audit(c, oid, u['id'], 'governanca.acao_atualizada' if old else 'governanca.acao_registrada', f'acao:{action_id}', status)
+    flash(req, 'Ação registrada.', 'success')
+    return redirect(f'{url.split("#", 1)[0]}#acao-{action_id}')
+
 
 @app.get('/relatorio')
 def report(req:Request):

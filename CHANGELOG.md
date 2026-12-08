@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0
+
+- Programa de auditoria interna com plano, resultado e achados vinculáveis a requisitos e versões do inventário.
+- Registro da análise crítica pela direção, com ata vinculada e ações de acompanhamento independentes ou associadas a uma auditoria.
+- Ações corretivas e de acompanhamento com responsável, prazo, situação e resultado da verificação. Auditorias e ações em aberto entram na fila de pendências.
+- Migração SQLite 4 aplicada automaticamente no mesmo volume Docker.
+
 ## 0.6.0
 
 - Histórico de arquivos e identificadores de versão no inventário, com download privado de cada cópia.
@@ -47,5 +54,5 @@
 | --- | --- | --- |
 | P0 · Segurança e correção | Ampliar a matriz de autorização e auditoria, fortalecer autenticação e sessões, avaliar formatos de arquivo e varredura antimalware e testar restauração de backups. | Planos de acesso e retenção, ambiente de restauração, critérios de segurança para piloto. |
 | P1 · Fluxo guiado | Assistente de perfil da organização. | Modelo de escopo, responsáveis, unidades e ativos. |
-| P2 · Governança | Revisão da suficiência das evidências, fluxos de auditoria interna e ações corretivas, vínculos entre riscos, controles e evidências. | Papéis de revisão, metodologia de risco e política de retenção. |
+| P2 · Governança | Revisão da suficiência das evidências, relatórios de auditoria e vínculos entre riscos, controles e evidências. | Papéis de revisão, metodologia de risco e política de retenção. |
 | P3 · Operação SaaS | PostgreSQL com isolamento reforçado, armazenamento privado de objetos, monitoração e integrações. | P0 validado, estratégia testada de migração e restauração, infraestrutura e requisitos de privacidade. |

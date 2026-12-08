@@ -10,6 +10,7 @@
 - Painel de progresso, filtros, responsáveis, prazos e situação de cada requisito.
 - Guia de implementação com próximo passo sugerido, informações a reunir, exemplos de evidências e modelos relacionados.
 - Fila de pendências com responsáveis e prazos, busca por código ou contexto e links diretos para a avaliação, o documento ou o risco.
+- Programa de auditoria interna, achados e ações corretivas, análises da direção e acompanhamento de suas decisões.
 - Inventário privado de documentos existentes, com versão, responsável, próxima revisão e vínculos reutilizáveis como evidência.
 - Questionário guiado em três etapas, com rascunho por cliente e item, retomada pelo catálogo e revisão antes de confirmar.
 - **23 requisitos das cláusulas 4–10**; perguntas de avaliação por requisito (incluindo análise de mudanças climáticas em 4.1 e 4.2).
@@ -80,6 +81,13 @@ Abra **Guia de implementação** no menu lateral. A página acompanha escopo e r
 
 Abra **Fila de pendências** para distribuir o trabalho. Filtre pelo responsável cadastrado, pelo prazo ou por uma palavra-chave. A fila mostra primeiro os atrasos e os vencimentos dos próximos sete dias. Cada linha leva ao registro em que a equipe acompanha e resolve a ação. A fila é atualizada a partir das avaliações confirmadas, dos registros de risco, das revisões do inventário e das pendências do guia. Um documento que atende vários requisitos aparece uma vez, com as referências vinculadas. Os prazos de revisão usam o fuso `SGSI_TIMEZONE`, com `America/Sao_Paulo` como padrão.
 
+Em **Auditoria e direção**, organize a preparação interna do SGSI.
+
+1. Planeje a auditoria com a data, o auditor, o escopo e os critérios. Durante a execução, registre o que foi observado e associe o requisito, controle ou a cópia do documento de evidência quando pertinente.
+2. Organize as ações por achado, com responsável e prazo. Registre a correção e a causa quando aplicáveis. Para encerrar uma ação, registre o resultado da verificação e vincule, quando disponível, a cópia do documento que o demonstra. Uma ação de não conformidade também requer a causa identificada.
+3. Registre a reunião da direção, os participantes, as informações analisadas e as decisões. Vincule a ata do inventário e a auditoria relacionada quando houver. Adicione ações de acompanhamento às decisões.
+4. A fila mostra as auditorias em aberto, as não conformidades que ainda precisam de ação e as ações em andamento. Use os registros para atualizar as avaliações de 9.2, 9.3 e 10.2 conforme a análise da equipe.
+
 Em **Inventário de documentos**, cadastre a política, ata, planilha ou outro arquivo que a empresa já utiliza. Registre tipo, versão, responsável e próxima revisão conforme os dados disponíveis. Vincule o mesmo arquivo aos requisitos e controles pertinentes a partir do inventário ou da etapa **Evidências**. O guia mostra ausência de evidência na tarefa de avaliação e indica versão, responsável, data ausente ou revisão vencida em **Documentos e revisão**, por requisito ou controle. Um vínculo entra na contagem de evidências. A equipe confere se o arquivo é suficiente e atual antes de confirmar a avaliação.
 
 Ao substituir o arquivo ou alterar o identificador da versão, o inventário cria uma nova cópia no histórico. Os vínculos ativos passam a apontar para a cópia atual. Administradores podem registrar a revisão de cada cópia, com data, responsável e observação opcional. O histórico da avaliação mostra as cópias do inventário que estavam vinculadas a cada confirmação após a atualização e dá acesso ao arquivo correspondente.
@@ -110,7 +118,7 @@ app/assets/cronograma_original.xlsx Planilha de referência original
 
 ## Atualizar o banco do piloto
 
-Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. Na inicialização, a migração 3 registra a cópia armazenada de cada documento do inventário como início de seu histórico. As avaliações e evidências existentes são preservadas. As confirmações feitas na nova versão passam a registrar as cópias vinculadas. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`, que passa a abrigar também as versões anteriores.
+Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. A migração 3 inicia o histórico com a cópia armazenada de cada documento. A migração 4 adiciona os registros de auditoria e direção. As avaliações, evidências e versões existentes são preservadas. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`.
 
 ## Testes
 
@@ -133,4 +141,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.6.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.7.0** · [Changelog e prioridades](CHANGELOG.md)

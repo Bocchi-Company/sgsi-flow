@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% from "_governance_forms.html" import version_picker, version_link, action_form, action_entry %}
+{% block title %}{{ review.title if review.id else 'Registrar análise da direção' }}{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="/auditorias#analises">Auditoria e direção</a></div>
+<header class="page-heading">
+  <div><h1>{{ review.title if review.id else 'Registrar análise da direção' }}</h1>
+    {% if review.id %}<p>Análise crítica pela direção · {{ review.held_on|date_br }}</p>{% endif %}
+  </div>
+</header>
+
+{% macro review_form() %}
+<form class="form-stack assessment-form" method="post" action="/auditorias/direcao/salvar">
+  <input type="hidden" name="csrf_field" value="{{ csrf }}">
+  {% if review.id %}<input type="hidden" name="review_id" value="{{ review.id }}"><input type="hidden" name="updated_at" value="{{ review.updated_at }}">{% endif %}
+  <div><label for="review-title">Título da análise</label>
+    <input id="review-title" name="title" maxlength="180" value="{{ review.title or '' }}" required></div>
+  <div class="input-grid">
+    <div><label for="review-date">Data da reunião</label>
+      <input id="review-date" name="held_on" type="date" value="{{ review.held_on or '' }}" required></div>
+    <div><label for="review-audit">Auditoria relacionada <span class="field-help">(opcional)</span></label>
+      <select id="review-audit" name="audit_id"><option value="">Selecione uma auditoria</option>
+        {% for audit in audits %}<option value="{{ audit.id }}"{% if review.audit_id == audit.id %} selected{% endif %}>{{ audit.title }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <div><label for="review-participants">Participantes</label>
+    <textarea id="review-participants" name="participants" rows="2" maxlength="2000" required>{{ review.participants or '' }}</textarea></div>
+  <div><label for="review-inputs">O que foi analisado?</label>
+    <textarea id="review-inputs" name="inputs" rows="3" maxlength="6000">{{ review.inputs or '' }}</textarea>
+    <small class="field-help">Registre os temas tratados, como indicadores, riscos, auditorias e o andamento das ações anteriores.</small></div>
+  <div><label for="review-conclusions">Decisões da direção</label>
+    <textarea id="review-conclusions" name="conclusions" rows="3" maxlength="6000" required>{{ review.conclusions or '' }}</textarea></div>
+  {{ version_picker('minutes_version_id', 'Ata da reunião', review.minutes_version_id, versions, 'minutes') }}
+  <div class="form-actions"><button class="btn btn-primary" type="submit">{{ 'Salvar análise' if review.id else 'Registrar análise' }}</button></div>
+</form>
+{% endmacro %}
+
+<section class="panel governance-panel" aria-labelledby="management-heading">
+  <h2 id="management-heading">Registro da reunião</h2>
+  {% if review.id %}
+  <strong>Participantes</strong><p class="governance-body">{{ review.participants }}</p>
+  {% if review.inputs %}<strong>Entradas analisadas</strong><p class="governance-body">{{ review.inputs }}</p>{% endif %}
+  <strong>Decisões da direção</strong><p class="governance-body">{{ review.conclusions }}</p>
+  <div class="inventory-actions">
+    {% if review.audit_id %}<a class="text-link" href="/auditorias/{{ review.audit_id }}">Abrir auditoria relacionada</a>{% endif %}
+    {{ version_link(minutes, 'Baixar ata') }}
+  </div>
+  {% if user.role != 'viewer' %}<details class="governance-disclosure"><summary>Editar análise</summary>{{ review_form() }}</details>{% endif %}
+  {% else %}
+  {{ review_form() }}
+  {% endif %}
+</section>
+
+{% if review.id %}
+<section class="panel governance-panel" id="acoes" aria-labelledby="management-actions-heading">
+  <h2 id="management-actions-heading">Acompanhamento das decisões</h2>
+  {% for action in actions %}{{ action_entry(action, none, review.id, action_status, csrf, user.role != 'viewer', versions, version_by_id) }}
+  {% else %}<p>As ações de acompanhamento ficarão nesta seção.</p>{% endfor %}
+  {% if user.role != 'viewer' %}<details class="governance-disclosure"><summary>Adicionar ação da direção</summary>
+    {{ action_form({}, none, review.id, action_status, csrf, versions) }}</details>{% endif %}
+</section>
+{% endif %}
+{% endblock %}
