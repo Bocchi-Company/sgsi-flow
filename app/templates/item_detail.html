@@ -18,6 +18,44 @@
 </dl>
 {% endmacro %}
 
+{% macro evidence_review_panel(source, source_id, file_name) %}
+{% set review = latest_reviews.get((source, source_id)) %}
+{% set prefix = 'parecer-' ~ source ~ '-' ~ source_id %}
+<div class="evidence-review">
+  <p class="evidence-review-status evidence-review-{{ review.status if review else 'pendente' }}">
+    {{ evidence_decisions[review.status] if review else awaiting_review }}
+  </p>
+  {% if review %}
+  <p class="evidence-review-by">{{ review.reviewed_at|datetime_br }} · {{ review.reviewer_name or 'Revisor indisponível' }}</p>
+  {% if review.note %}<p class="evidence-review-note">{{ review.note }}</p>{% endif %}
+  {% endif %}
+  {% if user.role in ('platform', 'admin') %}
+  <details class="evidence-review-form">
+    <summary aria-label="{{ 'Registrar novo parecer' if review else 'Registrar parecer' }} · {{ file_name }}">
+      {{ 'Registrar novo parecer' if review else 'Registrar parecer' }}
+    </summary>
+    <form class="form-stack assessment-form" method="post" action="{{ item_url }}/evidencias/{{ source }}/{{ source_id }}/revisar">
+      <input type="hidden" name="csrf_field" value="{{ csrf }}">
+      <input type="hidden" name="previous_review_id" value="{{ review.id if review else 0 }}">
+      <div>
+        <label for="{{ prefix }}-status">Decisão</label>
+        <select name="status" id="{{ prefix }}-status" required>
+          <option value="">Selecione a decisão</option>
+          {% for key, label in evidence_decisions.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label for="{{ prefix }}-note">Orientação ou observação</label>
+        <textarea name="note" id="{{ prefix }}-note" rows="3" maxlength="2000" aria-describedby="{{ prefix }}-help"></textarea>
+        <small class="field-help" id="{{ prefix }}-help">Para pedir complemento, diga qual documento ou informação ainda falta.</small>
+      </div>
+      <button class="btn btn-primary" type="submit">Salvar parecer</button>
+    </form>
+  </details>
+  {% endif %}
+</div>
+{% endmacro %}
+
 <div class="breadcrumb">
   <a href="/itens/{{ item.kind }}">{{ 'Controles do Anexo A' if is_control else 'Requisitos normativos' }}</a>
   <svg class="ico" aria-hidden="true"><use href="#i-chevron"/></svg><span>{{ item.code }}</span>
@@ -136,18 +174,24 @@
       <p class="assessment-notice">Para concluir esta avaliação, vincule um documento do inventário ou anexe outra evidência.</p>
       {% endif %}
       {% endif %}
+      {% if evidence_count %}
+      <p class="field-help">Os pareceres são registrados para cada arquivo neste requisito ou controle. Ao substituir um arquivo, a nova cópia fica aguardando revisão.</p>
+      {% endif %}
       <div class="inventory-evidence" id="documentos-vinculados">
         <h3 class="subheading">Documentos do inventário <span class="counter">{{ inventory_documents|length }}</span></h3>
         {% if inventory_documents %}
         <ul class="assessment-files">
           {% for document in inventory_documents %}
-          <li class="evidence-item">
+          <li class="evidence-entry" id="evidencia-inventario-{{ document.id }}">
+          <div class="evidence-item">
             <div class="assessment-file-info">
               <a class="text-link" href="/inventario/{{ document.id }}">{{ document.title }}</a>
-              <small>{{ document.original_name }}{% if document.version %} · Versão {{ document.version }}{% endif %}</small>
+              <small>{{ document.original_name }} · Cópia {{ document.revision }}{% if document.version %} · Versão {{ document.version }}{% endif %}</small>
               {% if document.gaps %}<p class="inventory-pending">{{ document.gaps|join(' · ') }}</p>{% endif %}
             </div>
-            <a class="icon-button" href="/inventario/{{ document.id }}/baixar" aria-label="Baixar {{ document.title }}"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg></a>
+            <a class="icon-button" href="/inventario/{{ document.id }}/versoes/{{ document.version_id }}/baixar" aria-label="Baixar {{ document.title }} · cópia {{ document.revision }}"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg></a>
+          </div>
+          {{ evidence_review_panel('inventario', document.version_id, document.title) }}
           </li>
           {% endfor %}
         </ul>
@@ -194,7 +238,8 @@
       {% if evidences %}
       <ul class="assessment-files">
         {% for evidence in evidences %}
-        <li class="evidence-item">
+        <li class="evidence-entry" id="evidencia-anexo-{{ evidence.id }}">
+        <div class="evidence-item">
           <span class="evidence-icon"><svg class="ico" aria-hidden="true"><use href="#i-file"/></svg></span>
           <div class="assessment-file-info">
             <strong>{{ evidence.original_name }}</strong>
@@ -209,11 +254,30 @@
             <button type="submit" class="remove-button" aria-label="Remover {{ evidence.original_name }}">×</button>
           </form>
           {% endif %}
+        </div>
+        {{ evidence_review_panel('anexo', evidence.id, evidence.original_name) }}
         </li>
         {% endfor %}
       </ul>
       {% else %}
       <p class="assessment-empty">Nenhum anexo direto neste item.</p>
+      {% endif %}
+      {% if evidence_reviews %}
+      <details class="assessment-inventory-history evidence-review-history">
+        <summary>Histórico de pareceres</summary>
+        <ul>
+          {% for review in evidence_reviews %}
+          <li>
+            <strong>{{ evidence_decisions[review.status] }} · {{ review.title }}</strong>
+            {% if review.version_id %}
+            <a class="text-link" href="/inventario/{{ review.document_id }}/versoes/{{ review.version_id }}/baixar">Baixar cópia {{ review.revision }}{% if review.version %} · versão {{ review.version }}{% endif %}</a>
+            {% endif %}
+            <p>{{ review.reviewed_at|datetime_br }} · {{ review.reviewer_name or 'Revisor indisponível' }}</p>
+            {% if review.note %}<p class="evidence-review-note">{{ review.note }}</p>{% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </details>
       {% endif %}
       {% if can_edit %}
       <div class="form-actions assessment-navigation">

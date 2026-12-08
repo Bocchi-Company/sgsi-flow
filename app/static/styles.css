@@ -346,3 +346,21 @@ tr[id^="risco-"]:target { background: #edf2ff; }
   .checklist-step .btn { justify-self: start; }
   .checklist-item > summary, .checklist-body { padding-inline: 12px; }
 }
+
+.evidence-entry { min-width: 0; border: 1px solid var(--line); border-radius: 8px; }
+.evidence-entry:target { border-color: #8fa9ee; box-shadow: 0 0 0 1px #8fa9ee; }
+.evidence-entry > .evidence-item { border: 0; border-radius: 8px 8px 0 0; }
+.evidence-review { border-top: 1px solid var(--line); padding: 9px 11px; overflow-wrap: anywhere; }
+.evidence-review-status { display: inline-block; margin: 0 0 3px; padding: 2px 7px; border-radius: 5px; font-size: 12px; font-weight: 700; }
+.evidence-review-pendente { color: #314b76; background: #edf2ff; }
+.evidence-review-complementar { color: #704500; background: #fff3d9; }
+.evidence-review-aceita { color: #185b3d; background: #eaf6ef; }
+.evidence-review-by, .evidence-review-history p { color: #405372; font-size: 12px; margin: 2px 0; }
+.evidence-review-note { white-space: pre-wrap; margin: 4px 0; overflow-wrap: anywhere; }
+.evidence-review-form > summary { color: #314b76; font-weight: 650; cursor: pointer; padding-block: 5px; }
+.evidence-review-form form { margin: 5px 0; }
+.evidence-review-form :is(select, textarea) { width: 100%; min-width: 0; }
+.evidence-review-form .btn { justify-self: start; }
+.evidence-review-history ul { list-style: none; padding: 0 12px 10px; margin: 0; }
+.evidence-review-history li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.evidence-review-history a { display: block; white-space: normal; }

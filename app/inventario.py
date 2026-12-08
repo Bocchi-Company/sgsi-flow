@@ -128,6 +128,8 @@ def has_history(conn, oid, document_id):
         SELECT COUNT(v.id)>1 OR MAX(r.version_id IS NOT NULL) OR MAX(EXISTS (
             SELECT 1 FROM assessment_inventory_history h WHERE h.org_id=v.org_id AND h.version_id=v.id
             UNION ALL
+            SELECT 1 FROM assessment_evidence_reviews r WHERE r.org_id=v.org_id AND r.version_id=v.id
+            UNION ALL
             SELECT 1 FROM internal_audits a WHERE a.org_id=v.org_id AND a.report_version_id=v.id
             UNION ALL
             SELECT 1 FROM audit_findings f WHERE f.org_id=v.org_id AND f.evidence_version_id=v.id

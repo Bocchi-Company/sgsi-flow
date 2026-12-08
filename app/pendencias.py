@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import date
 import unicodedata
 
-from . import governanca, inventario
+from . import governanca, inventario, revisao_evidencias
 from .orientacao import DOCUMENT_STAGE, RISK_STAGE, Task, build_journey
 
 PERIODS = {
@@ -16,6 +16,7 @@ PERIODS = {
 }
 OWNER_UNSET = 'sem-responsavel'
 GOVERNANCE_STAGE = 'Auditoria e direção'
+EVIDENCE_STAGE = 'Revisão de evidências'
 
 
 def search_key(value):
@@ -117,6 +118,8 @@ def build_queue(conn, org, role, today):
     stages = build_journey(conn, org, role, include_inventory_links=False)
     entries = [(stage.title, task) for stage in stages for task in stage.tasks]
     entries.extend((DOCUMENT_STAGE, task) for task in inventory_tasks(conn, org['id'], today))
+    entries.extend((EVIDENCE_STAGE, revisao_evidencias.task_for(source))
+                   for source in revisao_evidencias.complements(conn, org['id']))
     entries.extend((RISK_STAGE, task) for task in risk_tasks(conn, org['id']))
     entries.extend((GOVERNANCE_STAGE, task) for task in governance_tasks(conn, org['id']))
     queue = [Entry(task, stage, *deadline_state(task.due_date, today)) for stage, task in entries]

@@ -10,7 +10,7 @@ from fastapi.responses import RedirectResponse,FileResponse,HTMLResponse,Streami
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
-from . import db, governanca, inventario, pendencias, verificacao
+from . import db, governanca, inventario, pendencias, revisao_evidencias, verificacao
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -21,7 +21,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.8.0'
+VERSION = '0.9.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 
 @asynccontextmanager
@@ -371,6 +371,7 @@ def item_detail(req:Request,item_id:int,etapa:str=''):
     can_edit = u['role'] != 'viewer'
     today = db.local_date().isoformat()
     with db.connect() as c:
+        c.execute('BEGIN')
         item=enrich(check_item(c,oid,item_id))
         evidence=[dict(x) for x in c.execute('''SELECT e.*,u.name uploaded_by_name FROM evidences e LEFT JOIN users u ON u.id=e.uploaded_by WHERE e.org_id=? AND e.assessment_id=? ORDER BY e.id DESC''',(oid,item_id)).fetchall()]
         linked = [dict(row, gaps=inventario.gaps(row, today)) for row in inventario.linked_documents(c, oid, item_id)]
@@ -386,6 +387,11 @@ def item_detail(req:Request,item_id:int,etapa:str=''):
                 etapa = 'revisao' if evidence_count or answers['applicable'] == 'nao' else 'evidencias'
         available = inventario.available_documents(c, oid, item_id) if can_edit and etapa == 'evidencias' else []
         inventory_history = inventario.assessment_history(c, oid, item_id) if etapa in ('evidencias', 'revisao') else []
+        evidence_reviews = revisao_evidencias.history(c, oid, item_id) if etapa == 'evidencias' else []
+    latest_reviews = {}
+    for review in evidence_reviews:
+        source_key = ('inventario', review['version_id']) if review['version_id'] else ('anexo', review['evidence_id'])
+        latest_reviews.setdefault(source_key, review)
     recs=[x.strip(' -•\t') for x in re.split(r'\n\s*-\s*|\n(?=\w)|\s+\-\s+(?=[A-ZÁÉÍÓÚ])',item['evidence_examples']) if x.strip(' -•\t')][:15]
     issues = assessment_issues(item, answers, evidence_count, guided=True)
     gap = item_task(item, answers, evidence_count, can_edit=can_edit, draft=bool(draft))
@@ -394,7 +400,9 @@ def item_detail(req:Request,item_id:int,etapa:str=''):
                 can_edit=can_edit, evidences=evidence, evidence_recs=recs, issues=issues, gap=gap,
                 practical_help=requirement_help(item), guide_models=suggested_models(item),
                 inventory_documents=linked, available_inventory=available, evidence_count=evidence_count,
-                inventory_history=inventory_history, inventory_review_key=inventario.evidence_revision(linked))
+                inventory_history=inventory_history, inventory_review_key=inventario.evidence_revision(linked),
+                evidence_reviews=evidence_reviews, latest_reviews=latest_reviews,
+                evidence_decisions=revisao_evidencias.DECISIONS, awaiting_review=revisao_evidencias.AWAITING)
 
 def assessment_form(status: str = Form(...), applicable: str = Form('a_definir'),
                     applicability_reason: str = Form(''), implementation: str = Form(''),
@@ -564,6 +572,42 @@ async def add_evidence(req:Request,item_id:int,arquivo:UploadFile=File(...),note
         raise
     flash(req,'Evidência anexada e vinculada a este item.','success')
     return redirect(f'/item/{item_id}?etapa=evidencias')
+
+
+@app.post('/item/{item_id}/evidencias/{source}/{source_id}/revisar')
+def evidence_review(req: Request, item_id: int, source: str, source_id: int,
+                    csrf_field: str = Form(...), status: str = Form(...),
+                    previous_review_id: int = Form(..., ge=0), note: str = Form('', max_length=2000)):
+    u = must_login(req)
+    must_admin(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    if status not in revisao_evidencias.DECISIONS:
+        raise HTTPException(400, detail='Selecione uma decisão válida para a evidência.')
+    note = note.strip()
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        target = revisao_evidencias.current_source(c, oid, item_id, source, source_id)
+        if not target:
+            if source == 'inventario':
+                previous = revisao_evidencias.linked_document_for_version(c, oid, item_id, source_id)
+                if previous:
+                    flash(req, 'O documento mudou de versão. Confira a cópia atual antes de registrar o parecer.', 'error')
+                    return redirect(revisao_evidencias.return_url(item_id, source, previous['document_id']))
+            raise HTTPException(404, detail='Arquivo indisponível nesta avaliação. Confira os vínculos e versões na etapa Evidências.')
+        url = revisao_evidencias.return_url(item_id, source, target['document_id'] or target['evidence_id'])
+        if previous_review_id != (target['review_id'] or 0):
+            flash(req, 'O parecer mudou em outra sessão. Confira a decisão mais recente antes de revisar de novo.', 'error')
+            return redirect(url)
+        if status == 'complementar' and not note:
+            flash(req, 'Informe qual documento ou informação é necessário para complementar a evidência.', 'error')
+            return redirect(url)
+        if not revisao_evidencias.file_path(target).is_file():
+            raise HTTPException(404, detail='Arquivo indisponível para revisão.')
+        revisao_evidencias.save(c, target, u['id'], status, note)
+    flash(req, 'Parecer registrado para esta evidência.', 'success')
+    return redirect(url)
+
 
 @app.get('/evidencias/{evid_id}/baixar')
 def get_evidence(req:Request,evid_id:int):

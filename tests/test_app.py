@@ -258,7 +258,7 @@ def test_draft_migration_preserves_legacy_assessments(ctx, monkeypatch, tmp_path
     db.init_db()
     db.init_db()
     with db.connect() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 4
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 5
         assert conn.execute("SELECT implementation FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()[0] == 'Registro pré-existente'
         assert conn.execute('SELECT COUNT(*) FROM assessments WHERE org_id=?', (oid,)).fetchone()[0] == 116
         assert conn.execute('SELECT COUNT(*) FROM assessment_drafts').fetchone()[0] == 0
@@ -664,7 +664,7 @@ def test_inventory_migration_imports_existing_copy_without_adding_confirmations(
     db.init_db()
     db.init_db()
     with db.connect() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 4
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 5
         revision = conn.execute('SELECT * FROM inventory_versions WHERE org_id=? AND document_id=?', (oid, did)).fetchone()
         assert revision['revision'] == 1 and revision['version'] == '2.0'
         assert revision['created_by'] is None and revision['storage_name'] == 'legado.txt'
@@ -943,7 +943,7 @@ def test_requirement_checklist_tracks_confirmed_assessment_and_inventory(ctx):
             'inventory_revision': field_value(review, 'inventory_revision'),
         })
         checklist = client.get(checklist_url + '&situacao=pendentes')
-        assert checklist.context['requirements'][0]['pending_count'] == 1
+        assert checklist.context['requirements'][0]['pending_count'] == 2
         assert 'Avaliação concluída' in checklist.text and 'Equipe de Segurança' in checklist.text
         assert f'{doc_url}#dados-do-documento' in checklist.text and 'Versão não informada' in checklist.text
         assert not client.get(checklist_url + '&situacao=em-dia').context['requirements']
@@ -953,6 +953,11 @@ def test_requirement_checklist_tracks_confirmed_assessment_and_inventory(ctx):
             'csrf_field': csrf, 'updated_at': field_value(document.text, 'updated_at'),
             'title': 'Política vigente da organização', 'category': 'Política',
             'version': '1.0', 'owner': 'Equipe de Segurança', 'review_due': db.local_date().isoformat(),
+        })
+        with db.connect() as conn:
+            current = conn.execute('SELECT id FROM inventory_current_versions WHERE document_id=?', (doc['id'],)).fetchone()
+        client.post(f"{url}/evidencias/inventario/{current['id']}/revisar", data={
+            'csrf_field': csrf, 'status': 'aceita', 'previous_review_id': 0,
         })
         up_to_date = client.get(checklist_url + '&situacao=em-dia')
         assert up_to_date.context['requirements'][0]['pending_count'] == 0
@@ -1009,3 +1014,130 @@ def test_requirement_checklist_management_review_and_tenant_access(ctx):
         other = client.get(checklist_url)
         assert 'Análise exclusiva da direção' not in other.text and url not in other.text
         assert client.get(url).status_code == 404
+
+
+def test_inventory_evidence_reviews_are_per_item_and_version(ctx):
+    from app.main import app
+
+    _, db, _ = ctx
+    with TestClient(app) as client:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Revisão de documentos vinculados')
+        with db.connect() as conn:
+            oid = conn.execute('SELECT id FROM organizations WHERE name=?', ('Revisão de documentos vinculados',)).fetchone()[0]
+            ids = dict(conn.execute('SELECT item_code,id FROM assessments WHERE org_id=?', (oid,)).fetchall())
+        item, other = f"/item/{ids['5.2']}", f"/item/{ids['A.5.1']}"
+        client.post(item, data={'csrf_field': csrf, 'status': 'em_andamento', 'owner': 'Equipe de Segurança',
+                                'implementation': 'A política foi distribuída no portal da organização.'})
+
+        original = b'Politica vigente para revisao.'
+        fields = {'csrf_field': csrf, 'title': 'Política revisada por requisito', 'category': 'Política',
+                  'version': '1.0', 'assessment_id': ids['5.2']}
+        created = client.post('/inventario', data=fields, files={'arquivo': ('politica.txt', original)},
+                              follow_redirects=False)
+        assert created.status_code == 303
+        with db.connect() as conn:
+            doc = conn.execute('SELECT * FROM inventory_current_versions WHERE org_id=?', (oid,)).fetchone()
+        doc_url = f"/inventario/{doc['document_id']}"
+        client.post('/inventario/vinculos', data={'csrf_field': csrf, 'document_id': doc['document_id'],
+                                                 'assessment_id': ids['A.5.1']})
+
+        form = {'csrf_field': csrf, 'previous_review_id': 0, 'status': 'complementar'}
+        review_url = f"{item}/evidencias/inventario/{doc['id']}/revisar"
+        before = client.get('/verificacao?q=5.2').text
+        assert 'Aguardando revisão · Política revisada por requisito' in before
+        missing_note = client.post(review_url, data={**form, 'note': '   '})
+        assert 'Informe qual documento ou informação' in missing_note.text
+        instruction = 'Vincular o registro de aprovação desta versão.'
+        saved = client.post(review_url, data={**form, 'note': instruction}, follow_redirects=False)
+        anchor = f"{item}?etapa=evidencias#evidencia-inventario-{doc['document_id']}"
+        assert saved.headers['location'] == anchor
+        checklist = client.get('/verificacao?q=5.2')
+        assert instruction in checklist.text
+        assert checklist.context['requirements'][0]['next_check'].detail == instruction
+        queue = client.get('/pendencias', params={'q': 'registro de aprovacao desta versao',
+                                                  'responsavel': 'nome:equipe de segurança'})
+        assert queue.text.count('queue-row') == 1 and anchor in queue.text
+        assert 'Precisa de complemento' in queue.text and 'Equipe de Segurança' in queue.text
+        unreviewed_control = client.get(other + '?etapa=evidencias')
+        assert 'Aguardando revisão' in unreviewed_control.text and instruction not in unreviewed_control.text
+        client.post(f"{other}/evidencias/inventario/{doc['id']}/revisar", data={**form, 'status': 'aceita'})
+        assert instruction in client.get('/verificacao?q=5.2').text
+
+        client.post(doc_url, data={**fields, 'version': '2.0',
+                                  'updated_at': field_value(client.get(doc_url).text, 'updated_at')},
+                    files={'arquivo': ('politica-atualizada.txt', b'Nova versao.')})
+        stale_version = client.post(review_url, data={**form, 'status': 'aceita'})
+        assert 'O documento mudou de versão' in stale_version.text
+        current = client.get('/verificacao?q=5.2').text
+        assert 'Aguardando revisão · Política revisada por requisito' in current and instruction not in current
+        assert instruction not in client.get('/pendencias?q=registro+de+aprovacao+desta+versao').text
+        evidence = client.get(item + '?etapa=evidencias').text
+        prior_file = f"{doc_url}/versoes/{doc['id']}/baixar"
+        assert 'Histórico de pareceres' in evidence and instruction in evidence and prior_file in evidence
+        assert client.get(prior_file).content == original
+
+        single_fields = {key: value for key, value in fields.items() if key != 'assessment_id'}
+        single = client.post('/inventario', data={**single_fields, 'title': 'Documento com um parecer'},
+                             files={'arquivo': ('single.txt', b'Evidencia preservada.')}, follow_redirects=False)
+        single_url = single.headers['location']
+        single_id = single_url.rsplit('/', 1)[1]
+        client.post('/inventario/vinculos', data={'csrf_field': csrf, 'document_id': single_id,
+                                                 'assessment_id': ids['5.2']})
+        with db.connect() as conn:
+            version = conn.execute('SELECT id FROM inventory_current_versions WHERE org_id=? AND document_id=?',
+                                   (oid, single_id)).fetchone()[0]
+        client.post(f'{item}/evidencias/inventario/{version}/revisar', data={**form, 'status': 'aceita'})
+        archived = client.post(f'{single_url}/excluir', data={'csrf_field': csrf})
+        assert 'Documento arquivado' in archived.text
+        assert client.get(f'{single_url}/versoes/{version}/baixar').content == b'Evidencia preservada.'
+
+
+def test_direct_evidence_reviews_validate_role_scope_and_stale_forms(ctx):
+    from app.main import app
+
+    _, db, _ = ctx
+    with TestClient(app) as client, TestClient(app) as editor, TestClient(app) as viewer:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Pareceres de anexos reservados')
+        for role in ('editor', 'viewer'):
+            client.post('/usuarios', data={'csrf_field': csrf, 'name': f'Usuário {role}', 'role': role,
+                                           'email': f'parecer-{role}@test.local', 'password': 'senha-teste-evidencia'})
+        with db.connect() as conn:
+            oid = conn.execute('SELECT id FROM organizations WHERE name=?', ('Pareceres de anexos reservados',)).fetchone()[0]
+            ids = dict(conn.execute('SELECT item_code,id FROM assessments WHERE org_id=?', (oid,)).fetchall())
+        item = f"/item/{ids['7.2']}"
+        client.post(item + '/evidencias', data={'csrf_field': csrf},
+                    files={'arquivo': ('registro.txt', b'Capacitacao de exemplo.')})
+        with db.connect() as conn:
+            evidence_id = conn.execute('SELECT id FROM evidences WHERE org_id=?', (oid,)).fetchone()[0]
+        target = f'/evidencias/anexo/{evidence_id}/revisar'
+        form = {'csrf_field': csrf, 'previous_review_id': 0, 'status': 'aceita', 'note': '<b>Anexo conferido.</b>'}
+        assert client.post(item + target, data={**form, 'csrf_field': 'errado'}).status_code == 403
+        assert client.post(f"/item/{ids['7.3']}" + target, data=form).status_code == 404
+        saved = client.post(item + target, data=form)
+        assert 'Parecer registrado' in saved.text and '&lt;b&gt;Anexo conferido.&lt;/b&gt;' in saved.text
+        stale = client.post(item + target, data={**form, 'status': 'complementar', 'note': 'Parecer obsoleto.'})
+        assert 'O parecer mudou em outra sessão' in stale.text and 'Parecer obsoleto.' not in stale.text
+        with db.connect() as conn:
+            current, = conn.execute('SELECT id,status FROM assessment_evidence_reviews WHERE org_id=?', (oid,)).fetchall()
+        assert current['status'] == 'aceita'
+        assert 'Aceita · registro.txt' in client.get('/verificacao?q=7.2').text
+
+        for user, role in ((editor, 'editor'), (viewer, 'viewer')):
+            login(user, f'parecer-{role}@test.local', 'senha-teste-evidencia')
+            readable = user.get(item + '?etapa=evidencias')
+            assert 'Anexo conferido.' in readable.text and 'Salvar parecer' not in readable.text
+            assert user.post(item + target, data={**form, 'csrf_field': token(readable.text),
+                                                 'previous_review_id': current['id']}).status_code == 403
+
+        update = client.post(item + target, data={**form, 'previous_review_id': current['id'],
+                                                 'status': 'complementar', 'note': 'Indique a data do treinamento.'})
+        assert 'Histórico de pareceres' in update.text and 'Indique a data do treinamento.' in update.text
+        create_client(client, csrf, 'Outra organização para pareceres')
+        assert client.post(item + target, data=form).status_code == 404
+        assert 'Indique a data do treinamento.' not in client.get('/verificacao?q=7.2').text
+        with db.connect() as conn:
+            assert conn.execute('PRAGMA foreign_key_check').fetchall() == []

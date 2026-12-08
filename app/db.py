@@ -321,6 +321,37 @@ MIGRATIONS = {
         CREATE INDEX IF NOT EXISTS idx_governance_actions_review ON governance_actions(org_id,review_id);
         CREATE INDEX IF NOT EXISTS idx_governance_actions_inventory ON governance_actions(org_id,verification_version_id);
     ''',
+    5: '''
+        CREATE UNIQUE INDEX IF NOT EXISTS idx_evidence_review_target ON evidences(org_id,assessment_id,id);
+        CREATE TABLE IF NOT EXISTS assessment_evidence_reviews (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            org_id INTEGER NOT NULL,
+            assessment_id INTEGER NOT NULL,
+            evidence_id INTEGER,
+            version_id INTEGER,
+            status TEXT NOT NULL CHECK (status IN ('aceita','complementar')),
+            note TEXT NOT NULL CHECK (status!='complementar' OR length(trim(note))>0),
+            reviewed_by INTEGER NOT NULL REFERENCES users(id),
+            reviewed_at TEXT NOT NULL,
+            CHECK ((evidence_id IS NULL) <> (version_id IS NULL)),
+            FOREIGN KEY (org_id,assessment_id) REFERENCES assessments(org_id,id) ON DELETE CASCADE,
+            FOREIGN KEY (org_id,assessment_id,evidence_id)
+                REFERENCES evidences(org_id,assessment_id,id) ON DELETE CASCADE,
+            FOREIGN KEY (org_id,version_id) REFERENCES inventory_versions(org_id,id) ON DELETE RESTRICT
+        );
+        CREATE INDEX IF NOT EXISTS idx_evidence_reviews_latest
+            ON assessment_evidence_reviews(org_id,assessment_id,evidence_id,version_id,id);
+        CREATE INDEX IF NOT EXISTS idx_evidence_reviews_version ON assessment_evidence_reviews(org_id,version_id);
+        CREATE VIEW IF NOT EXISTS assessment_review_sources AS
+            SELECT e.org_id,e.assessment_id,e.id AS evidence_id,NULL AS version_id,NULL AS document_id,
+                   e.id AS source_id,'anexo' AS source,e.original_name AS title,e.storage_name
+            FROM evidences e
+            UNION ALL
+            SELECT l.org_id,l.assessment_id,NULL,v.id,d.id,v.id,'inventario',d.title,v.storage_name
+            FROM inventory_links l
+            JOIN inventory_documents d ON d.org_id=l.org_id AND d.id=l.document_id
+            JOIN inventory_current_versions v ON v.org_id=l.org_id AND v.document_id=l.document_id;
+    ''',
 }
 
 

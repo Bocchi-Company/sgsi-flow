@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+- Administradores registram pareceres por anexo direto ou versão do inventário em cada requisito ou controle, com autor, data e histórico.
+- A lista de verificação mostra o parecer de cada evidência. Pedidos de complemento incluem orientação e aparecem também na fila de pendências.
+- Uma nova cópia do inventário começa aguardando revisão. A migração SQLite 5 preserva os arquivos e registros anteriores no volume Docker existente.
+
 ## 0.8.0
 
 - Lista de verificação dos 23 requisitos, com busca por código ou nome, filtro por pendências e links para registrar a prática, vincular evidências e revisar a avaliação.

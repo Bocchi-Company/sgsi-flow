@@ -3,7 +3,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
 
-from . import governanca, inventario, pendencias
+from . import governanca, inventario, pendencias, revisao_evidencias
 from .db import CATALOG_BY_KEY
 from .orientacao import requirement_help
 
@@ -19,7 +19,7 @@ class Check:
     due_date: str = ''
 
 
-def assessment_checks(item, can_edit):
+def assessment_checks(item, can_edit, evidence_reviews):
     url = f"/item/{item['id']}"
     guidance, examples, _models = requirement_help(item)
     practice = bool(item['implementation'].strip())
@@ -38,6 +38,7 @@ def assessment_checks(item, can_edit):
         yield Check('Vincular evidência à avaliação',
                     f'Anexe um registro ou selecione um documento do inventário. Exemplos — {examples}',
                     f'{url}?etapa=evidencias', 'Vincular evidência' if can_edit else 'Ver evidências')
+    yield from evidence_reviews
     yield Check('Avaliação concluída' if concluded else 'Revisar e concluir a avaliação',
                 'A situação registrada é Concluído.' if concluded else
                 'Na etapa Responder, selecione Concluído quando o trabalho estiver pronto. '
@@ -140,13 +141,22 @@ def build_checklist(conn, org, role, today):
         by_item[code].append(check)
     for code, check in governance_checks(conn, oid, items, can_edit):
         by_item[code].append(check)
+    reviews_by_assessment = defaultdict(list)
+    for source in revisao_evidencias.requirements(conn, oid):
+        task = revisao_evidencias.task_for(source)
+        reviews_by_assessment[source['assessment_id']].append(
+            Check(f'{task.status} · {task.title}', task.detail, task.href, task.action,
+                  pending=source['status'] != 'aceita', owner=task.owner, due_date=task.due_date)
+        )
     by_assessment = defaultdict(list)
     for assessment_id, check in inventory_checks(conn, oid, today, can_edit):
         by_assessment[assessment_id].append(check)
 
     requirements = []
     for code, row in items.items():
-        checks = list(assessment_checks(row, can_edit)) + by_item[code] + by_assessment[row['id']]
+        assessment_id = row['id']
+        checks = (list(assessment_checks(row, can_edit, reviews_by_assessment[assessment_id]))
+                  + by_item[code] + by_assessment[assessment_id])
         pending = [check for check in checks if check.pending]
         requirements.append(dict(row, title=CATALOG_BY_KEY[('requisito', code)]['title'],
                                  checks=checks, pending_count=len(pending),

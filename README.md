@@ -10,6 +10,7 @@
 - Painel de progresso, filtros, responsáveis, prazos e situação de cada requisito.
 - Guia de implementação com próximo passo sugerido, informações a reunir, exemplos de evidências e modelos relacionados.
 - Lista de verificação dos 23 requisitos com registros existentes, pendências, exemplos e links para resolver cada ponto.
+- Pareceres por evidência em cada requisito ou controle, com histórico, autor, orientação para complemento e vínculo à cópia revisada.
 - Fila de pendências com responsáveis e prazos, busca por código ou contexto e links diretos para a avaliação, o documento ou o risco.
 - Programa de auditoria interna, achados e ações corretivas, análises da direção e acompanhamento de suas decisões.
 - Inventário privado de documentos existentes, com versão, responsável, próxima revisão e vínculos reutilizáveis como evidência.
@@ -82,6 +83,8 @@ Abra **Guia de implementação** no menu lateral. A página acompanha escopo e r
 
 Em **Lista de verificação**, pesquise um requisito pelo código ou nome, ou filtre por situação. Abra o requisito para ver a prática descrita, as evidências vinculadas, a situação da avaliação e os pontos que ainda precisam de ação. Cada ponto informa o que fazer e leva à tela correspondente. A lista também indica dados faltantes ou revisão vencida em documentos vinculados e traz registros de auditoria, direção e ações corretivas quando relacionados ao requisito. No 9.3, por exemplo, a lista mostra se a reunião foi registrada e indica onde vincular a ata. As informações da avaliação vêm da última versão confirmada. A organização avalia a suficiência das evidências e o atendimento aos requisitos.
 
+Na etapa **Evidências** de um requisito ou controle, administradores podem abrir o arquivo e usar **Registrar parecer** para marcar **Aceita** ou **Precisa de complemento**. Ao pedir complemento, descreva qual documento ou informação falta. A **Fila de pendências** mostra a orientação, o responsável e o prazo definidos na avaliação e um link para o arquivo. A **Lista de verificação** também mostra evidências aguardando revisão nos requisitos das cláusulas 4 a 10. Colaboradores podem anexar o complemento e solicitar à equipe revisora um novo parecer. Se um documento do inventário mudar de versão, a nova cópia fica **Aguardando revisão** e os pareceres da anterior ficam no histórico. Cada parecer vale para o arquivo e o requisito ou controle em que foi registrado. Ele acompanha a revisão pela equipe e a situação da avaliação continua sendo atualizada no fluxo normal.
+
 Abra **Fila de pendências** para distribuir o trabalho. Filtre pelo responsável cadastrado, pelo prazo ou por uma palavra-chave. A fila mostra primeiro os atrasos e os vencimentos dos próximos sete dias. Cada linha leva ao registro em que a equipe acompanha e resolve a ação. A fila é atualizada a partir das avaliações confirmadas, dos registros de risco, das revisões do inventário e das pendências do guia. Um documento que atende vários requisitos aparece uma vez, com as referências vinculadas. Os prazos de revisão usam o fuso `SGSI_TIMEZONE`, com `America/Sao_Paulo` como padrão.
 
 Em **Auditoria e direção**, organize a preparação interna do SGSI.
@@ -121,7 +124,7 @@ app/assets/cronograma_original.xlsx Planilha de referência original
 
 ## Atualizar o banco do piloto
 
-Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. A migração 3 inicia o histórico com a cópia armazenada de cada documento. A migração 4 adiciona os registros de auditoria e direção. As avaliações, evidências e versões existentes são preservadas. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`.
+Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. A migração 3 inicia o histórico com a cópia armazenada de cada documento. A migração 4 adiciona os registros de auditoria e direção. A migração 5 adiciona os pareceres de evidências. As avaliações, evidências e versões existentes são preservadas e os arquivos sem parecer aparecem como **Aguardando revisão**. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`.
 
 ## Testes
 
@@ -144,4 +147,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.8.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.9.0** · [Changelog e prioridades](CHANGELOG.md)
