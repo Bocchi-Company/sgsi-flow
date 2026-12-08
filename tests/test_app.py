@@ -258,10 +258,11 @@ def test_draft_migration_preserves_legacy_assessments(ctx, monkeypatch, tmp_path
     db.init_db()
     db.init_db()
     with db.connect() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 1
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 2
         assert conn.execute("SELECT implementation FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()[0] == 'Registro pré-existente'
         assert conn.execute('SELECT COUNT(*) FROM assessments WHERE org_id=?', (oid,)).fetchone()[0] == 116
         assert conn.execute('SELECT COUNT(*) FROM assessment_drafts').fetchone()[0] == 0
+        assert conn.execute('SELECT COUNT(*) FROM inventory_documents').fetchone()[0] == 0
         item = conn.execute("SELECT id FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()['id']
         another_org = db.create_org(conn, 'Cliente errado', 'cliente-errado')
         with pytest.raises(sqlite3.IntegrityError):
@@ -423,3 +424,120 @@ def test_journey_documents_and_drafts_are_scoped(ctx):
         assert 'Última minuta da organização A' not in other
         assert 'Rascunho disponível' not in other
         assert f'{url}?etapa=' not in other
+
+
+def test_inventory_drives_requirement_gaps_and_evidence(ctx):
+    _, db, _ = ctx
+    from app.main import app
+
+    with TestClient(app) as client:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Inventário Guia')
+        with db.connect() as conn:
+            oid = conn.execute("SELECT id FROM organizations WHERE name='Inventário Guia'").fetchone()['id']
+            ids = dict(conn.execute('SELECT item_code,id FROM assessments WHERE org_id=?', (oid,)).fetchall())
+        first = f'/item/{ids["4.1"]}'
+        second = f'/item/{ids["4.2"]}'
+        client.post(first, data={'csrf_field': csrf, 'status': 'em_andamento', 'implementation': 'Contexto avaliado pela direção.'})
+        assert f'<a class="btn btn-primary" href="{first}?etapa=evidencias">' in client.get('/jornada').text
+        form = client.get(f'/inventario/novo?item={ids["4.1"]}').text
+        assert 'O arquivo será vinculado a 4.1' in form
+        fields = {'csrf_field': csrf, 'title': 'Ata da avaliação de contexto', 'category': 'Ata',
+                  'assessment_id': ids['4.1'], 'review_due': '2000-01-01'}
+        rejected = client.post('/inventario', data=fields, files={'arquivo': ('ata.exe', b'Arquivo invalido')})
+        assert 'Formato não permitido' in rejected.text
+        assert 'Ata da avaliação de contexto' in rejected.text
+
+        original = b'Ata interna para servir de exemplo.'
+        uploaded = client.post('/inventario', data=fields, files={'arquivo': ('ata.txt', original)}, follow_redirects=False)
+        assert uploaded.headers['location'] == first + '?etapa=evidencias#documentos-vinculados'
+        with db.connect() as conn:
+            document = conn.execute('SELECT * FROM inventory_documents WHERE org_id=?', (oid,)).fetchone()
+            assert conn.execute('SELECT COUNT(*) FROM inventory_documents WHERE org_id=?', (oid,)).fetchone()[0] == 1
+        detail = f'/inventario/{document["id"]}'
+        assert client.get(detail + '/baixar').content == original
+
+        link = {'csrf_field': csrf, 'document_id': document['id'], 'assessment_id': ids['4.2'], 'origem': 'item'}
+        for _ in range(2):
+            ret = client.post('/inventario/vinculos', data=link, follow_redirects=False)
+            assert ret.headers['location'] == second + '?etapa=evidencias#documentos-vinculados'
+        with db.connect() as conn:
+            assert conn.execute('SELECT COUNT(*) FROM inventory_links WHERE org_id=?', (oid,)).fetchone()[0] == 2
+
+        for url in (first, second):
+            body = client.get(url + '?etapa=evidencias').text
+            assert 'Ata da avaliação de contexto' in body
+            assert 'Versão não informada' in body and 'Revisão vencida' in body
+        guide = client.get('/jornada').text
+        assert 'Consultar documentos vinculados · 4.1' in guide
+        assert 'Consultar documentos vinculados · 4.2' in guide
+        assert 'Versão não informada, Responsável não informado, Revisão vencida' in guide
+        assert f'<a class="btn btn-primary" href="{first}?etapa=resposta">' in guide
+
+        # A linked file supplies evidence, while administrative gaps remain visible.
+        form = client.get(first + '?etapa=resposta').text
+        client.post(first + '/rascunho', data={
+            'csrf_field': csrf, 'assessment_updated_at': field_value(form, 'assessment_updated_at'),
+            'status': 'concluido', 'implementation': 'Contexto avaliado pela direção.',
+        })
+        review = client.get(first + '?etapa=revisao').text
+        assert 'Confirmar avaliação' in review
+        result = client.post(first + '/confirmar', data={'csrf_field': csrf, 'revision': field_value(review, 'revision')})
+        assert 'Avaliação atualizada com sucesso' in result.text
+        assert 'ou atualize a situação' in client.post(detail + '/desvincular',
+                                                        data={'csrf_field': csrf, 'assessment_id': ids['4.1']}).text
+        assert 'depende deste arquivo' in client.post(detail + '/excluir', data={'csrf_field': csrf}).text
+
+        edited = {'csrf_field': csrf, 'title': fields['title'], 'category': 'Ata', 'version': '2.0',
+                  'owner': 'Equipe SGSI', 'review_due': '2099-04-01', 'updated_at': document['updated_at']}
+        replacement = b'Ata atualizada revisada pela equipe.'
+        assert 'Documento atualizado' in client.post(detail, data=edited, files={'arquivo': ('ata-revisada.txt', replacement)}).text
+        assert 'mudou em outra sessão' in client.post(detail, data={**edited, 'version': 'obsoleta'}).text
+        assert client.get(detail + '/baixar').content == replacement
+        assert 'Consultar documentos vinculados · 4.1' not in client.get('/jornada').text
+        assert 'ata-revisada.txt' in client.get(second + '?etapa=evidencias').text
+        assert 'Ata da avaliação de contexto' not in client.get('/inventario?pendentes=true').text
+
+        client.post(first + '/evidencias', data={'csrf_field': csrf}, files={'arquivo': ('evidencia.txt', b'Outro registro')})
+        assert 'Documento excluído' in client.post(detail + '/excluir', data={'csrf_field': csrf}).text
+        assert client.get(detail + '/baixar').status_code == 404
+        assert 'Outro registro' not in client.get(second + '?etapa=evidencias').text
+
+
+def test_inventory_isolated_by_organization_and_role(ctx):
+    _, db, _ = ctx
+    from app.main import app
+
+    with TestClient(app) as client, TestClient(app) as reader:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Inventário Restrito')
+        with db.connect() as conn:
+            oid = conn.execute("SELECT id FROM organizations WHERE name='Inventário Restrito'").fetchone()['id']
+            item = conn.execute("SELECT id FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()['id']
+        client.post('/usuarios', data={'csrf_field': csrf, 'name': 'Leitor do inventário', 'role': 'viewer',
+                                       'email': 'inventario-viewer@test.local', 'password': 'viewer-inventory-password'})
+        fields = {'csrf_field': csrf, 'title': 'Ata de acesso restrito', 'category': 'Ata', 'assessment_id': item}
+        payload = b'Somente para o cliente autorizado.'
+        assert client.post('/inventario', data={**fields, 'csrf_field': 'errado'}, files={'arquivo': ('ata.txt', payload)}).status_code == 403
+        client.post('/inventario', data=fields, files={'arquivo': ('ata.txt', payload)})
+        with db.connect() as conn:
+            did = conn.execute('SELECT id FROM inventory_documents WHERE org_id=?', (oid,)).fetchone()[0]
+        url = f'/inventario/{did}'
+        login(reader, 'inventario-viewer@test.local', 'viewer-inventory-password')
+        reader_csrf = token(reader.get(url).text)
+        assert reader.get(url + '/baixar').content == payload
+        assert reader.get('/inventario/novo').status_code == 403
+        assert reader.post('/inventario/vinculos', data={'csrf_field': reader_csrf, 'document_id': did, 'assessment_id': item}).status_code == 403
+        assert reader.post(url + '/excluir', data={'csrf_field': reader_csrf}).status_code == 403
+
+        create_client(client, csrf, 'Inventário Outro Cliente')
+        assert 'Ata de acesso restrito' not in client.get('/inventario').text
+        assert 'Ata de acesso restrito' not in client.get('/jornada').text
+        assert client.get(url).status_code == 404
+        assert client.get(url + '/baixar').status_code == 404
+        assert client.post('/inventario/vinculos', data={'csrf_field': csrf, 'document_id': did, 'assessment_id': item}).status_code == 404
+        assert client.post('/inventario', data=fields, files={'arquivo': ('ata.txt', payload)}).status_code == 404
+        with TestClient(app) as anonymous:
+            assert anonymous.get(url + '/baixar', follow_redirects=False).headers['location'] == '/login'

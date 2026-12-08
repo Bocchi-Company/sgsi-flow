@@ -142,6 +142,40 @@ MIGRATIONS = {
             FOREIGN KEY (org_id,assessment_id) REFERENCES assessments(org_id,id) ON DELETE CASCADE
         );
     ''',
+    2: '''
+        CREATE TABLE IF NOT EXISTS inventory_documents (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            org_id INTEGER NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+            title TEXT NOT NULL,
+            category TEXT NOT NULL,
+            version TEXT NOT NULL DEFAULT '',
+            owner TEXT NOT NULL DEFAULT '',
+            review_due TEXT NOT NULL DEFAULT '',
+            original_name TEXT NOT NULL,
+            storage_name TEXT NOT NULL,
+            file_size INTEGER NOT NULL,
+            sha256 TEXT NOT NULL,
+            created_by INTEGER REFERENCES users(id),
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            UNIQUE (org_id,id)
+        );
+        CREATE TABLE IF NOT EXISTS inventory_links (
+            org_id INTEGER NOT NULL,
+            document_id INTEGER NOT NULL,
+            assessment_id INTEGER NOT NULL,
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (org_id,document_id,assessment_id),
+            FOREIGN KEY (org_id,document_id) REFERENCES inventory_documents(org_id,id) ON DELETE CASCADE,
+            FOREIGN KEY (org_id,assessment_id) REFERENCES assessments(org_id,id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_inventory_links_assessment ON inventory_links(org_id,assessment_id);
+        CREATE VIEW IF NOT EXISTS assessment_evidence AS
+            SELECT e.org_id,e.assessment_id,e.original_name,e.created_at FROM evidences e
+            UNION ALL
+            SELECT l.org_id,l.assessment_id,d.original_name,l.created_at FROM inventory_links l
+            JOIN inventory_documents d ON d.org_id=l.org_id AND d.id=l.document_id;
+    ''',
 }
 
 

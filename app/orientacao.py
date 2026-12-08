@@ -1,6 +1,9 @@
 """Organiza registros do cliente e sugere ações para a próxima etapa do SGSI."""
+from collections import defaultdict
 from dataclasses import dataclass, field
+from datetime import date
 
+from . import inventario
 from .db import CATALOG_BY_KEY, DOCS
 
 # Sugestões práticas baseadas nas perguntas do catálogo For-43 e nos títulos do toolkit.
@@ -120,7 +123,7 @@ def item_task(item, answers, evidence_count, *, can_edit, draft=False):
         action = 'Registrar a prática'
     elif not evidence_count:
         help_text = requirement_help(item)
-        detail = 'Vincule um registro que demonstre a prática informada.'
+        detail = 'Vincule um documento do inventário ou anexe outro registro que demonstre a prática informada.'
         if help_text:
             detail += f' Exemplos — {help_text[1]}'
         step, action = 'evidencias', 'Vincular evidência'
@@ -142,7 +145,7 @@ def build_journey(conn, org, role):
     can_edit = role != 'viewer'
     items = [dict(row) for row in conn.execute('''
         SELECT a.*,
-            (SELECT COUNT(*) FROM evidences e WHERE e.org_id=a.org_id AND e.assessment_id=a.id) AS evidence_count,
+            (SELECT COUNT(*) FROM assessment_evidence e WHERE e.org_id=a.org_id AND e.assessment_id=a.id) AS evidence_count,
             (? AND EXISTS (SELECT 1 FROM assessment_drafts d WHERE d.org_id=a.org_id AND d.assessment_id=a.id)) AS has_draft
         FROM assessments a WHERE a.org_id=? ORDER BY a.id
     ''', (can_edit, oid))]
@@ -150,7 +153,14 @@ def build_journey(conn, org, role):
     risks = Stage('Riscos e tratamento', 'Identifique o que pode dar errado e como a empresa pretende tratar cada risco.')
     soa = Stage('Declaração de Aplicabilidade (SoA)', 'Decida quais controles do Anexo A fazem sentido para o escopo e explique cada decisão.')
     implementation = Stage('Práticas e evidências', 'Registre o trabalho realizado e vincule documentos ou registros que o demonstrem.')
-    documents = Stage('Documentos e revisão', 'Confira os campos das minutas e encaminhe as versões para revisão interna.')
+    documents = Stage('Documentos e revisão', 'Confira os dados dos documentos vinculados e encaminhe as minutas para revisão interna.')
+    today = date.today().isoformat()
+    inventory_pending = defaultdict(list)
+    for document in inventario.linked_documents(conn, oid):
+        gaps = inventario.gaps(document, today)
+        if gaps:
+            detail = f"{document['title']} ({', '.join(gaps)})."
+            inventory_pending[document['assessment_id']].append(detail)
 
     missing_scope = not org['scope'].strip()
     missing_owner = not org['owner'].strip()
@@ -174,6 +184,12 @@ def build_journey(conn, org, role):
 
     for item in items:
         code = item['item_code']
+        pending = inventory_pending.get(item['id'])
+        if pending:
+            title = CATALOG_BY_KEY[(item['item_kind'], code)]['title']
+            documents.tasks.append(Task(title, ' '.join(pending),
+                                        f"/item/{item['id']}?etapa=evidencias#documentos-vinculados",
+                                        'Consultar documentos vinculados', code))
         task = item_task(item, item, item['evidence_count'], can_edit=can_edit, draft=item['has_draft'])
         if not task:
             continue

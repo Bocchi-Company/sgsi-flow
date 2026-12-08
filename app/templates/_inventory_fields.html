@@ -1,0 +1,38 @@
+<div>
+  <label for="document-title">Nome do documento</label>
+  <input id="document-title" name="title" value="{{ document.title or '' }}" maxlength="180" required>
+</div>
+<div class="input-grid">
+  <div>
+    <label for="document-category">Tipo</label>
+    <select id="document-category" name="category" required>
+      <option value="">Selecione o tipo</option>
+      {% for category in categories %}
+      <option value="{{ category }}"{% if document.category == category %} selected{% endif %}>{{ category }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="document-version">Versão</label>
+    <input id="document-version" name="version" maxlength="50" value="{{ document.version or '' }}">
+  </div>
+</div>
+<div class="input-grid">
+  <div>
+    <label for="document-owner">Responsável</label>
+    <input id="document-owner" name="owner" maxlength="150" value="{{ document.owner or '' }}">
+    <small class="field-help">Pessoa ou área que mantém o documento.</small>
+  </div>
+  <div>
+    <label for="document-review">Próxima revisão</label>
+    <input id="document-review" name="review_due" type="date" value="{{ document.review_due or '' }}">
+  </div>
+</div>
+<div class="assessment-upload">
+  <label for="document-file">{{ 'Substituir arquivo' if document.id else 'Arquivo do documento' }}</label>
+  <input id="document-file" name="arquivo" type="file" accept=".pdf,.png,.jpg,.jpeg,.docx,.xlsx,.csv,.txt" aria-describedby="document-file-help"{% if not document.id %} required{% endif %}>
+  <small class="field-help" id="document-file-help">
+    PDF, PNG, JPG, DOCX, XLSX, CSV ou TXT · até 12 MB.
+    {% if document.id %}Ao substituir o arquivo, os vínculos existentes passam a apontar para a nova cópia.{% endif %}
+  </small>
+</div>

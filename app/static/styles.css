@@ -190,3 +190,27 @@ tr[id^="documento-"]:target { background: #edf2ff; }
   .journey-stage > summary, .journey-help > summary { padding-inline: 12px; }
   .journey-stage-body { padding-inline: 12px; }
 }
+
+.inventory-panel { padding: 20px 24px; }
+.inventory-panel h2 { margin: 0 0 12px; font-size: 17px; }
+.inventory-panel + .inventory-panel { margin-top: 18px; }
+.inventory-panel .assessment-files, .inventory-evidence .assessment-files { grid-template-columns: minmax(0, 1fr); }
+.inventory-panel .assessment-file-info .text-link,
+.inventory-evidence .assessment-file-info .text-link { display: inline; white-space: normal; }
+.inventory-filters { margin-bottom: 18px; padding: 14px 18px; }
+.inventory-search { flex: 1 1 220px; }
+.inventory-search label { display: block; margin-bottom: 5px; }
+.inventory-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; }
+.inventory-table td small { display: block; margin-top: 4px; }
+.inventory-pending { color: #784400; }
+.inventory-hash { margin-top: 10px; overflow-wrap: anywhere; font-size: 12px; }
+.inventory-evidence { padding: 14px; border: 1px solid var(--line); border-radius: 9px; }
+.inventory-evidence:target { border-color: #8fa9ee; }
+.inventory-evidence .subheading { margin-top: 0; }
+.inventory-register { margin-top: 10px; text-align: left; }
+
+@media (max-width: 600px) {
+  .inventory-panel { padding: 16px; }
+  .inventory-panel .evidence-item { align-items: flex-start; flex-direction: column; }
+  .inventory-table { min-width: 640px; }
+}

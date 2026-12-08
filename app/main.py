@@ -9,7 +9,7 @@ from fastapi.responses import RedirectResponse,FileResponse,HTMLResponse,Streami
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
-from . import db
+from . import db, inventario
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -20,7 +20,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.3.1'
+VERSION = '0.4.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 
 @asynccontextmanager
@@ -259,7 +259,7 @@ def dashboard(req:Request):
         todo=[enrich(dict(x)) for x in c.execute('''SELECT * FROM assessments WHERE org_id=? AND status!='concluido' AND due_date!='' ORDER BY due_date LIMIT 6''',(oid,)).fetchall()]
         logs=[dict(x) for x in c.execute('''SELECT a.*,u.name user_name FROM audit_log a LEFT JOIN users u ON a.user_id=u.id
              WHERE a.org_id=? ORDER BY a.id DESC LIMIT 7''',(oid,)).fetchall()]
-        evidence_count=c.execute('SELECT COUNT(*) FROM evidences WHERE org_id=?',(oid,)).fetchone()[0]
+        evidence_count=c.execute('SELECT COUNT(*) FROM assessment_evidence WHERE org_id=?',(oid,)).fetchone()[0]
         doc_count=c.execute('SELECT COUNT(*) FROM generated_documents WHERE org_id=?',(oid,)).fetchone()[0]
         risk_count=c.execute('SELECT COUNT(*) FROM risks WHERE org_id=? AND status!=?',(oid,'tratado')).fetchone()[0]
         org = c.execute('SELECT * FROM organizations WHERE id=?', (oid,)).fetchone()
@@ -284,7 +284,7 @@ def item_list(req:Request,kind:str,q:str='',group:str='',status:str=''):
     if kind not in ('controle','requisito'):raise HTTPException(404)
     with db.connect() as c:
         items=[enrich(dict(x)) for x in c.execute('''SELECT a.*,
-          (SELECT COUNT(*) FROM evidences e WHERE e.assessment_id=a.id AND e.org_id=a.org_id) evidence_count,
+          (SELECT COUNT(*) FROM assessment_evidence e WHERE e.assessment_id=a.id AND e.org_id=a.org_id) evidence_count,
           (? AND EXISTS (SELECT 1 FROM assessment_drafts d WHERE d.org_id=a.org_id AND d.assessment_id=a.id)) has_draft
           FROM assessments a WHERE a.org_id=? AND a.item_kind=? ORDER BY a.id''',(u['role'] != 'viewer',oid,kind)).fetchall()]
     if q:
@@ -298,25 +298,30 @@ def item_list(req:Request,kind:str,q:str='',group:str='',status:str=''):
 def item_detail(req:Request,item_id:int,etapa:str=''):
     u=must_login(req);oid=must_org(req,u)
     can_edit = u['role'] != 'viewer'
+    today = date.today().isoformat()
     with db.connect() as c:
         item=enrich(check_item(c,oid,item_id))
         evidence=[dict(x) for x in c.execute('''SELECT e.*,u.name uploaded_by_name FROM evidences e LEFT JOIN users u ON u.id=e.uploaded_by WHERE e.org_id=? AND e.assessment_id=? ORDER BY e.id DESC''',(oid,item_id)).fetchall()]
+        linked = [dict(row, gaps=inventario.gaps(row, today)) for row in inventario.linked_documents(c, oid, item_id)]
         draft = get_assessment_draft(c, oid, item_id) if can_edit else None
-    answers = json.loads(draft['answers']) if draft else item
-    outdated = bool(draft and draft['assessment_updated_at'] != item['updated_at'])
-    if etapa and etapa not in ITEM_STEPS:
-        raise HTTPException(404, detail='Etapa não encontrada.')
-    if not etapa:
-        etapa = 'resposta'
-        if draft and not outdated:
-            etapa = 'revisao' if evidence or answers['applicable'] == 'nao' else 'evidencias'
+        answers = json.loads(draft['answers']) if draft else item
+        outdated = bool(draft and draft['assessment_updated_at'] != item['updated_at'])
+        if etapa and etapa not in ITEM_STEPS:
+            raise HTTPException(404, detail='Etapa não encontrada.')
+        evidence_count = len(evidence) + len(linked)
+        if not etapa:
+            etapa = 'resposta'
+            if draft and not outdated:
+                etapa = 'revisao' if evidence_count or answers['applicable'] == 'nao' else 'evidencias'
+        available = inventario.available_documents(c, oid, item_id) if can_edit and etapa == 'evidencias' else []
     recs=[x.strip(' -•\t') for x in re.split(r'\n\s*-\s*|\n(?=\w)|\s+\-\s+(?=[A-ZÁÉÍÓÚ])',item['evidence_examples']) if x.strip(' -•\t')][:15]
-    issues = assessment_issues(item, answers, len(evidence), guided=True)
-    gap = item_task(item, answers, len(evidence), can_edit=can_edit, draft=bool(draft))
+    issues = assessment_issues(item, answers, evidence_count, guided=True)
+    gap = item_task(item, answers, evidence_count, can_edit=can_edit, draft=bool(draft))
     return page(req, 'item_detail.html', u, nav='controles' if item['kind']=='controle' else 'requisitos',
                 item=item, answers=answers, draft=draft, outdated=outdated, step=etapa, steps=ITEM_STEPS,
                 can_edit=can_edit, evidences=evidence, evidence_recs=recs, issues=issues, gap=gap,
-                practical_help=requirement_help(item), guide_models=suggested_models(item))
+                practical_help=requirement_help(item), guide_models=suggested_models(item),
+                inventory_documents=linked, available_inventory=available, evidence_count=evidence_count)
 
 def assessment_form(status: str = Form(...), applicable: str = Form('a_definir'),
                     applicability_reason: str = Form(''), implementation: str = Form(''),
@@ -365,8 +370,13 @@ def assessment_issues(item, answers, evidence_count, *, guided=False):
 
 
 def assessment_evidence_count(c, oid, item_id):
-    return c.execute('SELECT COUNT(*) FROM evidences WHERE org_id=? AND assessment_id=?',
+    return c.execute('SELECT COUNT(*) FROM assessment_evidence WHERE org_id=? AND assessment_id=?',
                      (oid, item_id)).fetchone()[0]
+
+
+def is_last_required_evidence(c, oid, item):
+    return (item['status'] == 'concluido' and item['applicable'] != 'nao'
+            and assessment_evidence_count(c, oid, item['id']) == 1)
 
 
 def write_assessment(c, oid, uid, item, answers):
@@ -497,7 +507,7 @@ def delete_evidence(req:Request,evid_id:int,csrf_field:str=Form(...)):
         if not e:raise HTTPException(404)
         item = check_item(c, oid, e['assessment_id'])
         ret = f'/item/{e["assessment_id"]}?etapa=evidencias'
-        if item['status'] == 'concluido' and item['applicable'] != 'nao' and assessment_evidence_count(c, oid, item['id']) == 1:
+        if is_last_required_evidence(c, oid, item):
             flash(req, 'Anexe uma evidência substituta ou atualize a situação da avaliação antes de remover este arquivo.', 'error')
             return redirect(ret)
         c.execute('DELETE FROM evidences WHERE id=? AND org_id=?',(evid_id,oid))
@@ -506,6 +516,245 @@ def delete_evidence(req:Request,evid_id:int,csrf_field:str=Form(...)):
     target.unlink(missing_ok=True)
     flash(req,'Evidência removida.','success')
     return redirect(ret)
+
+def inventory_document_or_404(conn, oid, document_id):
+    row = conn.execute('SELECT * FROM inventory_documents WHERE org_id=? AND id=?', (oid, document_id)).fetchone()
+    if not row:
+        raise HTTPException(404, detail='Documento não encontrado neste cliente.')
+    return dict(row)
+
+
+def inventory_form(title: str = Form(..., max_length=180), category: str = Form(...),
+                   version: str = Form('', max_length=50), owner: str = Form('', max_length=150),
+                   review_due: str = Form('', max_length=10)):
+    return {'title': title.strip(), 'category': category, 'version': version.strip(),
+            'owner': owner.strip(), 'review_due': review_due}
+
+
+async def inventory_upload(arquivo):
+    name = safe_filename(arquivo.filename)
+    data = await arquivo.read(FILE_MAX + 1)
+    extension = file_check(name, data)
+    return {
+        'original_name': name, 'storage_name': uuid.uuid4().hex + extension,
+        'file_size': len(data), 'sha256': hashlib.sha256(data).hexdigest(),
+    }, data
+
+
+@app.get('/inventario')
+def inventory_page(req: Request, q: str = '', pendentes: bool = False):
+    u = must_login(req)
+    oid = must_org(req, u)
+    today = date.today().isoformat()
+    with db.connect() as c:
+        documents = [dict(doc, gaps=inventario.gaps(doc, today)) for doc in inventario.list_documents(c, oid)]
+    query = q.strip().casefold()
+    shown = [doc for doc in documents if (not pendentes or doc['gaps']) and
+             (not query or query in f"{doc['title']} {doc['category']} {doc['owner']} {doc['original_name']}".casefold())]
+    return page(req, 'inventory.html', u, nav='inventario', documents=shown, q=q, pendentes=pendentes)
+
+
+@app.get('/inventario/novo')
+def inventory_new(req: Request, item: int | None = None):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    with db.connect() as c:
+        selected = enrich(check_item(c, oid, item)) if item is not None else None
+    return page(req, 'inventory_new.html', u, nav='inventario', document={}, item=selected,
+                categories=inventario.CATEGORIES)
+
+
+@app.post('/inventario')
+async def inventory_create(req: Request, arquivo: UploadFile = File(...),
+                           values: dict = Depends(inventory_form), assessment_id: int | None = Form(None),
+                           csrf_field: str = Form(...)):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    with db.connect() as c:
+        item = enrich(check_item(c, oid, assessment_id)) if assessment_id is not None else None
+    try:
+        inventario.validate_metadata(values)
+        file_fields, data = await inventory_upload(arquivo)
+    except ValueError as error:
+        return page(req, 'inventory_new.html', u, nav='inventario', document=values, item=item,
+                    categories=inventario.CATEGORIES, form_error=str(error))
+    now = db.timestamp('microseconds')
+    stored = None
+    try:
+        with db.connect() as c:
+            c.execute('BEGIN IMMEDIATE')
+            if item:
+                check_item(c, oid, assessment_id)
+            target = inventario.storage_path(oid, file_fields['storage_name'])
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as output:
+                stored = target
+                output.write(data)
+            row = c.execute('''INSERT INTO inventory_documents
+                (org_id,title,category,version,owner,review_due,original_name,storage_name,file_size,sha256,
+                 created_by,created_at,updated_at)
+                VALUES (:oid,:title,:category,:version,:owner,:review_due,:original_name,:storage_name,
+                        :file_size,:sha256,:uid,:now,:now)''',
+                {**values, **file_fields, 'oid': oid, 'uid': u['id'], 'now': now})
+            did = row.lastrowid
+            db.audit(c, oid, u['id'], 'inventario.cadastrado', f'documento:{did}')
+            if item:
+                inventario.link(c, oid, u['id'], did, assessment_id)
+    except Exception:
+        if stored:
+            stored.unlink(missing_ok=True)
+        raise
+    if item:
+        flash(req, 'Documento cadastrado e vinculado como evidência.', 'success')
+        return redirect(f'/item/{assessment_id}?etapa=evidencias#documentos-vinculados')
+    flash(req, 'Documento cadastrado no inventário.', 'success')
+    return redirect(f'/inventario/{did}')
+
+
+@app.post('/inventario/vinculos')
+def inventory_link(req: Request, document_id: int = Form(...), assessment_id: int = Form(...),
+                   origem: str = Form(''), csrf_field: str = Form(...)):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        inventory_document_or_404(c, oid, document_id)
+        check_item(c, oid, assessment_id)
+        inventario.link(c, oid, u['id'], document_id, assessment_id)
+    flash(req, 'Documento vinculado como evidência.', 'success')
+    if origem == 'item':
+        return redirect(f'/item/{assessment_id}?etapa=evidencias#documentos-vinculados')
+    return redirect(f'/inventario/{document_id}#vinculos')
+
+
+@app.get('/inventario/{document_id}')
+def inventory_detail(req: Request, document_id: int):
+    u = must_login(req)
+    oid = must_org(req, u)
+    can_edit = u['role'] != 'viewer'
+    with db.connect() as c:
+        document = inventory_document_or_404(c, oid, document_id)
+        links = [enrich(dict(row)) for row in inventario.linked_assessments(c, oid, document_id)]
+        choices = [enrich(dict(row)) for row in inventario.available_assessments(c, oid, document_id)] if can_edit else []
+    return page(req, 'inventory_detail.html', u, nav='inventario', document=document, links=links,
+                choices=choices, categories=inventario.CATEGORIES, can_edit=can_edit,
+                gaps=inventario.gaps(document, date.today().isoformat()))
+
+
+@app.post('/inventario/{document_id}')
+async def inventory_update(req: Request, document_id: int, values: dict = Depends(inventory_form),
+                           arquivo: UploadFile | None = File(None), updated_at: str = Form(...),
+                           csrf_field: str = Form(...)):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    with db.connect() as c:
+        inventory_document_or_404(c, oid, document_id)
+    url = f'/inventario/{document_id}'
+    try:
+        inventario.validate_metadata(values)
+        new_file = await inventory_upload(arquivo) if arquivo and arquivo.filename else None
+    except ValueError as error:
+        flash(req, str(error), 'error')
+        return redirect(url)
+    stored = None
+    previous_path = None
+    try:
+        with db.connect() as c:
+            c.execute('BEGIN IMMEDIATE')
+            document = inventory_document_or_404(c, oid, document_id)
+            if document['updated_at'] != updated_at:
+                flash(req, 'O documento mudou em outra sessão. Confira os dados antes de tentar novamente.', 'error')
+                return redirect(url)
+            file_fields = document
+            if new_file:
+                file_fields, data = new_file
+                previous_path = inventario.storage_path(oid, document['storage_name'])
+                target = inventario.storage_path(oid, file_fields['storage_name'])
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with target.open('xb') as output:
+                    stored = target
+                    output.write(data)
+            c.execute('''UPDATE inventory_documents SET title=:title,category=:category,version=:version,owner=:owner,
+                 review_due=:review_due,original_name=:original_name,storage_name=:storage_name,
+                 file_size=:file_size,sha256=:sha256,updated_at=:now WHERE org_id=:oid AND id=:did''',
+                 {**file_fields, **values, 'now': db.timestamp('microseconds'), 'oid': oid, 'did': document_id})
+            action = 'inventario.arquivo_substituido' if new_file else 'inventario.atualizado'
+            db.audit(c, oid, u['id'], action, f'documento:{document_id}', values['version'])
+    except Exception:
+        if stored:
+            stored.unlink(missing_ok=True)
+        raise
+    if previous_path:
+        previous_path.unlink(missing_ok=True)
+    flash(req, 'Documento atualizado.', 'success')
+    return redirect(url)
+
+
+@app.get('/inventario/{document_id}/baixar')
+def inventory_download(req: Request, document_id: int):
+    u = must_login(req)
+    oid = must_org(req, u)
+    with db.connect() as c:
+        document = inventory_document_or_404(c, oid, document_id)
+        path = inventario.storage_path(oid, document['storage_name'])
+        if not path.is_file():
+            raise HTTPException(404, detail='Arquivo indisponível.')
+        db.audit(c, oid, u['id'], 'inventario.baixado', f'documento:{document_id}')
+    return FileResponse(path, filename=document['original_name'], media_type='application/octet-stream',
+                        content_disposition_type='attachment')
+
+
+@app.post('/inventario/{document_id}/desvincular')
+def inventory_unlink(req: Request, document_id: int, assessment_id: int = Form(...),
+                     csrf_field: str = Form(...)):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    url = f'/inventario/{document_id}#vinculos'
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        inventory_document_or_404(c, oid, document_id)
+        item = check_item(c, oid, assessment_id)
+        params = (oid, document_id, assessment_id)
+        linked = c.execute('SELECT 1 FROM inventory_links WHERE org_id=? AND document_id=? AND assessment_id=?',
+                           params).fetchone()
+        if linked and is_last_required_evidence(c, oid, item):
+            flash(req, 'Vincule outra evidência ou atualize a situação da avaliação antes de remover este vínculo.', 'error')
+            return redirect(url)
+        if linked:
+            c.execute('DELETE FROM inventory_links WHERE org_id=? AND document_id=? AND assessment_id=?', params)
+            db.audit(c, oid, u['id'], 'inventario.desvinculado', f'documento:{document_id}', f'item:{assessment_id}')
+    flash(req, 'Vínculo removido.', 'success')
+    return redirect(url)
+
+
+@app.post('/inventario/{document_id}/excluir')
+def inventory_delete(req: Request, document_id: int, csrf_field: str = Form(...)):
+    u = must_login(req)
+    must_write(u)
+    oid = must_org(req, u)
+    csrf(req, csrf_field)
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        document = inventory_document_or_404(c, oid, document_id)
+        linked = inventario.linked_assessments(c, oid, document_id)
+        if any(is_last_required_evidence(c, oid, item) for item in linked):
+            flash(req, 'Há uma avaliação concluída que depende deste arquivo. Vincule outra evidência ou atualize a situação da avaliação.', 'error')
+            return redirect(f'/inventario/{document_id}#vinculos')
+        c.execute('DELETE FROM inventory_documents WHERE org_id=? AND id=?', (oid, document_id))
+        db.audit(c, oid, u['id'], 'inventario.excluido', f'documento:{document_id}')
+    inventario.storage_path(oid, document['storage_name']).unlink(missing_ok=True)
+    flash(req, 'Documento excluído do inventário.', 'success')
+    return redirect('/inventario')
+
 
 @app.get('/modelos')
 def templates(req:Request,category:str='Políticas',q:str=''):
@@ -558,7 +807,7 @@ async def template_generate(req:Request,model_id:str):
             r=c.execute('SELECT * FROM assessments WHERE org_id=? AND item_code=? ORDER BY item_kind',(oid,code)).fetchone()
             if not r:continue
             item=enrich(dict(r))
-            ev=[x['original_name'] for x in c.execute('SELECT original_name FROM evidences WHERE org_id=? AND assessment_id=? ORDER BY id DESC LIMIT 3',(oid,r['id'])).fetchall()]
+            ev=[x['original_name'] for x in c.execute('SELECT original_name FROM assessment_evidence WHERE org_id=? AND assessment_id=? ORDER BY created_at DESC LIMIT 3',(oid,r['id'])).fetchall()]
             item['evidence_names']=ev;item['status_label']=STATUSES.get(r['status'],r['status'])
             if include_answers:
                 item['registered_answer'] = r['implementation']
@@ -621,7 +870,7 @@ def export_soa(req:Request,csrf_field:str=Form(...)):
     u=must_login(req);must_write(u);oid=must_org(req,u);csrf(req,csrf_field)
     org=org_row(oid)
     with db.connect() as c:
-        rows=[enrich(dict(r)) for r in c.execute('''SELECT a.*,(SELECT COUNT(*) FROM evidences e WHERE e.org_id=a.org_id AND e.assessment_id=a.id) evidence_count
+        rows=[enrich(dict(r)) for r in c.execute('''SELECT a.*,(SELECT COUNT(*) FROM assessment_evidence e WHERE e.org_id=a.org_id AND e.assessment_id=a.id) evidence_count
             FROM assessments a WHERE a.org_id=? AND a.item_kind='controle' ORDER BY a.id''',(oid,)).fetchall()]
     for r in rows:
         r['applicable_label']=APPLICABLE.get(r['applicable'],'-')
@@ -679,7 +928,7 @@ def risk_status(req:Request,risk_id:int,status:str=Form(...),csrf_field:str=Form
 def report(req:Request):
     u=must_login(req);oid=must_org(req,u)
     with db.connect() as c:
-        records=[enrich(dict(x)) for x in c.execute('''SELECT a.*,(SELECT COUNT(*) FROM evidences e WHERE e.assessment_id=a.id AND e.org_id=a.org_id) evidence_count
+        records=[enrich(dict(x)) for x in c.execute('''SELECT a.*,(SELECT COUNT(*) FROM assessment_evidence e WHERE e.assessment_id=a.id AND e.org_id=a.org_id) evidence_count
            FROM assessments a WHERE a.org_id=? ORDER BY a.id''',(oid,)).fetchall()]
         metrics=summary(c,oid)
     pending=[r for r in records if r['status']!='concluido']

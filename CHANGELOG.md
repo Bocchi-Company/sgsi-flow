@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- Inventário privado com cadastro, atualização e download de documentos usados pela organização.
+- Vínculo de um mesmo arquivo a vários requisitos e controles como evidência, com registro de auditoria.
+- Guia aponta falta de evidência e pendências de versão, responsável e próxima revisão por requisito ou controle.
+- Migração SQLite 2 aplicada na inicialização, com armazenamento no volume Docker existente.
+
 ## 0.3.1
 
 - Inicialização via Docker Compose com verificação de prontidão e assistente Ubuntu que usa o Python dentro do contêiner.
@@ -27,5 +34,5 @@
 | --- | --- | --- |
 | P0 · Segurança e correção | Ampliar a matriz de autorização e auditoria, fortalecer autenticação e sessões, avaliar formatos de arquivo e varredura antimalware e testar restauração de backups. | Planos de acesso e retenção, ambiente de restauração, critérios de segurança para piloto. |
 | P1 · Fluxo guiado | Assistente de perfil da organização e fila de pendências por responsável. | Modelo de escopo, responsáveis, unidades e ativos. |
-| P2 · Governança | Inventário de documentos externos, revisão e validade das evidências, fluxos de auditoria interna e ações corretivas, vínculos entre riscos, controles e evidências. | Papéis de revisão, metodologia de risco e política de retenção. |
+| P2 · Governança | Histórico de versões, revisão da suficiência das evidências, fluxos de auditoria interna e ações corretivas, vínculos entre riscos, controles e evidências. | Papéis de revisão, metodologia de risco e política de retenção. |
 | P3 · Operação SaaS | PostgreSQL com isolamento reforçado, armazenamento privado de objetos, monitoração e integrações. | P0 validado, estratégia testada de migração e restauração, infraestrutura e requisitos de privacidade. |

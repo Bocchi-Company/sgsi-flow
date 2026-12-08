@@ -131,9 +131,49 @@
       </div>
       {% endif %}
       {% if can_edit %}
-      {% if requires_evidence and not evidences %}
-      <p class="assessment-notice">Para concluir esta avaliação, anexe pelo menos uma evidência.</p>
+      {% if requires_evidence and not evidence_count %}
+      <p class="assessment-notice">Para concluir esta avaliação, vincule um documento do inventário ou anexe outra evidência.</p>
       {% endif %}
+      {% endif %}
+      <div class="inventory-evidence" id="documentos-vinculados">
+        <h3 class="subheading">Documentos do inventário <span class="counter">{{ inventory_documents|length }}</span></h3>
+        {% if inventory_documents %}
+        <ul class="assessment-files">
+          {% for document in inventory_documents %}
+          <li class="evidence-item">
+            <div class="assessment-file-info">
+              <a class="text-link" href="/inventario/{{ document.id }}">{{ document.title }}</a>
+              <small>{{ document.original_name }}{% if document.version %} · Versão {{ document.version }}{% endif %}</small>
+              {% if document.gaps %}<p class="inventory-pending">{{ document.gaps|join(' · ') }}</p>{% endif %}
+            </div>
+            <a class="icon-button" href="/inventario/{{ document.id }}/baixar" aria-label="Baixar {{ document.title }}"><svg class="ico" aria-hidden="true"><use href="#i-download"/></svg></a>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="field-help">Nenhum documento do inventário vinculado a este item.</p>
+        {% endif %}
+        {% if can_edit %}
+        {% if available_inventory %}
+        <form class="form-stack assessment-form" method="post" action="/inventario/vinculos">
+          <input type="hidden" name="csrf_field" value="{{ csrf }}">
+          <input type="hidden" name="assessment_id" value="{{ item.id }}">
+          <input type="hidden" name="origem" value="item">
+          <div><label for="inventory-document">Selecionar documento do inventário</label>
+          <select id="inventory-document" name="document_id" required>
+            <option value="">Selecione um documento</option>
+            {% for document in available_inventory %}
+            <option value="{{ document.id }}">{{ document.title }}{% if document.version %} · {{ document.version }}{% endif %}</option>
+            {% endfor %}
+          </select></div>
+          <div class="form-actions"><button type="submit" class="btn btn-outline">Vincular documento</button></div>
+        </form>
+        {% endif %}
+        <a class="text-link inventory-register" href="/inventario/novo?item={{ item.id }}">Cadastrar documento e vincular a este item</a>
+        {% endif %}
+      </div>
+      {% if can_edit %}
+      <h3 class="subheading">Anexar evidência a este item</h3>
       <form method="post" action="{{ item_url }}/evidencias" enctype="multipart/form-data" class="form-stack assessment-form">
         <input type="hidden" name="csrf_field" value="{{ csrf }}">
         <div class="assessment-upload">
@@ -149,7 +189,7 @@
       </form>
       {% endif %}
 
-      <h3 class="subheading">Evidências cadastradas <span class="counter">{{ evidences|length }}</span></h3>
+      <h3 class="subheading">Anexos diretos <span class="counter">{{ evidences|length }}</span></h3>
       {% if evidences %}
       <ul class="assessment-files">
         {% for evidence in evidences %}
@@ -172,7 +212,7 @@
         {% endfor %}
       </ul>
       {% else %}
-      <p class="assessment-empty">Nenhum arquivo vinculado a esta avaliação.</p>
+      <p class="assessment-empty">Nenhum anexo direto neste item.</p>
       {% endif %}
       {% if can_edit %}
       <div class="form-actions assessment-navigation">
@@ -183,7 +223,7 @@
 
       {% else %}
       {{ answer_summary() }}
-      <p><a class="text-link" href="{{ item_url }}?etapa=evidencias">{{ evidences|length }} {{ 'evidência anexada' if evidences|length == 1 else 'evidências anexadas' }}</a></p>
+      <p><a class="text-link" href="{{ item_url }}?etapa=evidencias">{{ evidence_count }} {{ 'evidência vinculada' if evidence_count == 1 else 'evidências vinculadas' }}</a></p>
       {% if draft and issues %}
       <div class="assessment-notice">
         <strong>Pendências para salvar a avaliação</strong>
@@ -210,6 +250,16 @@
   </section>
 
   <aside class="detail-aside">
+    {% if step != 'evidencias' and inventory_documents|selectattr('gaps')|list %}
+    <section class="panel guidance-panel">
+      <h3>Pendências da documentação</h3>
+      <ul class="suggestion-list">
+        {% for document in inventory_documents if document.gaps %}
+        <li><a class="text-link" href="/inventario/{{ document.id }}">{{ document.title }}</a> · {{ document.gaps|join(' · ') }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
     {% if gap %}
     <section class="panel guidance-panel item-gap">
       <h3>O que falta neste item</h3>
@@ -247,7 +297,7 @@
       <h3>Avaliação registrada</h3>
       <div><span>Situação</span><strong>{{ item.status|status_name }}</strong></div>
       {% if is_control %}<div><span>Aplicabilidade</span><strong>{{ item.applicable|app_name }}</strong></div>{% endif %}
-      <div><span>Evidências</span><strong>{{ evidences|length }}</strong></div>
+      <div><span>Evidências</span><strong>{{ evidence_count }}</strong></div>
       <div><span>Atualizado em</span><strong>{{ item.updated_at|date_br }}</strong></div>
     </section>
   </aside>

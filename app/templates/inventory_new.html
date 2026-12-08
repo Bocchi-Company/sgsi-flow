@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Cadastrar documento{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="/inventario">Inventário de documentos</a></div>
+<header class="page-heading">
+  <div><h1>Cadastrar documento</h1>
+  {% if item %}<p>O arquivo será vinculado a {{ item.code }} · {{ item.title }}.</p>{% endif %}</div>
+</header>
+<section class="panel inventory-panel">
+  {% if form_error %}<p class="alert alert-error" role="alert">{{ form_error }}</p>{% endif %}
+  <p class="field-help">Preencha os dados que você consegue confirmar. O guia mostra o que ficou pendente após vincular o documento.</p>
+  <form class="form-stack assessment-form" action="/inventario" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_field" value="{{ csrf }}">
+    {% if item %}<input type="hidden" name="assessment_id" value="{{ item.id }}">{% endif %}
+    {% include "_inventory_fields.html" %}
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary">{{ 'Cadastrar e vincular' if item else 'Cadastrar documento' }}</button>
+      <a class="btn btn-outline" href="{{ '/item/' ~ item.id ~ '?etapa=evidencias' if item else '/inventario' }}">Cancelar</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
