@@ -1,9 +1,8 @@
 """Organiza registros do cliente e sugere ações para a próxima etapa do SGSI."""
 from collections import defaultdict
 from dataclasses import dataclass, field
-from datetime import date
 
-from . import inventario
+from . import db, inventario
 from .db import CATALOG_BY_KEY, DOCS
 
 # Sugestões práticas baseadas nas perguntas do catálogo For-43 e nos títulos do toolkit.
@@ -60,6 +59,8 @@ REQUIREMENT_HELP = {
 MODELS_BY_CODE = {doc['code']: doc for doc in DOCS}
 CONTEXT_CODES = {'4.1', '4.2', '4.3', '5.3'}
 RISK_CODES = {'6.1', '8.2', '8.3'}
+RISK_STAGE = 'Riscos e tratamento'
+DOCUMENT_STAGE = 'Documentos e revisão'
 
 
 @dataclass
@@ -71,6 +72,8 @@ class Task:
     ref: str = ''
     draft: bool = False
     due_date: str = ''
+    owner: str = ''
+    status: str = ''
 
 
 @dataclass
@@ -109,13 +112,14 @@ def item_task(item, answers, evidence_count, *, can_edit, draft=False):
     base_url = f"/item/{item['id']}"
     title = CATALOG_BY_KEY[(item['item_kind'], code)]['title']
     decision = applicability_task({**item, **answers})
+    tracking = dict(ref=code, draft=draft, due_date=item['due_date'], owner=item['owner'], status=item['status'])
     step = 'resposta'
     if decision:
         detail, action = decision
     elif item['item_kind'] == 'controle' and answers['applicable'] == 'nao':
         if draft:
             return Task(title, 'Confira o rascunho e confirme a decisão de aplicabilidade.',
-                        base_url, 'Retomar rascunho', code, True, item['due_date'])
+                        base_url, 'Retomar rascunho', **tracking)
         return None
     elif not answers['implementation'].strip():
         help_text = requirement_help(item)
@@ -130,17 +134,17 @@ def item_task(item, answers, evidence_count, *, can_edit, draft=False):
     elif draft:
         # For older drafts the regular item route directs the editor to reconcile the saved response.
         return Task(title, 'Confira o rascunho e confirme a avaliação para atualizar a situação registrada.',
-                    base_url, 'Retomar rascunho', code, True, item['due_date'])
+                    base_url, 'Retomar rascunho', **tracking)
     elif answers['status'] != 'concluido':
         detail = 'Confira se o registro corresponde ao trabalho realizado e atualize a situação da avaliação.'
         action = 'Atualizar situação'
     else:
         return None
     return Task(title, detail, f'{base_url}?etapa={step}', action if can_edit else 'Consultar avaliação',
-                code, draft, item['due_date'])
+                **tracking)
 
 
-def build_journey(conn, org, role):
+def build_journey(conn, org, role, *, include_inventory_links=True):
     oid = org['id']
     can_edit = role != 'viewer'
     items = [dict(row) for row in conn.execute('''
@@ -150,17 +154,18 @@ def build_journey(conn, org, role):
         FROM assessments a WHERE a.org_id=? ORDER BY a.id
     ''', (can_edit, oid))]
     context = Stage('Escopo e responsabilidades', 'Defina o que está abrangido e quem coordena a segurança.')
-    risks = Stage('Riscos e tratamento', 'Identifique o que pode dar errado e como a empresa pretende tratar cada risco.')
+    risks = Stage(RISK_STAGE, 'Identifique o que pode dar errado e como a empresa pretende tratar cada risco.')
     soa = Stage('Declaração de Aplicabilidade (SoA)', 'Decida quais controles do Anexo A fazem sentido para o escopo e explique cada decisão.')
     implementation = Stage('Práticas e evidências', 'Registre o trabalho realizado e vincule documentos ou registros que o demonstrem.')
-    documents = Stage('Documentos e revisão', 'Confira os dados dos documentos vinculados e encaminhe as minutas para revisão interna.')
-    today = date.today().isoformat()
+    documents = Stage(DOCUMENT_STAGE, 'Confira os dados dos documentos vinculados e encaminhe as minutas para revisão interna.')
     inventory_pending = defaultdict(list)
-    for document in inventario.linked_documents(conn, oid):
-        gaps = inventario.gaps(document, today)
-        if gaps:
-            detail = f"{document['title']} ({', '.join(gaps)})."
-            inventory_pending[document['assessment_id']].append(detail)
+    if include_inventory_links:
+        today = db.local_date().isoformat()
+        for document in inventario.linked_documents(conn, oid):
+            gaps = inventario.gaps(document, today)
+            if gaps:
+                detail = f"{document['title']} ({', '.join(gaps)})."
+                inventory_pending[document['assessment_id']].append(detail)
 
     missing_scope = not org['scope'].strip()
     missing_owner = not org['owner'].strip()
@@ -223,10 +228,12 @@ def build_journey(conn, org, role):
                 detail = 'Esta versão foi gerada com lacunas de aplicabilidade. Confira as decisões e gere uma versão atualizada.'
             else:
                 detail = 'Abra o Word e confira os campos indicados no anexo de origem da minuta.'
-            task = Task(doc['title'], detail, f"/documentos#documento-{doc['id']}", 'Ver minuta')
+            task = Task(doc['title'], detail, f"/documentos#documento-{doc['id']}", 'Ver minuta',
+                        status='Campos pendentes')
             documents.tasks.append(task)
         elif doc['status'] != 'aprovado':
             detail = 'Confira a versão com a pessoa responsável pelo documento e registre a revisão com um administrador.'
-            documents.tasks.append(Task(doc['title'], detail, f"/documentos#documento-{doc['id']}", 'Ver documento'))
+            documents.tasks.append(Task(doc['title'], detail, f"/documentos#documento-{doc['id']}", 'Ver documento',
+                                        owner=org['approver'], status='Aguardando revisão'))
 
     return (context, risks, soa, implementation, documents)

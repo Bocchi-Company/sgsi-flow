@@ -9,6 +9,7 @@
 - Perfis: administrador da plataforma, administrador do cliente, colaborador (edição) e visualizador (consulta).
 - Painel de progresso, filtros, responsáveis, prazos e situação de cada requisito.
 - Guia de implementação com próximo passo sugerido, informações a reunir, exemplos de evidências e modelos relacionados.
+- Fila de pendências com responsáveis e prazos, busca por código ou contexto e links diretos para a avaliação, o documento ou o risco.
 - Inventário privado de documentos existentes, com versão, responsável, próxima revisão e vínculos reutilizáveis como evidência.
 - Questionário guiado em três etapas, com rascunho por cliente e item, retomada pelo catálogo e revisão antes de confirmar.
 - **23 requisitos das cláusulas 4–10**; perguntas de avaliação por requisito (incluindo análise de mudanças climáticas em 4.1 e 4.2).
@@ -77,6 +78,8 @@ Usar uma `SESSION_SECRET` estável para não invalidar sessões ao reiniciar. O 
 
 Abra **Guia de implementação** no menu lateral. A página acompanha escopo e responsabilidades, riscos, Declaração de Aplicabilidade (SoA), práticas e evidências e revisão de documentos. Ela usa as avaliações confirmadas para mostrar o que falta registrar e indica rascunhos disponíveis aos editores. A ordem é sugerida e todas as etapas podem ser abertas. Use **O que reunir** em cada requisito para identificar as informações e os registros que já existem na empresa.
 
+Abra **Fila de pendências** para distribuir o trabalho. Filtre pelo responsável cadastrado, pelo prazo ou por uma palavra-chave. A fila mostra primeiro os atrasos e os vencimentos dos próximos sete dias. Cada linha leva ao registro em que a equipe acompanha e resolve a ação. A fila é atualizada a partir das avaliações confirmadas, dos registros de risco, das revisões do inventário e das pendências do guia. Um documento que atende vários requisitos aparece uma vez, com as referências vinculadas. Os prazos de revisão usam o fuso `SGSI_TIMEZONE`, com `America/Sao_Paulo` como padrão.
+
 Em **Inventário de documentos**, cadastre a política, ata, planilha ou outro arquivo que a empresa já utiliza. Registre tipo, versão, responsável e próxima revisão conforme os dados disponíveis. Vincule o mesmo arquivo aos requisitos e controles pertinentes a partir do inventário ou da etapa **Evidências**. O guia mostra ausência de evidência na tarefa de avaliação e indica versão, responsável, data ausente ou revisão vencida em **Documentos e revisão**, por requisito ou controle. Um vínculo entra na contagem de evidências. A equipe confere se o arquivo é suficiente e atual antes de confirmar a avaliação.
 
 O inventário acompanha a cópia atual e seus dados. Ao substituir o arquivo, os vínculos passam a apontar para a nova cópia. O evento fica registrado na auditoria. A exclusão ou remoção de vínculo é bloqueada quando retiraria a última evidência de uma avaliação aplicável concluída.
@@ -128,4 +131,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.4.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.5.0** · [Changelog e prioridades](CHANGELOG.md)

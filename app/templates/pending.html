@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Fila de pendências{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div><h1>Fila de pendências</h1><p>Acompanhe os próximos passos do guia, as revisões de documentos e os riscos em aberto.</p></div>
+  <a class="btn btn-outline" href="/jornada">Abrir guia</a>
+</header>
+
+<nav class="queue-summary" aria-label="Atalhos por prazo">
+  {% for key, label, count, url in quick_filters %}
+  <a class="panel queue-summary-link queue-period-{{ key }}" href="{{ url }}"{% if selected_period == key %} aria-current="true"{% endif %}>
+    <strong>{{ count }}</strong><span>{{ label }}</span>
+  </a>
+  {% endfor %}
+</nav>
+
+<form class="panel form-stack queue-filters" method="get" action="/pendencias" aria-label="Filtrar pendências">
+  <div>
+    <label for="queue-search">Buscar pendência</label>
+    <input type="search" id="queue-search" name="q" maxlength="150" value="{{ q }}" placeholder="Código do requisito ou palavra-chave">
+  </div>
+  <div>
+    <label for="queue-owner">Responsável</label>
+    <select id="queue-owner" name="responsavel">
+      <option value="">Todos</option>
+      <option value="{{ unset_owner }}"{% if selected_owner == unset_owner %} selected{% endif %}>Sem responsável</option>
+      {% for key, name in owner_choices %}
+      <option value="{{ key }}"{% if selected_owner == key %} selected{% endif %}>{{ name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div>
+    <label for="queue-period">Prazo</label>
+    <select id="queue-period" name="prazo">
+      <option value="">Todos</option>
+      {% for key, label in periods.items() %}
+      <option value="{{ key }}"{% if selected_period == key %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="queue-filter-actions">
+    <button class="btn btn-primary" type="submit">Filtrar</button>
+    {% if q or selected_owner or selected_period %}<a class="text-link" href="/pendencias">Limpar</a>{% endif %}
+  </div>
+</form>
+
+{% if entries %}
+<p class="queue-result-count">Exibindo {{ start + 1 }} a {{ start + entries|length }} de {{ shown }} {{ 'pendência' if shown == 1 else 'pendências' }}.</p>
+<ul class="queue-results">
+  {% for entry in entries %}
+  {% set task = entry.task %}
+  <li class="panel queue-row">
+    <div class="queue-item">
+      <p class="queue-stage">{{ entry.stage }}</p>
+      <h2>{% if task.ref %}{% set refs = task.ref.split(' · ') %}<span class="item-badge queue-reference">{{ refs[:3]|join(' · ') }}{% if refs|length > 3 %} +{{ refs|length - 3 }}{% endif %}</span> {% endif %}{{ task.title }}</h2>
+      <p>{{ task.detail }}</p>
+    </div>
+    <dl class="queue-meta">
+      <div><dt>Responsável</dt><dd>{{ task.owner.strip() or 'Sem responsável' }}</dd></div>
+      <div>
+        <dt>Prazo</dt>
+        <dd>
+          {% if entry.deadline %}<time datetime="{{ entry.deadline.isoformat() }}">{{ entry.deadline.isoformat()|date_br }}</time>{% endif %}
+          <span class="queue-deadline queue-period-{{ entry.period }}">{{ entry.deadline_label }}</span>
+        </dd>
+      </div>
+      <div><dt>Situação</dt><dd>{{ task.status|status_name if task.status else 'Pendente' }}{% if task.draft %}<small>Rascunho disponível</small>{% endif %}</dd></div>
+    </dl>
+    <a href="{{ task.href }}" class="btn btn-outline" aria-label="{{ task.action }} · {{ task.title }}">{{ task.action }}</a>
+  </li>
+  {% endfor %}
+</ul>
+
+{% if previous_url or next_url %}
+<nav class="queue-pages" aria-label="Páginas da fila">
+  {% if previous_url %}<a class="btn btn-outline" href="{{ previous_url }}">Anterior</a>{% endif %}
+  <span>Página {{ pagina }} de {{ last_page }}</span>
+  {% if next_url %}<a class="btn btn-outline" href="{{ next_url }}">Próxima</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<section class="panel empty-small">
+  <strong>{{ 'Nenhuma pendência encontrada para esses filtros.' if total else 'Nenhuma pendência aberta nos registros acompanhados.' }}</strong>
+  {% if total %}<a class="text-link" href="/pendencias">Ver todas as pendências</a>{% endif %}
+</section>
+{% endif %}
+{% endblock %}

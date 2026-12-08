@@ -1,15 +1,16 @@
 """SGSI Flow: web MVP for multi-organization ISO 27001 journeys."""
 import csv, hashlib, hmac, io, json, os, re, secrets, shutil, uuid
+from collections import Counter
 from contextlib import asynccontextmanager
 from datetime import date,datetime,timezone,timedelta
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 from fastapi import FastAPI,Request,Form,UploadFile,File,Depends,HTTPException
 from fastapi.responses import RedirectResponse,FileResponse,HTMLResponse,StreamingResponse,JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
-from . import db, inventario
+from . import db, inventario, pendencias
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -20,7 +21,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.4.0'
+VERSION = '0.5.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 
 @asynccontextmanager
@@ -278,6 +279,52 @@ def journey(req: Request):
     next_stage = next((stage for stage in stages if stage.tasks), None)
     return page(req, 'journey.html', u, nav='jornada', stages=stages, next_stage=next_stage)
 
+
+@app.get('/pendencias')
+def pending_work(req: Request, responsavel: str = '', prazo: str = '', q: str = '', pagina: int = 1):
+    u = must_login(req)
+    oid = must_org(req, u)
+    with db.connect() as c:
+        c.execute('BEGIN')
+        org = c.execute('SELECT * FROM organizations WHERE id=?', (oid,)).fetchone()
+        queue = pendencias.build_queue(c, org, u['role'], db.local_date())
+
+    owners = {}
+    for entry in queue:
+        if entry.task.owner.strip():
+            owners.setdefault(entry.owner_key, entry.task.owner.strip())
+    owner_choices = sorted(owners.items(), key=lambda choice: pendencias.search_key(choice[1]))
+    q = q.strip()[:150]
+    search = pendencias.search_key(q)
+    matches = [
+        entry for entry in queue
+        if (not responsavel or entry.owner_key == responsavel)
+        and (not search or search in pendencias.search_key(
+            f'{entry.task.ref} {entry.task.title} {entry.task.action} {entry.task.detail} {entry.task.owner}'))
+    ]
+    counts = Counter(entry.period for entry in matches)
+    prazo = prazo if prazo in pendencias.PERIODS else ''
+    filtered = [entry for entry in matches if not prazo or prazo == entry.period]
+    page_size = 20
+    last_page = max(1, (len(filtered) + page_size - 1) // page_size)
+    pagina = min(max(pagina, 1), last_page)
+    start = (pagina - 1) * page_size
+
+    def queue_url(period=prazo, number=1):
+        params = dict(responsavel=responsavel, prazo=period, q=q, pagina=number if number > 1 else '')
+        query = urlencode({key: value for key, value in params.items() if value})
+        return '/pendencias?' + query if query else '/pendencias'
+
+    quick_filters = [(period, pendencias.PERIODS[period], counts[period], queue_url(period))
+                     for period in ('atrasadas', 'proximas', 'sem-prazo')]
+    return page(req, 'pending.html', u, nav='pendencias', entries=filtered[start:start + page_size],
+                shown=len(filtered), total=len(queue), start=start, pagina=pagina, last_page=last_page,
+                previous_url=queue_url(number=pagina - 1) if pagina > 1 else None,
+                next_url=queue_url(number=pagina + 1) if pagina < last_page else None,
+                q=q, selected_owner=responsavel, selected_period=prazo, owner_choices=owner_choices,
+                unset_owner=pendencias.OWNER_UNSET, periods=pendencias.PERIODS, quick_filters=quick_filters)
+
+
 @app.get('/itens/{kind}')
 def item_list(req:Request,kind:str,q:str='',group:str='',status:str=''):
     u=must_login(req);oid=must_org(req,u)
@@ -298,7 +345,7 @@ def item_list(req:Request,kind:str,q:str='',group:str='',status:str=''):
 def item_detail(req:Request,item_id:int,etapa:str=''):
     u=must_login(req);oid=must_org(req,u)
     can_edit = u['role'] != 'viewer'
-    today = date.today().isoformat()
+    today = db.local_date().isoformat()
     with db.connect() as c:
         item=enrich(check_item(c,oid,item_id))
         evidence=[dict(x) for x in c.execute('''SELECT e.*,u.name uploaded_by_name FROM evidences e LEFT JOIN users u ON u.id=e.uploaded_by WHERE e.org_id=? AND e.assessment_id=? ORDER BY e.id DESC''',(oid,item_id)).fetchall()]
@@ -545,7 +592,7 @@ async def inventory_upload(arquivo):
 def inventory_page(req: Request, q: str = '', pendentes: bool = False):
     u = must_login(req)
     oid = must_org(req, u)
-    today = date.today().isoformat()
+    today = db.local_date().isoformat()
     with db.connect() as c:
         documents = [dict(doc, gaps=inventario.gaps(doc, today)) for doc in inventario.list_documents(c, oid)]
     query = q.strip().casefold()
@@ -643,7 +690,7 @@ def inventory_detail(req: Request, document_id: int):
         choices = [enrich(dict(row)) for row in inventario.available_assessments(c, oid, document_id)] if can_edit else []
     return page(req, 'inventory_detail.html', u, nav='inventario', document=document, links=links,
                 choices=choices, categories=inventario.CATEGORIES, can_edit=can_edit,
-                gaps=inventario.gaps(document, date.today().isoformat()))
+                gaps=inventario.gaps(document, db.local_date().isoformat()))
 
 
 @app.post('/inventario/{document_id}')

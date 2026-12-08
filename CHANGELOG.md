@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Fila com próximos passos das avaliações, revisões de documentos e riscos em aberto.
+- Busca e filtros por responsável e prazo, com prioridade para atrasos e vencimentos próximos.
+- As ações levam ao registro de origem e se atualizam conforme os dados cadastrados. A atualização usa o banco e o volume Docker existentes.
+
 ## 0.4.0
 
 - Inventário privado com cadastro, atualização e download de documentos usados pela organização.
@@ -33,6 +39,6 @@
 | Prioridade | Trabalho pendente | Dependência |
 | --- | --- | --- |
 | P0 · Segurança e correção | Ampliar a matriz de autorização e auditoria, fortalecer autenticação e sessões, avaliar formatos de arquivo e varredura antimalware e testar restauração de backups. | Planos de acesso e retenção, ambiente de restauração, critérios de segurança para piloto. |
-| P1 · Fluxo guiado | Assistente de perfil da organização e fila de pendências por responsável. | Modelo de escopo, responsáveis, unidades e ativos. |
+| P1 · Fluxo guiado | Assistente de perfil da organização. | Modelo de escopo, responsáveis, unidades e ativos. |
 | P2 · Governança | Histórico de versões, revisão da suficiência das evidências, fluxos de auditoria interna e ações corretivas, vínculos entre riscos, controles e evidências. | Papéis de revisão, metodologia de risco e política de retenção. |
 | P3 · Operação SaaS | PostgreSQL com isolamento reforçado, armazenamento privado de objetos, monitoração e integrações. | P0 validado, estratégia testada de migração e restauração, infraestrutura e requisitos de privacidade. |

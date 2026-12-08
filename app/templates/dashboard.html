@@ -24,7 +24,7 @@
     <div class="domain-list">{% for domain in domains %}<div class="domain-row"><div class="domain-icon domain-{{ loop.index }}">A.{{ loop.index + 4 }}</div><div class="domain-info"><div class="domain-text"><strong>{{ domain.title }}</strong><span>{{ domain.done }} de {{ domain.total }} concluídos</span></div><div class="meter domain-meter"><span style="width:{{ domain.percent }}%"></span></div></div><strong class="domain-percent">{{ domain.percent }}%</strong></div>{% endfor %}</div>
     <div class="info-line"><svg class="ico"><use href="#i-shield"/></svg> Os indicadores refletem a situação registrada pela organização. A validação das evidências depende de revisão.</div>
   </section>
-  <section class="panel"><div class="panel-header"><div><h2>Atividades com prazo</h2><p>Priorize os itens com data definida</p></div><a class="text-link" href="/jornada">Abrir guia</a></div>
+  <section class="panel"><div class="panel-header"><div><h2>Avaliações com prazo</h2><p>Priorize os itens com data definida</p></div><a class="text-link" href="/pendencias">Ver fila de pendências</a></div>
     {% if todo %}<div class="simple-list">{% for item in todo %}<a href="/item/{{ item.id }}" class="simple-row"><span class="item-badge">{{ item.code }}</span><span class="simple-title">{{ item.title }}</span><span class="muted small">{{ item.due_date|date_br }}</span><svg class="ico"><use href="#i-chevron"/></svg></a>{% endfor %}</div>
     {% else %}<div class="empty-small"><svg class="ico"><use href="#i-clock"/></svg><strong>Nenhuma atividade agendada</strong><p>Defina prazos nas avaliações para acompanhar seu cronograma.</p></div>{% endif %}
   </section>

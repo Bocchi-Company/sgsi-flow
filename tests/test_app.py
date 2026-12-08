@@ -541,3 +541,97 @@ def test_inventory_isolated_by_organization_and_role(ctx):
         assert client.post('/inventario', data=fields, files={'arquivo': ('ata.txt', payload)}).status_code == 404
         with TestClient(app) as anonymous:
             assert anonymous.get(url + '/baixar', follow_redirects=False).headers['location'] == '/login'
+
+
+def test_pending_queue_filters_deadlines_owner_and_organization(ctx):
+    from datetime import timedelta
+    from app.main import app
+
+    _, db, _ = ctx
+    today = db.local_date()
+    with TestClient(app) as client:
+        assert client.get('/pendencias', follow_redirects=False).headers['location'] == '/login'
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Equipe da Fila')
+        with db.connect() as conn:
+            oid = conn.execute("SELECT id FROM organizations WHERE name='Equipe da Fila'").fetchone()['id']
+            ids = dict(conn.execute('SELECT item_code,id FROM assessments WHERE org_id=?', (oid,)).fetchall())
+
+        for code, offset in [('4.1', -1), ('4.2', 7), ('4.3', 8), ('5.3', 0)]:
+            result = client.post(f'/item/{ids[code]}', data={
+                'csrf_field': csrf, 'status': 'em_andamento', 'owner': 'Equipe de Segurança',
+                'due_date': (today + timedelta(days=offset)).isoformat(),
+            }, follow_redirects=False)
+            assert result.status_code == 303
+        client.post(f'/item/{ids["6.1"]}', data={'csrf_field': csrf, 'status': 'em_andamento',
+                                                'owner': 'Equipe de Segurança'})
+        client.post('/riscos', data={'csrf_field': csrf, 'title': 'Falha de comunicação interna',
+                                     'probability': 2, 'impact': 4, 'treatment': 'mitigar', 'owner': 'Equipe de Segurança',
+                                     'due_date': (today + timedelta(days=2)).isoformat()})
+        owner_filter = {'responsavel': 'nome:equipe de segurança'}
+        filtered = client.get('/pendencias', params=owner_filter).text
+        assert 'Exibindo 1 a 6 de 6 pendências' in filtered
+        hrefs = [f'/item/{ids[code]}?etapa=resposta' for code in ('4.1', '5.3', '4.2', '6.1', '4.3')]
+        assert [filtered.index(href) for href in hrefs] == sorted(filtered.index(href) for href in hrefs)
+        assert 'Vence hoje' in filtered
+        assert client.get('/pendencias', params={**owner_filter, 'prazo': 'atrasadas'}).text.count('queue-row') == 1
+        imminent = client.get('/pendencias', params={**owner_filter, 'prazo': 'proximas'}).text
+        assert imminent.count('queue-row') == 3
+        assert 'Falha de comunicação interna' in imminent and 'Em tratamento' not in imminent
+        assert client.get('/pendencias', params={**owner_filter, 'prazo': 'futuras'}).text.count('queue-row') == 1
+        assert client.get('/pendencias', params={**owner_filter, 'prazo': 'sem-prazo'}).text.count('queue-row') == 1
+        assert 'Falha de comunicação interna' in client.get('/pendencias?q=comunicacao+interna').text
+
+        with db.connect() as conn:
+            risk = conn.execute('SELECT id FROM risks WHERE org_id=?', (oid,)).fetchone()['id']
+        assert f'href="/riscos#risco-{risk}"' in imminent
+        client.post(f'/riscos/{risk}/status', data={'csrf_field': csrf, 'status': 'tratado'})
+        assert 'Falha de comunicação interna' not in client.get('/pendencias').text
+
+        first = f'/item/{ids["4.1"]}'
+        client.post(first + '/evidencias', data={'csrf_field': csrf}, files={'arquivo': ('ata.txt', b'Registro de exemplo')})
+        client.post(first, data={'csrf_field': csrf, 'status': 'concluido', 'owner': 'Equipe de Segurança',
+                                 'due_date': (today - timedelta(days=1)).isoformat(), 'implementation': 'Contexto analisado.'})
+        assert 'Nenhuma pendência encontrada' in client.get('/pendencias', params={**owner_filter, 'prazo': 'atrasadas'}).text
+
+        second_page = client.get('/pendencias?prazo=sem-prazo&pagina=2').text
+        assert 'Exibindo 21 a 40' in second_page and 'prazo=sem-prazo&amp;pagina=3' in second_page
+        create_client(client, csrf, 'Equipe Separada da Fila')
+        other = client.get('/pendencias', params=owner_filter).text
+        assert 'Equipe de Segurança' not in other
+        assert f'/item/{ids["4.2"]}' not in other
+
+
+def test_queue_shows_shared_document_once(ctx):
+    _, db, _ = ctx
+    from app.main import app
+
+    with TestClient(app) as client:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Documentos da Fila')
+        with db.connect() as conn:
+            oid = conn.execute("SELECT id FROM organizations WHERE name='Documentos da Fila'").fetchone()['id']
+            ids = dict(conn.execute('SELECT item_code,id FROM assessments WHERE org_id=?', (oid,)).fetchall())
+
+        fields = {'csrf_field': csrf, 'title': 'Política de acesso da equipe', 'category': 'Política',
+                  'owner': 'Comitê SGSI', 'review_due': '2000-01-01', 'assessment_id': ids['5.2']}
+        client.post('/inventario', data=fields, files={'arquivo': ('politica.txt', b'Arquivo de politica ilustrativo.')})
+        with db.connect() as conn:
+            doc = conn.execute('SELECT id,updated_at FROM inventory_documents WHERE org_id=?', (oid,)).fetchone()
+        client.post('/inventario/vinculos', data={'csrf_field': csrf, 'document_id': doc['id'],
+                                                 'assessment_id': ids['A.5.1']})
+        params = {'q': 'politica de acesso da equipe', 'prazo': 'atrasadas'}
+        queue = client.get('/pendencias', params=params).text
+        assert queue.count('queue-row') == 1
+        assert '5.2 · A.5.1' in queue and 'Comitê SGSI' in queue
+        assert 'Versão não informada, Revisão vencida.' in queue
+        assert f'href="/inventario/{doc["id"]}"' in queue
+
+        client.post(f'/inventario/{doc["id"]}', data={
+            **fields, 'updated_at': doc['updated_at'], 'version': '1.0', 'review_due': '2099-01-01',
+        })
+        assert 'Nenhuma pendência encontrada' in client.get('/pendencias', params=params).text
+        upcoming = client.get('/pendencias', params={**params, 'prazo': 'futuras'}).text
+        assert upcoming.count('queue-row') == 1 and 'Revisão programada' in upcoming

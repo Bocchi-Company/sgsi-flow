@@ -3,10 +3,12 @@ import os, json, sqlite3, hashlib, hmac, secrets
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT=Path(__file__).resolve().parents[1]
 DB_PATH=Path(os.environ.get('DATABASE_PATH',str(ROOT/'data'/'sgsi.sqlite3')))
 STORAGE_PATH=Path(os.environ.get('STORAGE_DIR',str(ROOT/'data'/'uploads')))
+LOCAL_TIMEZONE=ZoneInfo(os.environ.get('SGSI_TIMEZONE','America/Sao_Paulo'))
 CATALOG=json.loads((ROOT/'app'/'data'/'catalog.json').read_text(encoding='utf8'))
 CATALOG_BY_KEY={(d['kind'],d['code']):d for d in CATALOG}
 DOCS=json.loads((ROOT/'app'/'data'/'documents.json').read_text(encoding='utf8'))
@@ -15,6 +17,10 @@ DOCS_BY_ID={x['id']:x for x in DOCS}
 
 def timestamp(timespec='seconds'):
     return datetime.now(timezone.utc).isoformat(timespec=timespec)
+
+
+def local_date():
+    return datetime.now(LOCAL_TIMEZONE).date()
 
 
 @contextmanager
