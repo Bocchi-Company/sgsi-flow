@@ -103,10 +103,14 @@ def create(output):
 
 def stage_archive(source, directory):
     bundled = directory / 'entrada.zip'
-    uploads = directory / 'uploads'
-    uploads.mkdir()
     with bundled.open('wb') as output:
         copyfileobj(source, output)
+    extract_archive(bundled, directory)
+
+
+def extract_archive(bundled, directory):
+    uploads = directory / 'uploads'
+    uploads.mkdir()
     with ZipFile(bundled) as archive:
         entries = archive.infolist()
         for member in entries:

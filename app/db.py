@@ -23,6 +23,10 @@ def local_date():
     return datetime.now(LOCAL_TIMEZONE).date()
 
 
+def storage_lock_path():
+    return DB_PATH.parent / '.storage-snapshot.lock'
+
+
 @contextmanager
 def connect():
     DB_PATH.parent.mkdir(parents=True,exist_ok=True)

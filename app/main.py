@@ -1,5 +1,5 @@
 """SGSI Flow: web MVP for multi-organization ISO 27001 journeys."""
-import csv, hashlib, hmac, io, json, os, re, secrets, shutil, uuid
+import asyncio, csv, fcntl, hashlib, hmac, io, json, os, re, secrets, shutil, uuid
 from collections import Counter
 from contextlib import asynccontextmanager
 from datetime import date,datetime,timezone,timedelta
@@ -23,12 +23,15 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.12.0'
+VERSION = '0.13.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
-    db.init_db()
+    db.DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with db.storage_lock_path().open('ab') as lock:
+        fcntl.flock(lock, fcntl.LOCK_SH)
+        db.init_db()
     yield
 
 app=FastAPI(title='SGSI Flow • ISO 27001',version=VERSION,docs_url=None,redoc_url=None,lifespan=lifespan)
@@ -46,7 +49,18 @@ views.env.filters['datetime_br'] = lambda value: datetime.fromisoformat(value).a
 
 @app.middleware('http')
 async def security_headers(request,call_next):
-    response=await call_next(request)
+    if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
+        # Snapshot reads must see a consistent set of database rows and upload files.
+        with db.storage_lock_path().open('rb') as lock:
+            while True:
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    await asyncio.sleep(0.1)
+            response = await call_next(request)
+    else:
+        response = await call_next(request)
     response.headers['X-Content-Type-Options']='nosniff'
     response.headers['X-Frame-Options']='DENY'
     response.headers['Referrer-Policy']='no-referrer'

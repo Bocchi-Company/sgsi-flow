@@ -20,5 +20,39 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15s
+  backup:
+    profiles: [backup]
+    build: .
+    command: ["python", "-m", "app.backup_automatico", "agendar"]
+    depends_on:
+      web:
+        condition: service_healthy
+    environment:
+      DATABASE_PATH: /appdata/sgsi.sqlite3
+      STORAGE_DIR: /appdata/uploads
+      SGSI_TIMEZONE: ${SGSI_TIMEZONE:-America/Sao_Paulo}
+      SGSI_BACKUP_HORARIO: ${SGSI_BACKUP_HORARIO:-02:00}
+      SGSI_BACKUP_RETENCAO_LOCAL_DIAS: ${SGSI_BACKUP_RETENCAO_LOCAL_DIAS:-7}
+      SGSI_BACKUP_RETENCAO_REMOTA_DIAS: ${SGSI_BACKUP_RETENCAO_REMOTA_DIAS:-30}
+      SGSI_BACKUP_S3_BUCKET: ${SGSI_BACKUP_S3_BUCKET:-}
+      SGSI_BACKUP_S3_PREFIXO: ${SGSI_BACKUP_S3_PREFIXO:-}
+      SGSI_BACKUP_S3_ENDPOINT: ${SGSI_BACKUP_S3_ENDPOINT:-}
+      SGSI_BACKUP_S3_SSE: ${SGSI_BACKUP_S3_SSE:-AES256}
+      SGSI_BACKUP_WEBHOOK_URL: ${SGSI_BACKUP_WEBHOOK_URL:-}
+      AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-sa-east-1}
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
+      AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
+    volumes:
+      - sgsi_data:/appdata:ro
+      - sgsi_backups:/backups
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.backup_automatico", "status"]
+      interval: 1m
+      timeout: 10s
+      retries: 2
+      start_period: 5m
 volumes:
   sgsi_data:
+  sgsi_backups:

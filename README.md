@@ -58,6 +58,9 @@ services:
   web:
     build:
       secrets: [pip_ca]
+  backup:
+    build:
+      secrets: [pip_ca]
 secrets:
   pip_ca:
     file: /caminho/para/ca-da-rede.pem
@@ -164,6 +167,41 @@ docker compose up -d --wait
 
 Abra **http://localhost:8010** com uma conta existente no backup. Confira o cliente, o histórico e o download de uma evidência antes de usar a instalação recuperada. Execute o backup e o teste de restauração de acordo com a frequência definida pela organização.
 
+### Backup automático com cópia externa
+
+O perfil `backup` do Compose cria uma cópia diária do banco e dos anexos, verifica o ZIP e confere o SHA-256 do arquivo lido de volta do armazenamento S3. O serviço web continua em execução e as alterações aguardam durante a criação da cópia. A transferência e a retenção ocorrem depois. Reserve espaço para os ZIPs e a extração temporária usada na verificação.
+
+Configure um **bucket privado fora do servidor da aplicação** e escolha um prefixo exclusivo para esta instalação. A credencial precisa listar o prefixo, ler, gravar, excluir e concluir ou abortar uploads multipart dos objetos da instalação. Use um receptor que aceite `POST` HTTPS com JSON para receber avisos de falha. Preencha as variáveis no `.env`.
+
+| Variável | Uso |
+| --- | --- |
+| `SGSI_BACKUP_S3_BUCKET` | Nome do bucket externo. |
+| `SGSI_BACKUP_S3_PREFIXO` | Caminho exclusivo, como `sgsi/producao`. O agendador usa a pasta `automatico/` desse prefixo. |
+| `AWS_DEFAULT_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Região e credenciais do S3. Para credenciais temporárias, informe também `AWS_SESSION_TOKEN`. |
+| `SGSI_BACKUP_S3_ENDPOINT` | URL HTTPS de um serviço compatível com S3. Deixe em branco para o endpoint padrão da AWS. |
+| `SGSI_BACKUP_S3_SSE` | Criptografia no servidor. O padrão é `AES256`. Use `aws:kms` para a chave configurada no provedor ou `bucket` para seguir a política padrão do bucket. |
+| `SGSI_BACKUP_WEBHOOK_URL` | Destino HTTPS dos avisos. O payload informa evento, instalação, data, etapa, código e texto. |
+| `SGSI_BACKUP_HORARIO` | Horário diário no fuso de `SGSI_TIMEZONE`. O padrão é `02:00`, em `America/Sao_Paulo`. |
+| `SGSI_BACKUP_RETENCAO_LOCAL_DIAS`, `SGSI_BACKUP_RETENCAO_REMOTA_DIAS` | Dias a guardar. Os padrões são 7 no volume Docker `sgsi_backups` e 30 no destino externo. |
+
+Suba a aplicação e o agendador no mesmo projeto Compose.
+
+```bash
+docker compose --profile backup up --build -d
+docker compose logs backup
+```
+
+Na ativação, o agendador roda o último horário previsto. Se uma execução falhar, ele mantém a cópia local já validada, se houver, envia o aviso e tenta novamente em 15 minutos. O aviso aceito pelo receptor é enviado uma vez para a mesma falha diária até uma execução bem-sucedida. A retenção começa depois que a cópia externa passa na verificação e considera apenas os arquivos diários gerenciados pelo agendador. Se o bucket usa versionamento, configure também o ciclo de vida das versões antigas no provedor.
+
+Os comandos abaixo executam ou reconferem a cópia do horário atual e consultam o estado.
+
+```bash
+docker compose exec backup python -m app.backup_automatico agora
+docker compose exec backup python -m app.backup_automatico status
+```
+
+Para recuperar uma cópia externa, baixe o arquivo `sgsi-auto-AAAA-MM-DD.sgsi.zip` do caminho `<prefixo>/automatico/` pelo console ou pelo cliente do seu provedor S3. Depois use os comandos de verificação e restauração descritos acima. Guarde o `.env` separadamente. O aviso vem do serviço de backup. Para detectar indisponibilidade do servidor inteiro, monitore a chegada das cópias também fora dele.
+
 ## Testes
 
 Requer `pytest` e `httpx` no ambiente de testes: `pip install pytest httpx`. Execute `pytest -q` na raiz do projeto. Os testes usam armazenamento temporário, sem alterar o banco de produção.
@@ -174,15 +212,15 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 
 - **Revisão independente de segurança e privacidade** antes da hospedagem na internet. Usar HTTPS com proxy confiável; configurar `COOKIE_SECURE=true`, autenticação mais forte (MFA/SSO), rotação de chaves, políticas de sessão, proteção por IP/WAF e monitoramento.
 - SQLite e armazenamento local são adequados ao piloto **em uma única instância**. A rotina de backup neste README atende a essa configuração. Para operação comercial em escala, migrar para PostgreSQL com isolamento reforçado (RLS), armazenamento criptografado privado e validar a estratégia de recuperação dessa infraestrutura.
-- Evidências podem conter dados pessoais ou sigilosos. Definir base legal, retenção, descarte, permissões, criptografia em repouso, antivírus e trilha de acesso alinhados à LGPD. **O MVP não inclui antivírus**, assinatura digital, fluxo de revisão em múltiplas etapas, MFA, backups automáticos nem interpretação automática do conteúdo probatório.
+- Evidências podem conter dados pessoais ou sigilosos. Definir base legal, retenção, descarte, permissões, criptografia em repouso, antivírus e trilha de acesso alinhados à LGPD. **O MVP não inclui antivírus**, assinatura digital, fluxo de revisão em múltiplas etapas, MFA nem interpretação automática do conteúdo probatório.
 - A pontuação de riscos usa uma matriz 5×5. A empresa define os critérios, avalia as evidências e informa a decisão do proprietário. O inventário integrado de ativos e os testes automatizados de eficácia estão fora do fluxo atual.
 - A biblioteca traz documentos do usuário. Verifique os direitos de uso e revisão dos modelos; não os redistribua publicamente sem a autorização do titular.
 - As relações de políticas e controles ajudam na navegação e **precisam de validação pelo responsável técnico**. Campos com o mesmo marcador no modelo reutilizam a mesma resposta. Confira cada ocorrência no Word quando datas, nomes ou cargos tiverem funções diferentes no documento.
-- Não estão incluídos assinatura eletrônica juridicamente verificada, notificações automáticas, integrações de terceiros, workflows de aprovação avançados, testes de continuidade/auditoria ou conectores externos.
+- Permanecem fora do fluxo atual a assinatura eletrônica juridicamente verificada, os fluxos de aprovação avançados e os testes de continuidade automatizados.
 
 ## Referências normativas para interpretação
 
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.12.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.13.0** · [Changelog e prioridades](CHANGELOG.md)

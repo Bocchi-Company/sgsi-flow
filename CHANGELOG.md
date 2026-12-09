@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0
+
+- Perfil opcional de backup diário no Docker, com horário no fuso da instalação, verificação do ZIP e retenções local e externa configuráveis.
+- Publicação em armazenamento compatível com S3 e conferência do SHA-256 da cópia remota antes da retenção.
+- Avisos de falha por webhook HTTPS, novas tentativas e restauração das cópias pelo fluxo de backup existente.
+
 ## 0.12.0
 
 - Gestão do tratamento com plano, controles da SoA, avaliação de risco residual e evidência vinculada a uma versão do inventário.

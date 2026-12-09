@@ -7,7 +7,7 @@ RUN --mount=type=secret,id=pip_ca \
     python -m pip install --no-cache-dir -r requirements.txt && \
     groupadd -r sgsi && useradd -r -g sgsi sgsi
 COPY app/ ./app/
-RUN mkdir -p /appdata && chown -R sgsi:sgsi /appdata /srv/sgsi
+RUN mkdir -p /appdata /backups && chown -R sgsi:sgsi /appdata /backups /srv/sgsi
 USER sgsi
 EXPOSE 8000
 CMD ["uvicorn","app.main:app","--host","0.0.0.0","--port","8000","--workers","1"]
