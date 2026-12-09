@@ -1,5 +1,32 @@
 {% extends "base.html" %}{% block title %}Clientes{% endblock %}{% block content %}
 <div class="page-heading"><div><div class="eyebrow">ADMINISTRAÇÃO DA PLATAFORMA</div><h1>Seus clientes<span class="heading-dot">.</span></h1><p>Ambientes independentes com usuários, controles, evidências e documentos próprios.</p></div><button type="button" class="btn btn-primary" data-toggle-target="create-client"><svg class="ico"><use href="#i-plus"/></svg> Novo cliente</button></div>
 <div class="panel expand-panel" id="create-client" {% if clients %}hidden{% endif %}><div class="panel-header"><div><h2>Configurar novo cliente</h2><p>O sistema criará automaticamente 23 requisitos e 93 controles para esta organização</p></div></div><div class="panel-body"><form action="/clientes" method="post" class="form-stack"><input type="hidden" name="csrf_field" value="{{ csrf }}"><div class="input-grid"><div><label>Razão social / Nome da empresa *</label><input name="name" required placeholder="Ex.: Empresa Exemplo Ltda"></div><div><label>CNPJ (opcional)</label><input name="cnpj" placeholder="00.000.000/0001-00"></div></div><label>Setor de atuação</label><input name="sector" placeholder="Ex.: Saúde, serviços financeiros, tecnologia"><label>Escopo inicial do SGSI</label><textarea name="scope" rows="3" placeholder="Ex.: Operações de tecnologia, infraestrutura de nuvem e atendimento a clientes na unidade de São Paulo…"></textarea><div class="input-grid"><div><label>Responsável pelo SGSI</label><input name="owner" placeholder="Nome / cargo"></div><div><label>Aprovador da alta direção</label><input name="approver" placeholder="Nome / cargo"></div></div><div class="input-grid"><div><label>Cor principal da interface</label><input type="color" name="primary_color" value="#3f6ff5" class="color-input"></div><div><label>Próximo passo</label><div class="field-help field-next">Após criar o cliente, use “Usuários e acessos” para disponibilizar login e senha.</div></div></div><button class="btn btn-primary" type="submit">Criar ambiente do cliente</button></form></div></div>
-<div class="client-grid">{% for c in clients %}<div class="client-card"><div class="client-top"><span class="client-initial" style="background:{{ c.primary_color }}">{{ c.name[:1]|upper }}</span><span class="pill-soft">Ambiente isolado</span></div><h3>{{ c.name }}</h3><p>{{ c.sector or 'Setor não informado' }}</p><div class="client-data"><div><span>Progresso</span><strong>{{ c.done }} / 116 itens</strong></div><div class="meter"><span style="width:{{ (c.done/116*100)|round }}%"></span></div><div class="client-stats"><span>{{ c.users_count }} usuário(s)</span><span>{{ (c.done/116*100)|round }}%</span></div></div><form method="post" action="/clientes/{{ c.id }}/selecionar"><input type="hidden" name="csrf_field" value="{{ csrf }}"><button class="btn btn-outline btn-block" type="submit">Abrir ambiente <svg class="ico"><use href="#i-arrow"/></svg></button></form></div>{% else %}<div class="empty-client"><svg class="ico"><use href="#i-users"/></svg><h3>Comece com seu primeiro cliente</h3><p>Crie uma empresa para iniciar a jornada ISO 27001 e personalizar os documentos.</p></div>{% endfor %}</div>
+<div class="client-grid">
+  {% for c in clients %}
+  <div class="client-card">
+    <div class="client-top">
+      <span class="client-initial" style="background:{{ c.primary_color }}">{{ c.name[:1]|upper }}</span>
+      <span class="pill-soft">Ambiente isolado</span>
+    </div>
+    <h3>{{ c.name }}</h3>
+    <p>{{ c.sector or 'Setor não informado' }}</p>
+    <div class="client-data">
+      <div><span>Progresso</span><strong>{{ c.done }} / 116 itens</strong></div>
+      <div class="meter"><span style="width:{{ (c.done/116*100)|round }}%"></span></div>
+      <div class="client-stats"><span>{{ c.users_count }} usuário(s)</span><span>{{ (c.done/116*100)|round }}%</span></div>
+    </div>
+    <form method="post" action="/clientes/{{ c.id }}/selecionar" class="form-actions">
+      <input type="hidden" name="csrf_field" value="{{ csrf }}">
+      <button class="btn btn-outline btn-block" type="submit">
+        Abrir ambiente <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg>
+      </button>
+      <button class="btn btn-outline btn-block" type="submit" name="adicionar" value="1" aria-label="Adicionar usuários em {{ c.name }}">
+        Adicionar usuários
+      </button>
+    </form>
+  </div>
+  {% else %}
+  <div class="empty-client"><svg class="ico"><use href="#i-users"/></svg><h3>Comece com seu primeiro cliente</h3><p>Crie uma empresa para iniciar a jornada ISO 27001 e personalizar os documentos.</p></div>
+  {% endfor %}
+</div>
 {% endblock %}

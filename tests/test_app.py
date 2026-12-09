@@ -142,6 +142,62 @@ def field_value(html, name):
     return match.group(1)
 
 
+def test_add_users_shortcuts_keep_accounts_in_selected_organization(ctx):
+    from app.main import app
+
+    _, db, _ = ctx
+    form_url = '/usuarios?novo=1'
+    password = 'senha-para-cadastro-de-teste'
+    admin_email = 'admin-atalho@test.local'
+    collaborator_email = 'colaborador-atalho@test.local'
+    with TestClient(app) as platform, TestClient(app) as admin:
+        login(platform)
+        csrf = token(platform.get('/clientes').text)
+        create_client(platform, csrf, 'Empresa do cadastro')
+        org_id = int(field_value(platform.get('/usuarios').text, 'form_org'))
+        created_admin = platform.post('/usuarios', data={
+            'csrf_field': csrf, 'form_org': org_id, 'name': 'Administrador',
+            'email': admin_email, 'password': password, 'role': 'admin',
+        })
+        assert admin_email in created_admin.text
+        create_client(platform, csrf, 'Outro ambiente do cadastro')
+        other_org_id = field_value(platform.get('/usuarios').text, 'form_org')
+        assert 'Adicionar usuários em Empresa do cadastro' in platform.get('/clientes').text
+
+        select_url = f'/clientes/{org_id}/selecionar'
+        denied = platform.post(select_url, data={'csrf_field': 'inválido', 'adicionar': '1'})
+        assert denied.status_code == 403
+        selected = platform.post(select_url, data={'csrf_field': csrf, 'adicionar': '1'}, follow_redirects=False)
+        assert selected.headers['location'] == form_url
+        form = platform.get(form_url)
+        assert 'id="user-form" hidden' not in form.text
+        assert 'Contas vinculadas a Empresa do cadastro.' in form.text
+        assert int(field_value(form.text, 'form_org')) == org_id
+        assert f'href="{form_url}"' in platform.get('/painel').text
+        assert 'id="user-form" hidden' in platform.get('/usuarios').text
+
+        switched = platform.post(f'/clientes/{other_org_id}/selecionar', data={'csrf_field': csrf},
+                                 follow_redirects=False)
+        assert switched.headers['location'] == '/painel'
+        data = {'csrf_field': csrf, 'form_org': org_id, 'name': 'Colaborador adicional',
+                'email': collaborator_email, 'password': password, 'role': 'editor'}
+        rejected = platform.post('/usuarios', data=data)
+        assert 'O ambiente ativo mudou' in rejected.text
+        with db.connect() as conn:
+            assert conn.execute('SELECT id FROM users WHERE email=?', (collaborator_email,)).fetchone() is None
+
+        assert login(admin, admin_email, password).headers['location'] == '/'
+        assert f'href="{form_url}"' in admin.get('/painel').text
+        admin_form = admin.get(form_url)
+        assert int(field_value(admin_form.text, 'form_org')) == org_id
+        assert 'id="user-form" hidden' not in admin_form.text
+        added = admin.post('/usuarios', data={**data, 'csrf_field': token(admin_form.text)})
+        assert collaborator_email in added.text and admin_email in added.text
+        with db.connect() as conn:
+            user = conn.execute('SELECT org_id, role FROM users WHERE email=?', (collaborator_email,)).fetchone()
+            assert (user['org_id'], user['role']) == (org_id, 'editor')
+
+
 def test_guided_assessment(ctx):
     _, db, _ = ctx
     from app.main import app

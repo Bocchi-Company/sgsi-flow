@@ -4,6 +4,9 @@
   <div class="inventory-actions">
     <a class="btn btn-primary" href="/primeiros-passos">Primeiros passos</a>
     <a class="btn btn-outline" href="/jornada">Abrir guia de implementação <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    {% if user.role in ('platform', 'admin') %}
+    <a class="btn btn-outline" href="/usuarios?novo=1">Adicionar usuários</a>
+    {% endif %}
   </div>
 </div>
 {% if next_task %}

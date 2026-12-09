@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.2
+
+- Atalhos para adicionar usuários pelo cartão da empresa em Clientes e pela Visão geral. O cadastro avisa quando o ambiente ativo muda antes do envio.
+- Guia de primeiros passos com cadastro da empresa, permissões e um exemplo de uso de documento existente no requisito 5.2.
+
 ## 0.13.1
 
 - A construção das imagens da aplicação e do backup usa a rede do servidor por padrão para resolver o DNS ao baixar dependências. A rede de build pode ser configurada por `SGSI_BUILD_NETWORK`.

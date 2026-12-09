@@ -2,6 +2,8 @@
 
 **MVP funcional de implantação de SGSI**, construído a partir da planilha *For-43 — Cronograma de Implementação e Anexo A* e do arquivo *ISO 27001 ToolKit.zip* fornecidos pelo usuário.
 
+Já tem acesso à aplicação? Consulte o [guia de primeiros passos](docs/PRIMEIROS_PASSOS.md) para cadastrar sua empresa, criar contas para a equipe e trabalhar o primeiro requisito.
+
 ## Funcionalidades já implementadas
 
 - Autenticação por e-mail e senha, hash PBKDF2-SHA256 (600 mil iterações), sessões assinadas, proteção CSRF em formulários.
@@ -225,4 +227,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.13.1** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.13.2** · [Changelog e prioridades](CHANGELOG.md)

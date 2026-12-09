@@ -23,8 +23,9 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.13.1'
+VERSION = '0.13.2'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
+ADD_USER_URL = '/usuarios?novo=1'
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
@@ -252,13 +253,13 @@ def add_client(req:Request,name:str=Form(...),sector:str=Form(''),cnpj:str=Form(
     return redirect('/painel')
 
 @app.post('/clientes/{oid}/selecionar')
-def choose_client(req:Request,oid:int,csrf_field:str=Form(...)):
+def choose_client(req:Request,oid:int,csrf_field:str=Form(...),adicionar:bool=Form(False)):
     u=must_login(req)
     if u['role']!='platform':raise HTTPException(403)
     csrf(req,csrf_field)
     if not org_row(oid):raise HTTPException(404)
     req.session['org_id']=oid
-    return redirect('/painel')
+    return redirect(ADD_USER_URL if adicionar else '/painel')
 
 @app.get('/painel')
 def dashboard(req:Request):
@@ -1729,26 +1730,32 @@ def view_logo(req:Request):
     return FileResponse(p,media_type='image/png' if p.suffix=='.png' else 'image/jpeg',headers={'Cache-Control':'private, max-age=60'})
 
 @app.get('/usuarios')
-def users_page(req:Request):
+def users_page(req:Request,novo:bool=False):
     u=must_login(req);must_admin(u);oid=must_org(req,u)
     with db.connect() as c:
         users=[dict(x) for x in c.execute('SELECT id,email,name,role,active,created_at FROM users WHERE org_id=? ORDER BY id',(oid,)).fetchall()]
-    return page(req,'users.html',u,nav='usuarios',users=users)
+    return page(req,'users.html',u,nav='usuarios',users=users,show_form=novo or not users)
 
 @app.post('/usuarios')
-def create_user(req:Request,name:str=Form(...),email:str=Form(...),password:str=Form(...),role:str=Form('editor'),csrf_field:str=Form(...)):
+def create_user(req:Request,name:str=Form(...),email:str=Form(...),password:str=Form(...),role:str=Form('editor'),
+                csrf_field:str=Form(...),form_org:int|None=Form(None)):
     u=must_login(req);must_admin(u);oid=must_org(req,u);csrf(req,csrf_field)
+    if form_org is not None and form_org != oid:
+        flash(req,'O ambiente ativo mudou. Confira a empresa antes de cadastrar o usuário.','error')
+        return redirect(ADD_USER_URL)
     role=role.lower()
     if role not in ('admin','editor','viewer') or (u['role']=='admin' and role=='admin'):raise HTTPException(403)
     email=email.strip().lower()
     if len(password)<12 or '@' not in email or len(name.strip())<2:
-        flash(req,'Informe e-mail, nome e senha de pelo menos 12 caracteres.','error');return redirect('/usuarios')
+        flash(req,'Informe e-mail, nome e senha de pelo menos 12 caracteres.','error')
+        return redirect(ADD_USER_URL)
     with db.connect() as c:
         try:
             c.execute('INSERT INTO users(org_id,email,name,password_hash,role,created_at) VALUES (?,?,?,?,?,?)',
                       (oid,email,name.strip()[:150],db.hash_password(password),role,db.timestamp()))
         except db.sqlite3.IntegrityError:
-            flash(req,'Já existe um usuário com esse e-mail.','error');return redirect('/usuarios')
+            flash(req,'Já existe um usuário com esse e-mail.','error')
+            return redirect(ADD_USER_URL)
         db.audit(c,oid,u['id'],'usuario.criado','usuario',email)
     flash(req,'Usuário criado e vinculado exclusivamente a este cliente.','success')
     return redirect('/usuarios')
