@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1
+
+- A construção das imagens da aplicação e do backup usa a rede do servidor por padrão para resolver o DNS ao baixar dependências. A rede de build pode ser configurada por `SGSI_BUILD_NETWORK`.
+
 ## 0.13.0
 
 - Perfil opcional de backup diário no Docker, com horário no fuso da instalação, verificação do ZIP e retenções local e externa configuráveis.

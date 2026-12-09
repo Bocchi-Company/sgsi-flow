@@ -51,6 +51,8 @@ A porta é publicada em `127.0.0.1` por padrão. Em caso de conflito, ajuste `AP
 
 O banco e os arquivos privados ficam no volume `sgsi_data`. Para atualizar o código, mantenha o `.env` e o nome do projeto Compose da instalação e execute novamente `docker compose up --build -d --wait`. `docker compose ps` mostra o estado do serviço e `docker compose logs -f web` acompanha os logs. `docker compose down` para os contêineres e preserva o volume. A opção `--volumes` remove os dados.
 
+A construção das imagens da aplicação e do backup usa a rede e o DNS do servidor para baixar as dependências do PyPI. Se a rede padrão do builder for necessária na sua instalação, defina `SGSI_BUILD_NETWORK=default` no `.env`.
+
 Se a rede corporativa usa uma autoridade certificadora própria no proxy TLS, forneça ao build o certificado validado pelo administrador da rede. Em um arquivo `compose.ca.yml` local, configure:
 
 ```yaml
@@ -223,4 +225,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.13.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.13.1** · [Changelog e prioridades](CHANGELOG.md)

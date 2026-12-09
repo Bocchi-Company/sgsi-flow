@@ -1,6 +1,10 @@
+x-sgsi-build: &sgsi-build
+  context: .
+  network: ${SGSI_BUILD_NETWORK:-host}
+
 services:
   web:
-    build: .
+    build: *sgsi-build
     environment:
       DATABASE_PATH: /appdata/sgsi.sqlite3
       STORAGE_DIR: /appdata/uploads
@@ -22,7 +26,7 @@ services:
       start_period: 15s
   backup:
     profiles: [backup]
-    build: .
+    build: *sgsi-build
     command: ["python", "-m", "app.backup_automatico", "agendar"]
     depends_on:
       web:
