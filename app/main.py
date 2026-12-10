@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.background import BackgroundTask
-from . import db, dossie, governanca, inicio, inventario, pendencias, revisao_evidencias, riscos, verificacao
+from . import db, dossie, governanca, inicio, inventario, pendencias, revisao_evidencias, riscos, security, verificacao
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -23,7 +23,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.13.2'
+VERSION = '0.13.3'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 ADD_USER_URL = '/usuarios?novo=1'
 
@@ -41,6 +41,8 @@ if not os.getenv('SESSION_SECRET'):
     print('[SEGURANÇA] SESSION_SECRET ausente: segredo temporário; configure para uso persistente.')
 app.add_middleware(SessionMiddleware,secret_key=secret,session_cookie='sgsi_session',max_age=28800,
     https_only=os.getenv('COOKIE_SECURE','false').lower()=='true',same_site='lax')
+app.add_middleware(security.RequestBodyLimitMiddleware, max_bytes=FILE_MAX+1024*1024,
+                   path_limits={'/configuracoes/logo': LOGO_MAX+1024*1024})
 app.mount('/static',StaticFiles(directory=ROOT/'app'/'static'),name='static')
 views=Jinja2Templates(directory=str(ROOT/'app'/'templates'))
 views.env.filters['status_name']=lambda x:STATUSES.get(x,x)
@@ -50,7 +52,7 @@ views.env.filters['datetime_br'] = lambda value: datetime.fromisoformat(value).a
 
 @app.middleware('http')
 async def security_headers(request,call_next):
-    if request.method in ('POST', 'PUT', 'PATCH', 'DELETE'):
+    if request.method in security.WRITE_METHODS:
         # Snapshot reads must see a consistent set of database rows and upload files.
         with db.storage_lock_path().open('rb') as lock:
             while True:
@@ -88,7 +90,11 @@ def logged(req):
     if not uid: return None
     with db.connect() as c:
         u=c.execute('SELECT * FROM users WHERE id=? AND active=1',(uid,)).fetchone()
-        return dict(u) if u else None
+    proof = req.session.get('proof')
+    if u and isinstance(proof, str) and hmac.compare_digest(proof.encode(), security.session_proof(secret, u).encode()):
+        return dict(u)
+    req.session.clear()
+    return None
 
 def must_login(req):
     u=logged(req)
@@ -114,6 +120,12 @@ def must_org(req,user):
     oid=tenant_id(req,user)
     if not oid:raise HTTPException(400,detail='Selecione um cliente em /clientes.')
     return oid
+
+def form_matches_organization(req, oid, form_org):
+    if form_org is None or form_org == oid:
+        return True
+    flash(req, 'O ambiente ativo mudou. Confira a empresa e envie o formulário novamente.', 'error')
+    return False
 
 def org_row(oid):
     with db.connect() as c:
@@ -199,7 +211,7 @@ def login_page(req:Request):
     return page(req,'login.html')
 
 @app.post('/login')
-async def login(req:Request,email:str=Form(...),password:str=Form(...),csrf_field:str=Form(...)):
+def login(req:Request,email:str=Form(...),password:str=Form(...),csrf_field:str=Form(...)):
     csrf(req,csrf_field)
     email=email.lower().strip()
     since=(datetime.now(timezone.utc)-timedelta(minutes=15)).isoformat(timespec='seconds')
@@ -217,6 +229,7 @@ async def login(req:Request,email:str=Form(...),password:str=Form(...),csrf_fiel
         c.execute('DELETE FROM login_failures WHERE identity=?',(email,))
         req.session.clear()
         req.session['uid']=u['id']
+        req.session['proof'] = security.session_proof(secret, u)
         req.session['csrf']=secrets.token_urlsafe(30)
         db.audit(c,u['org_id'],u['id'],'login','sessao')
     return redirect('/')
@@ -616,9 +629,6 @@ def confirm_item(req: Request, item_id: int, revision: str = Form(...), csrf_fie
 @app.post('/item/{item_id}/evidencias')
 async def add_evidence(req:Request,item_id:int,arquivo:UploadFile=File(...),note:str=Form(''),csrf_field:str=Form(...)):
     u=must_login(req);must_write(u);oid=must_org(req,u);csrf(req,csrf_field)
-    # Reject obviously oversized requests before buffering them in user space.
-    if int(req.headers.get('content-length') or 0)>FILE_MAX+1024*1024:
-        raise HTTPException(413,detail='Arquivo excede limite de 12 MB.')
     with db.connect() as c:check_item(c,oid,item_id)
     name=safe_filename(arquivo.filename)
     data=await arquivo.read(FILE_MAX+1)
@@ -1336,9 +1346,15 @@ def risk_status(req:Request,risk_id:int,status:str=Form(...),csrf_field:str=Form
     return redirect('/riscos')
 
 def governance_record(conn, oid, table, record_id):
-    if table not in ('internal_audits', 'audit_findings', 'management_reviews', 'governance_actions'):
+    queries = {
+        'internal_audits': 'SELECT * FROM internal_audits WHERE org_id=? AND id=?',
+        'audit_findings': 'SELECT * FROM audit_findings WHERE org_id=? AND id=?',
+        'management_reviews': 'SELECT * FROM management_reviews WHERE org_id=? AND id=?',
+        'governance_actions': 'SELECT * FROM governance_actions WHERE org_id=? AND id=?',
+    }
+    if table not in queries:
         raise ValueError('Tipo de registro inválido.')
-    row = conn.execute(f'SELECT * FROM {table} WHERE org_id=? AND id=?', (oid, record_id)).fetchone()
+    row = conn.execute(queries[table], (oid, record_id)).fetchone()
     if not row:
         raise HTTPException(404, detail='Registro não encontrado neste cliente.')
     return row
@@ -1674,11 +1690,8 @@ def report_csv(req:Request):
         records=[enrich(dict(x)) for x in c.execute('SELECT * FROM assessments WHERE org_id=? ORDER BY id',(oid,)).fetchall()]
     stream=io.StringIO();writer=csv.writer(stream,delimiter=';')
     writer.writerow(['Tipo','Código','Requisito/Controle','Situação','Aplicabilidade','Justificativa','Responsável','Prazo','Implementação'])
-    def safe(s):
-        s=str(s or '')
-        return "'"+s if s[:1] in ('=','+','-','@') else s
     for r in records:
-        writer.writerow([safe(v) for v in [r['kind'],r['code'],r['title'],STATUSES.get(r['status'],''),APPLICABLE.get(r['applicable'],''),
+        writer.writerow([security.csv_cell(v) for v in [r['kind'],r['code'],r['title'],STATUSES.get(r['status'],''),APPLICABLE.get(r['applicable'],''),
                            r['applicability_reason'],r['owner'],r['due_date'],r['implementation']]])
     output='\ufeff'+stream.getvalue()
     return StreamingResponse(iter([output.encode('utf-8')]),media_type='text/csv; charset=utf-8',
@@ -1692,8 +1705,10 @@ def settings(req:Request):
 @app.post('/configuracoes')
 def settings_save(req:Request,name:str=Form(...),sector:str=Form(''),cnpj:str=Form(''),scope:str=Form(''),owner:str=Form(''),
    approver:str=Form(''),address:str=Form(''),contact_email:str=Form(''),review_cycle:str=Form('Anual'),
-   primary_color:str=Form('#3f6ff5'),csrf_field:str=Form(...)):
+   primary_color:str=Form('#3f6ff5'),csrf_field:str=Form(...),form_org:int|None=Form(None)):
     u=must_login(req);must_admin(u);oid=must_org(req,u);csrf(req,csrf_field)
+    if not form_matches_organization(req, oid, form_org):
+        return redirect('/configuracoes')
     if len(name.strip())<3:raise HTTPException(400)
     with db.connect() as c:
         c.execute('''UPDATE organizations SET name=?,sector=?,cnpj=?,scope=?,owner=?,approver=?,address=?,contact_email=?,review_cycle=?,primary_color=?
@@ -1704,19 +1719,27 @@ def settings_save(req:Request,name:str=Form(...),sector:str=Form(''),cnpj:str=Fo
     return redirect('/configuracoes')
 
 @app.post('/configuracoes/logo')
-async def upload_logo(req:Request,arquivo:UploadFile=File(...),csrf_field:str=Form(...)):
+async def upload_logo(req:Request,arquivo:UploadFile=File(...),csrf_field:str=Form(...),form_org:int|None=Form(None)):
     u=must_login(req);must_admin(u);oid=must_org(req,u);csrf(req,csrf_field)
-    if int(req.headers.get('content-length') or 0)>LOGO_MAX+1024*1024:raise HTTPException(413)
+    if not form_matches_organization(req, oid, form_org):
+        return redirect('/configuracoes')
     data=await arquivo.read(LOGO_MAX+1)
     try:ext=file_check(safe_filename(arquivo.filename),data,True)
     except ValueError as e:flash(req,str(e),'error');return redirect('/configuracoes')
     path=db.STORAGE_PATH/f'org-{oid}'/'branding';path.mkdir(parents=True,exist_ok=True)
-    new=uuid.uuid4().hex+ext;(path/new).write_bytes(data)
-    with db.connect() as c:
-        old=c.execute('SELECT logo_path FROM organizations WHERE id=?',(oid,)).fetchone()['logo_path']
-        c.execute('UPDATE organizations SET logo_path=? WHERE id=?',(new,oid))
-        db.audit(c,oid,u['id'],'cliente.logo','organizacao')
-    if old:(path/old).unlink(missing_ok=True)
+    target = path / (uuid.uuid4().hex + ext)
+    try:
+        target.write_bytes(data)
+        with db.connect() as c:
+            c.execute('BEGIN IMMEDIATE')
+            old=c.execute('SELECT logo_path FROM organizations WHERE id=?',(oid,)).fetchone()['logo_path']
+            c.execute('UPDATE organizations SET logo_path=? WHERE id=?',(target.name,oid))
+            db.audit(c,oid,u['id'],'cliente.logo','organizacao')
+    except Exception:
+        target.unlink(missing_ok=True)
+        raise
+    if old:
+        (path/old).unlink(missing_ok=True)
     flash(req,'Logo atualizado.','success')
     return redirect('/configuracoes')
 
@@ -1740,8 +1763,7 @@ def users_page(req:Request,novo:bool=False):
 def create_user(req:Request,name:str=Form(...),email:str=Form(...),password:str=Form(...),role:str=Form('editor'),
                 csrf_field:str=Form(...),form_org:int|None=Form(None)):
     u=must_login(req);must_admin(u);oid=must_org(req,u);csrf(req,csrf_field)
-    if form_org is not None and form_org != oid:
-        flash(req,'O ambiente ativo mudou. Confira a empresa antes de cadastrar o usuário.','error')
+    if not form_matches_organization(req, oid, form_org):
         return redirect(ADD_USER_URL)
     role=role.lower()
     if role not in ('admin','editor','viewer') or (u['role']=='admin' and role=='admin'):raise HTTPException(403)
@@ -1765,10 +1787,12 @@ def toggle_user(req:Request,target_id:int,csrf_field:str=Form(...)):
     u=must_login(req);must_admin(u);oid=must_org(req,u);csrf(req,csrf_field)
     if target_id==u['id']:raise HTTPException(400)
     with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
         target=c.execute('SELECT * FROM users WHERE id=? AND org_id=?',(target_id,oid)).fetchone()
         if not target:raise HTTPException(404)
         if u['role']=='admin' and target['role']=='admin':raise HTTPException(403)
-        c.execute('UPDATE users SET active=? WHERE id=? AND org_id=?',(0 if target['active'] else 1,target_id,oid))
+        c.execute('UPDATE users SET active=?,session_version=session_version+1 WHERE id=? AND org_id=?',
+                  (0 if target['active'] else 1,target_id,oid))
         db.audit(c,oid,u['id'],'usuario.alternado',f'usuario:{target_id}')
     return redirect('/usuarios')
 
@@ -1782,8 +1806,14 @@ def change_password(req:Request,old_password:str=Form(...),new_password:str=Form
     u=must_login(req);csrf(req,csrf_field)
     if not db.verify_password(old_password,u['password_hash']) or len(new_password)<12:
         flash(req,'Senha atual inválida ou nova senha com menos de 12 caracteres.','error');return redirect('/conta')
+    new_hash = db.hash_password(new_password)
     with db.connect() as c:
-        c.execute('UPDATE users SET password_hash=? WHERE id=?',(db.hash_password(new_password),u['id']))
+        changed = c.execute('UPDATE users SET password_hash=? WHERE id=? AND active=1 AND password_hash=? AND session_version=?',
+                            (new_hash,u['id'],u['password_hash'],u['session_version']))
+        if changed.rowcount != 1:
+            req.session.clear()
+            flash(req,'A conta foi atualizada. Entre novamente para alterar a senha.','error')
+            return redirect('/login')
         db.audit(c,u['org_id'],u['id'],'senha.trocada','usuario')
     req.session.clear()
     return redirect('/login')

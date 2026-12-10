@@ -51,6 +51,8 @@ Na primeira execução, informe o e-mail do administrador. O assistente cria o `
 
 A porta é publicada em `127.0.0.1` por padrão. Em caso de conflito, ajuste `APP_PORT` no `.env`. `APP_BIND_HOST` define o endereço da máquina que recebe as conexões. Em instalações com proxy HTTPS, mantenha a aplicação em uma interface apropriada ao proxy e configure `COOKIE_SECURE=true`.
 
+Os arquivos de evidência e do inventário podem ter até 12 MiB, e o logo pode ter até 2 MiB. O limite da requisição inclui 1 MiB para os campos e o formato do formulário. Para permitir arquivos desse tamanho atrás do Nginx, use `client_max_body_size 13m;` no bloco da aplicação.
+
 O banco e os arquivos privados ficam no volume `sgsi_data`. Para atualizar o código, mantenha o `.env` e o nome do projeto Compose da instalação e execute novamente `docker compose up --build -d --wait`. `docker compose ps` mostra o estado do serviço e `docker compose logs -f web` acompanha os logs. `docker compose down` para os contêineres e preserva o volume. A opção `--volumes` remove os dados.
 
 A construção das imagens da aplicação e do backup usa a rede e o DNS do servidor para baixar as dependências do PyPI. Se a rede padrão do builder for necessária na sua instalação, defina `SGSI_BUILD_NETWORK=default` no `.env`.
@@ -139,7 +141,7 @@ app/assets/cronograma_original.xlsx Planilha de referência original
 
 ## Atualizar o banco do piloto
 
-Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. A migração 3 inicia o histórico com a cópia armazenada de cada documento. A migração 4 adiciona os registros de auditoria e direção. A migração 5 adiciona os pareceres de evidências. A migração 6 adiciona as avaliações residuais e decisões de risco, preservando os riscos existentes. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`.
+Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. A migração 3 inicia o histórico com a cópia armazenada de cada documento. A migração 4 adiciona os registros de auditoria e direção. A migração 5 adiciona os pareceres de evidências. A migração 6 adiciona as avaliações residuais e decisões de risco, preservando os riscos existentes. A migração 7 vincula as sessões à conta e exige um novo login na primeira atualização para a versão 0.13.3. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`.
 
 ## Backup e restauração no Docker
 
@@ -227,4 +229,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.13.2** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.13.3** · [Changelog e prioridades](CHANGELOG.md)

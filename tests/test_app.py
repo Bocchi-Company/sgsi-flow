@@ -198,6 +198,65 @@ def test_add_users_shortcuts_keep_accounts_in_selected_organization(ctx):
             assert (user['org_id'], user['role']) == (org_id, 'editor')
 
 
+def test_password_change_and_reactivation_require_new_sessions(ctx):
+    from app.main import app
+
+    _, db, _ = ctx
+    email = 'sessao-revisada@test.local'
+    password = 'senha-inicial-teste-sessao'
+    new_password = 'senha-alterada-teste-sessao'
+    with TestClient(app) as admin, TestClient(app) as first, TestClient(app) as second:
+        login(admin)
+        csrf = token(admin.get('/clientes').text)
+        create_client(admin, csrf, 'Empresa com sessões revisadas')
+        admin.post('/usuarios', data={'csrf_field': csrf, 'name': 'Colaborador de teste',
+                                     'email': email, 'password': password})
+        for browser in (first, second):
+            login(browser, email, password)
+            assert browser.get('/conta').status_code == 200
+
+        changed = first.post('/conta/senha', data={'csrf_field': token(first.get('/conta').text),
+                                                  'old_password': password, 'new_password': new_password},
+                             follow_redirects=False)
+        assert changed.headers['location'] == '/login'
+        assert second.get('/conta', follow_redirects=False).headers['location'] == '/login'
+        login(second, email, new_password)
+        assert second.get('/conta').status_code == 200
+
+        with db.connect() as conn:
+            user_id = conn.execute('SELECT id FROM users WHERE email=?', (email,)).fetchone()['id']
+        toggle = f'/usuarios/{user_id}/alternar'
+        for _ in range(2):
+            assert admin.post(toggle, data={'csrf_field': csrf}, follow_redirects=False).status_code == 303
+        assert second.get('/conta', follow_redirects=False).headers['location'] == '/login'
+        login(second, email, new_password)
+        assert second.get('/conta').status_code == 200
+
+
+def test_settings_require_the_organization_shown_in_the_form(ctx):
+    from app.main import app
+
+    _, db, _ = ctx
+    with TestClient(app) as client:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Empresa que abriu configurações')
+        form_org = field_value(client.get('/configuracoes').text, 'form_org')
+        create_client(client, csrf, 'Empresa selecionada depois')
+        settings = client.get('/configuracoes')
+        active_id = field_value(settings.text, 'form_org')
+        data = {'csrf_field': csrf, 'form_org': form_org}
+        assert 'O ambiente ativo mudou' in client.post('/configuracoes', data={**data, 'name': 'Nome enviado'}).text
+        logo = ('logo.png', b'\x89PNG\r\n\x1a\nlogo-do-teste', 'image/png')
+        assert 'O ambiente ativo mudou' in client.post('/configuracoes/logo', data=data, files={'arquivo': logo}).text
+        with db.connect() as conn:
+            active = conn.execute('SELECT name,logo_path FROM organizations WHERE id=?', (active_id,)).fetchone()
+            assert (active['name'], active['logo_path']) == ('Empresa selecionada depois', '')
+        assert 'Logo atualizado' in client.post('/configuracoes/logo', data={**data, 'form_org': active_id},
+                                                 files={'arquivo': logo}).text
+        assert client.get('/configuracoes/logo').content == logo[1]
+
+
 def test_guided_assessment(ctx):
     _, db, _ = ctx
     from app.main import app
@@ -314,7 +373,7 @@ def test_draft_migration_preserves_legacy_assessments(ctx, monkeypatch, tmp_path
     db.init_db()
     db.init_db()
     with db.connect() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 6
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 7
         assert conn.execute("SELECT implementation FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()[0] == 'Registro pré-existente'
         assert conn.execute('SELECT COUNT(*) FROM assessments WHERE org_id=?', (oid,)).fetchone()[0] == 116
         assert conn.execute('SELECT COUNT(*) FROM assessment_drafts').fetchone()[0] == 0
@@ -720,7 +779,7 @@ def test_inventory_migration_imports_existing_copy_without_adding_confirmations(
     db.init_db()
     db.init_db()
     with db.connect() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 6
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 7
         revision = conn.execute('SELECT * FROM inventory_versions WHERE org_id=? AND document_id=?', (oid, did)).fetchone()
         assert revision['revision'] == 1 and revision['version'] == '2.0'
         assert revision['created_by'] is None and revision['storage_name'] == 'legado.txt'

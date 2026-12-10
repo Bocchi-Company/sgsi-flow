@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.13.3
+
+- Trocas de senha e desativações revogam as sessões anteriores da conta. A migração 7 mantém as contas e exige um novo login após a atualização.
+- O tamanho total da requisição é limitado durante a leitura de formulários, inclusive em envios em partes. A exportação CSV trata prefixos de fórmulas como texto.
+- O cadastro e o logo da organização conferem o ambiente ativo antes da gravação. A substituição do logo usa uma transação e limpa o arquivo novo se a gravação falhar.
+- O Docker atualiza o `pip` antes da instalação dos pacotes. As versões mínimas de `python-multipart` e `Jinja2` incluem as correções dos avisos revisados. Os arquivos do aplicativo ficam sob propriedade de root e o serviço executa como usuário sem privilégios.
+
 ## 0.13.2
 
 - Atalhos para adicionar usuários pelo cartão da empresa em Clientes e pela Visão geral. O cadastro avisa quando o ambiente ativo muda antes do envio.

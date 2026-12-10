@@ -386,6 +386,9 @@ MIGRATIONS = {
         CREATE INDEX IF NOT EXISTS idx_risk_reviews_risk ON risk_reviews(org_id,risk_id,treatment_revision,id);
         CREATE INDEX IF NOT EXISTS idx_risk_reviews_evidence ON risk_reviews(org_id,evidence_version_id);
     ''',
+    7: '''
+        ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0;
+    ''',
 }
 
 
