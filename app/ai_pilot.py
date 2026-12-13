@@ -47,9 +47,19 @@ TIMEOUT = 25
 _provider_slots = BoundedSemaphore(2)
 
 
-class Draft(BaseModel):
+class StructuredText(BaseModel):
     model_config = ConfigDict(extra='forbid', strict=True)
 
+    @field_validator('*')
+    @classmethod
+    def validate_text(cls, value: str) -> str:
+        value = value.strip()
+        if not 1 <= len(value) <= 1000:
+            raise ValueError('Cada campo deve conter entre 1 e 1000 caracteres.')
+        return value
+
+
+class Draft(StructuredText):
     objetivo: str
     escopo: str
     preparacao: str
@@ -60,15 +70,6 @@ class Draft(BaseModel):
     registro_aprovacao: str
     registro_divulgacao: str
     pergunta_pendente: str
-
-    @field_validator('*')
-    @classmethod
-    def validate_text(cls, value: str) -> str:
-        value = value.strip()
-        if not 1 <= len(value) <= 1000:
-            raise ValueError('Cada campo deve conter entre 1 e 1000 caracteres.')
-        return value
-
 
 DEMO_DRAFT = Draft(
     objetivo='Organizar a preparação, a aprovação, a divulgação e a revisão da política de segurança.',
@@ -143,45 +144,48 @@ def _post_json(provider, headers, payload):
     return json.loads(data)
 
 
-def _generate(provider: Provider) -> Draft:
-    scenario = '\n'.join(SCENARIO)
-    schema = Draft.model_json_schema()
+def _generate(provider, instructions, context, result_type):
+    schema = result_type.model_json_schema()
     if provider.name == 'anthropic':
         # A chamada de ferramenta fornece o JSON. O SGSI Flow lê a entrada como dados.
         reply = _post_json(provider, {'x-api-key': provider.key, 'anthropic-version': '2023-06-01'}, {
-            'model': provider.model, 'max_tokens': 2300, 'system': INSTRUCTIONS,
-            'messages': [{'role': 'user', 'content': scenario}],
-            'tools': [{'name': 'entregar_minuta', 'description': 'Devolve os campos da minuta fictícia.', 'input_schema': schema}],
+            'model': provider.model, 'max_tokens': 2300, 'system': instructions,
+            'messages': [{'role': 'user', 'content': context}],
+            'tools': [{'name': 'entregar_minuta', 'description': 'Devolve os campos da minuta.', 'input_schema': schema}],
             'tool_choice': {'type': 'tool', 'name': 'entregar_minuta'},
         })
         for block in reply['content']:
             if block['type'] == 'tool_use' and block['name'] == 'entregar_minuta':
-                return Draft.model_validate(block['input'])
+                return result_type.model_validate(block['input'])
         raise PilotError('O modelo não entregou os campos da minuta.')
 
     headers = {'Authorization': f'Bearer {provider.key}'} if provider.key else {}
     payload = {
         'model': provider.model,
-        'messages': [{'role': 'system', 'content': INSTRUCTIONS}, {'role': 'user', 'content': scenario}],
+        'messages': [{'role': 'system', 'content': instructions}, {'role': 'user', 'content': context}],
     }
     if provider.name == 'openai':
         payload.update(store=False, max_completion_tokens=2300, response_format={
             'type': 'json_schema', 'json_schema': {'name': 'minuta_sgsi', 'strict': True, 'schema': schema},
         })
     else:
-        payload['messages'][0]['content'] += ' Campos esperados: ' + ', '.join(Draft.model_fields) + '.'
+        payload['messages'][0]['content'] += ' Campos esperados: ' + ', '.join(result_type.model_fields) + '.'
         payload.update(max_tokens=2300, response_format={'type': 'json_object'})
     reply = _post_json(provider, headers, payload)
-    return Draft.model_validate_json(reply['choices'][0]['message']['content'])
+    return result_type.model_validate_json(reply['choices'][0]['message']['content'])
 
 
 def generate(provider: Provider) -> Draft:
     if provider.name == 'demo':
         return DEMO_DRAFT
+    return generate_structured(provider, INSTRUCTIONS, '\n'.join(SCENARIO), Draft)
+
+
+def generate_structured(provider, instructions, context, result_type):
     if not _provider_slots.acquire(blocking=False):
         raise PilotError('Há gerações em andamento. Aguarde um momento e tente novamente.')
     try:
-        return _generate(provider)
+        return _generate(provider, instructions, context, result_type)
     except HTTPError as error:
         error.close()
         if error.code in (401, 403):

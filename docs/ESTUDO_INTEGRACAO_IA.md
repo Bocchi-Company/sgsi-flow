@@ -2,7 +2,7 @@
 
 **Recomendação** — pilotar um assistente dentro da avaliação do requisito **5.2 — Política de segurança da informação**. A pessoa responsável responde perguntas sobre a prática da empresa, revisa uma minuta do processo e recebe orientação para reunir, vincular e conferir evidências. O resultado volta para o rascunho e para o inventário que ela já usa.
 
-Este estudo partiu da versão **0.13.3**. A versão **0.14.0** entrega a primeira experiência com um cenário fictício, minuta e orientações exibidas na tela. Leitura de arquivo, vínculo sugerido ao inventário e aplicação direta ao rascunho da empresa ficam nas etapas propostas abaixo. [Como experimentar a entrega atual](../README.md#piloto-de-ia-no-requisito-52)
+Este estudo partiu da versão **0.13.3**. A versão **0.14.0** entregou a experiência com cenário fictício. A **0.15.0** acrescenta a minuta editável e o vínculo sugerido pelos metadados do inventário no requisito 5.2. A conferência do conteúdo do documento é uma etapa proposta abaixo. [Como usar o fluxo atual](../README.md#piloto-de-ia-no-requisito-52)
 
 ## 1. Onde a IA ajuda no trabalho
 

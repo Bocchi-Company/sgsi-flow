@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.background import BackgroundTask
-from . import ai_pilot, db, dossie, governanca, inicio, inventario, pendencias, revisao_evidencias, riscos, security, verificacao
+from . import ai_pilot, db, dossie, governanca, inicio, inventario, pendencias, processo_politica, revisao_evidencias, riscos, security, verificacao
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -23,9 +23,10 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.14.0'
+VERSION = '0.15.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 ADD_USER_URL = '/usuarios?novo=1'
+ASSESSMENT_FIELDS = ('status', 'applicable', 'applicability_reason', 'implementation', 'owner', 'due_date', 'notes')
 
 @asynccontextmanager
 async def lifespan(app:FastAPI):
@@ -42,7 +43,8 @@ if not os.getenv('SESSION_SECRET'):
 app.add_middleware(SessionMiddleware,secret_key=secret,session_cookie='sgsi_session',max_age=28800,
     https_only=os.getenv('COOKIE_SECURE','false').lower()=='true',same_site='lax')
 app.add_middleware(security.RequestBodyLimitMiddleware, max_bytes=FILE_MAX+1024*1024,
-                   path_limits={'/configuracoes/logo': LOGO_MAX+1024*1024, ai_pilot.PATH: 8*1024})
+                   path_limits={'/configuracoes/logo': LOGO_MAX+1024*1024, ai_pilot.PATH: 8*1024,
+                                processo_politica.PATH: 200*1024, processo_politica.PATH+'/rascunho': 200*1024})
 app.mount('/static',StaticFiles(directory=ROOT/'app'/'static'),name='static')
 views=Jinja2Templates(directory=str(ROOT/'app'/'templates'))
 views.env.filters['status_name']=lambda x:STATUSES.get(x,x)
@@ -52,7 +54,7 @@ views.env.filters['datetime_br'] = lambda value: datetime.fromisoformat(value).a
 
 @app.middleware('http')
 async def security_headers(request,call_next):
-    if request.method in security.WRITE_METHODS and request.scope['path'] != ai_pilot.PATH:
+    if request.method in security.WRITE_METHODS and request.scope['path'] not in (ai_pilot.PATH, processo_politica.PATH):
         # Snapshot reads must see a consistent set of database rows and upload files.
         with db.storage_lock_path().open('rb') as lock:
             while True:
@@ -491,11 +493,16 @@ def ai_pilot_context(req):
     must_write(user)
     org_id = must_org(req, user)
     with db.connect() as c:
-        item = c.execute("SELECT id FROM assessments WHERE org_id=? AND item_kind='requisito' AND item_code=?",
-                         (org_id, ai_pilot.REQUIREMENT)).fetchone()
+        item = policy_item(c, org_id)
+    return user, org_id, item['id']
+
+
+def policy_item(c, org_id):
+    item = c.execute("SELECT * FROM assessments WHERE org_id=? AND item_kind='requisito' AND item_code=?",
+                     (org_id, ai_pilot.REQUIREMENT)).fetchone()
     if not item:
         raise HTTPException(404)
-    return user, org_id, item['id']
+    return item
 
 
 def render_ai_pilot(req, user, item_id, providers, *, selected='demo', draft=None, error=''):
@@ -603,6 +610,101 @@ def get_assessment_draft(c, oid, item_id):
                      (oid, item_id)).fetchone()
 
 
+def draft_matches(item, draft, revision, assessment_updated_at):
+    return revision == (draft['revision'] if draft else '') and assessment_updated_at == item['updated_at']
+
+
+def write_assessment_draft(c, oid, uid, item, answers):
+    normalize_assessment(item, answers)
+    c.execute('''INSERT INTO assessment_drafts
+        (org_id, assessment_id, answers, revision, assessment_updated_at, updated_at)
+        VALUES (?,?,?,?,?,?)
+        ON CONFLICT (org_id,assessment_id) DO UPDATE SET answers=excluded.answers, revision=excluded.revision,
+            assessment_updated_at=excluded.assessment_updated_at, updated_at=excluded.updated_at''',
+        (oid, item['id'], json.dumps(answers, ensure_ascii=False), uuid.uuid4().hex, item['updated_at'], db.timestamp()))
+    db.audit(c, oid, uid, 'item.rascunho_salvo', f"{item['item_kind']}:{item['item_code']}")
+
+
+def policy_snapshot(oid):
+    with db.connect() as c:
+        c.execute('BEGIN')
+        item = policy_item(c, oid)
+        draft = get_assessment_draft(c, oid, item['id'])
+        suggestions = processo_politica.evidence_suggestions(c, oid, item['id'], db.local_date().isoformat())
+    return item, draft, suggestions
+
+
+def render_policy_process(req, user, snapshot, *, inputs=None, provider='guiada', text=None, error=''):
+    item, draft, suggestions = snapshot
+    current = json.loads(draft['answers']) if draft else {}
+    return page(req, 'policy_process.html', user, nav='requisitos', item=item,
+                provider_options=[(option.name, option.label) for option in processo_politica.providers().values()],
+                provider=provider,
+                questions=processo_politica.QUESTIONS, inputs=inputs or {}, error=error,
+                text=current.get('implementation', item['implementation']) if text is None else text,
+                suggestion_groups=suggestions,
+                revision=draft['revision'] if draft else '',
+                outdated=bool(draft and draft['assessment_updated_at'] != item['updated_at']),
+                link_origin=processo_politica.ORIGIN)
+
+
+@app.get(processo_politica.PATH)
+def policy_process(req: Request):
+    user = must_login(req);must_write(user);oid = must_org(req, user)
+    return render_policy_process(req, user, policy_snapshot(oid))
+
+
+@app.post(processo_politica.PATH)
+def policy_generate(req: Request, form_org: int = Form(...), csrf_field: str = Form(...),
+                    revision: str = Form(''), assessment_updated_at: str = Form(...),
+                    provider: str = Form('guiada', max_length=16), implementation: str = Form('', max_length=12000),
+                    preparacao: str = Form('', max_length=1000), aprovacao: str = Form('', max_length=1000),
+                    divulgacao: str = Form('', max_length=1000), revisao: str = Form('', max_length=1000)):
+    user = must_login(req);must_write(user);oid = must_org(req, user);csrf(req, csrf_field)
+    if not form_matches_organization(req, oid, form_org):
+        return redirect(processo_politica.PATH)
+    snapshot = policy_snapshot(oid)
+    if not draft_matches(snapshot[0], snapshot[1], revision, assessment_updated_at):
+        flash(req, 'Outra alteração foi salva. Confira a versão atual antes de montar outra minuta.', 'error')
+        return redirect(processo_politica.PATH)
+    inputs = dict(preparacao=preparacao, aprovacao=aprovacao, divulgacao=divulgacao, revisao=revisao)
+    selected = processo_politica.providers().get(provider)
+    try:
+        if provider != 'guiada' and selected is None:
+            raise ai_pilot.PilotError('Escolha um dos modos de montagem disponíveis.')
+        text = processo_politica.compose_draft(inputs, selected)
+    except ai_pilot.PilotError as error:
+        return render_policy_process(req, user, snapshot, inputs=inputs, provider=provider,
+                                     text=implementation, error=str(error))
+    return render_policy_process(req, user, snapshot, inputs=inputs, provider=provider, text=text)
+
+
+@app.post(processo_politica.PATH+'/rascunho')
+def policy_save_draft(req: Request, form_org: int = Form(...), csrf_field: str = Form(...),
+                      revision: str = Form(''), assessment_updated_at: str = Form(...),
+                      implementation: str = Form(..., max_length=12000)):
+    user = must_login(req);must_write(user);oid = must_org(req, user);csrf(req, csrf_field)
+    if not form_matches_organization(req, oid, form_org):
+        return redirect(processo_politica.PATH)
+    implementation = implementation.strip()
+    if not implementation:
+        flash(req, 'Informe o texto da minuta antes de salvar.', 'error')
+        return redirect(processo_politica.PATH)
+    with db.connect() as c:
+        c.execute('BEGIN IMMEDIATE')
+        item = policy_item(c, oid)
+        draft = get_assessment_draft(c, oid, item['id'])
+        if not draft_matches(item, draft, revision, assessment_updated_at):
+            flash(req, 'Outra alteração foi salva. Confira a versão atual antes de editar novamente.', 'error')
+            return redirect(processo_politica.PATH)
+        current = json.loads(draft['answers']) if draft else {}
+        answers = {name: current.get(name, item[name]) for name in ASSESSMENT_FIELDS}
+        answers['implementation'] = implementation
+        write_assessment_draft(c, oid, user['id'], item, answers)
+    flash(req, 'Minuta salva no rascunho da avaliação 5.2.', 'success')
+    return redirect(processo_politica.PATH + '#minuta')
+
+
 @app.post('/item/{item_id}')
 def save_item(req: Request, item_id: int, answers: dict = Depends(assessment_form), csrf_field: str = Form(...)):
     u = must_login(req);must_write(u);oid = must_org(req,u);csrf(req,csrf_field)
@@ -628,17 +730,10 @@ def save_item_draft(req: Request, item_id: int, answers: dict = Depends(assessme
         c.execute('BEGIN IMMEDIATE')
         item = check_item(c, oid, item_id)
         draft = get_assessment_draft(c, oid, item_id)
-        if revision != (draft['revision'] if draft else '') or assessment_updated_at != item['updated_at']:
+        if not draft_matches(item, draft, revision, assessment_updated_at):
             flash(req, 'Outra alteração foi salva. Confira a versão atual antes de editar novamente.', 'error')
             return redirect(f'/item/{item_id}?etapa=resposta')
-        normalize_assessment(item, answers)
-        c.execute('''INSERT INTO assessment_drafts
-            (org_id, assessment_id, answers, revision, assessment_updated_at, updated_at)
-            VALUES (?,?,?,?,?,?)
-            ON CONFLICT (org_id,assessment_id) DO UPDATE SET answers=excluded.answers, revision=excluded.revision,
-                assessment_updated_at=excluded.assessment_updated_at, updated_at=excluded.updated_at''',
-            (oid, item_id, json.dumps(answers, ensure_ascii=False), uuid.uuid4().hex, item['updated_at'], db.timestamp()))
-        db.audit(c, oid, u['id'], 'item.rascunho_salvo', f"{item['item_kind']}:{item['item_code']}")
+        write_assessment_draft(c, oid, u['id'], item, answers)
     flash(req, 'Rascunho salvo. Você pode voltar a este item para continuar.', 'success')
     step = 'evidencias' if next_step == 'evidencias' else 'resposta'
     return redirect(f'/item/{item_id}?etapa={step}')
@@ -881,19 +976,30 @@ async def inventory_create(req: Request, arquivo: UploadFile = File(...),
 
 @app.post('/inventario/vinculos')
 def inventory_link(req: Request, document_id: int = Form(...), assessment_id: int = Form(...),
-                   origem: str = Form(''), csrf_field: str = Form(...)):
+                   origem: str = Form(''), csrf_field: str = Form(...), version_id: int | None = Form(None),
+                   document_updated_at: str = Form('')):
     u = must_login(req)
     must_write(u)
     oid = must_org(req, u)
     csrf(req, csrf_field)
     with db.connect() as c:
         c.execute('BEGIN IMMEDIATE')
-        inventory_document_or_404(c, oid, document_id)
-        check_item(c, oid, assessment_id)
+        document = inventory_document_or_404(c, oid, document_id)
+        item = check_item(c, oid, assessment_id)
+        if origem == processo_politica.ORIGIN:
+            if (item['item_kind'], item['item_code']) != ('requisito', ai_pilot.REQUIREMENT):
+                raise HTTPException(404)
+            current = c.execute('SELECT id FROM inventory_current_versions WHERE org_id=? AND document_id=?',
+                                (oid, document_id)).fetchone()
+            if not current or current['id'] != version_id or document['updated_at'] != document_updated_at:
+                flash(req, 'O documento mudou. Confira a cópia atual antes de vincular.', 'error')
+                return redirect(processo_politica.PATH + '#sugestoes')
         inventario.link(c, oid, u['id'], document_id, assessment_id)
     flash(req, 'Documento vinculado como evidência.', 'success')
     if origem == 'item':
         return redirect(f'/item/{assessment_id}?etapa=evidencias#documentos-vinculados')
+    if origem == processo_politica.ORIGIN:
+        return redirect(f'/item/{assessment_id}?etapa=evidencias#evidencia-inventario-{document_id}')
     return redirect(f'/inventario/{document_id}#vinculos')
 
 

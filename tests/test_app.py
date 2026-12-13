@@ -309,6 +309,104 @@ def test_ai_pilot_is_scoped_and_leaves_the_assessment_untouched(ctx, monkeypatch
             assert conn.execute('SELECT COUNT(*) FROM inventory_documents WHERE org_id=?', (org_id,)).fetchone()[0] == 0
 
 
+def test_policy_process_edits_the_existing_draft_with_explicit_save(ctx, monkeypatch):
+    import json
+
+    from app import ai_pilot, processo_politica
+    from app.main import app
+
+    _, db, _ = ctx
+    monkeypatch.setenv('SGSI_IA_LOCAL_URL', 'http://ollama:11434/v1')
+    monkeypatch.setenv('SGSI_IA_LOCAL_MODELO', 'modelo-teste-politica')
+    requests = []
+
+    def rewrite(provider, headers, payload):
+        requests.append(json.loads(payload['messages'][-1]['content']))
+        result = dict(preparacao='Texto reorganizado', aprovacao='Resposta automática a descartar',
+                      divulgacao='Resposta automática a descartar', revisao='Resposta automática a descartar')
+        return {'choices': [{'message': {'content': json.dumps(result)}}]}
+
+    monkeypatch.setattr(ai_pilot, '_post_json', rewrite)
+    with TestClient(app) as client, TestClient(app) as viewer:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Empresa do fluxo de política')
+        route = processo_politica.PATH
+        page = client.get(route)
+        org = int(field_value(page.text, 'form_org'))
+        with db.connect() as conn:
+            item = conn.execute("SELECT * FROM assessments WHERE org_id=? AND item_code='5.2'", (org,)).fetchone()
+        item_url = f"/item/{item['id']}"
+        assert 'Preparar processo e evidências' in client.get(item_url).text
+        client.post(item_url + '/rascunho', data={'csrf_field': csrf, 'status': 'em_andamento',
+                                                'owner': 'Pessoa responsável', 'notes': 'Acompanhar revisão',
+                                                'assessment_updated_at': item['updated_at'], 'implementation': 'Texto original'})
+        page = client.get(route)
+        form = {name: field_value(page.text, name) for name in ('form_org', 'revision', 'assessment_updated_at')}
+        form.update(csrf_field=csrf, preparacao='A equipe de teste prepara a política', provider='local')
+        assert client.post(route, data={**form, 'csrf_field': 'inválido'}).status_code == 403
+        assert not requests
+        generated = client.post(route, data=form)
+        assert 'Texto reorganizado' in generated.text and 'A confirmar' in generated.text
+        assert 'Resposta automática a descartar' not in generated.text
+        assert requests == [dict(preparacao=form['preparacao'], aprovacao='', divulgacao='', revisao='')]
+        with db.connect() as conn:
+            assert json.loads(conn.execute('SELECT answers FROM assessment_drafts WHERE org_id=?', (org,)).fetchone()[0])['implementation'] == 'Texto original'
+        client.post(route + '/rascunho', data={**form, 'implementation': 'Processo da equipe após edição'})
+        denied = client.post(route + '/rascunho', data={**form, 'implementation': 'Tentativa de salvar revisão antiga'})
+        assert 'Outra alteração foi salva' in denied.text
+        with db.connect() as conn:
+            saved = json.loads(conn.execute('SELECT answers FROM assessment_drafts WHERE org_id=?', (org,)).fetchone()[0])
+            assert (saved['implementation'], saved['owner'], saved['notes'], saved['status']) == (
+                'Processo da equipe após edição', 'Pessoa responsável', 'Acompanhar revisão', 'em_andamento')
+            assert conn.execute('SELECT * FROM assessments WHERE id=?', (item['id'],)).fetchone() == item
+        client.post('/usuarios', data={'csrf_field': csrf, 'name': 'Leitura da política', 'role': 'viewer',
+                                       'email': 'ver-politica@test.local', 'password': 'senha-leitura-politica'})
+        login(viewer, 'ver-politica@test.local', 'senha-leitura-politica')
+        assert viewer.get(route).status_code == 403
+        assert viewer.post(route + '/rascunho', data={**form, 'implementation': 'Texto'}).status_code == 403
+
+
+def test_policy_evidence_suggestions_use_current_inventory_metadata(ctx, monkeypatch):
+    from app import inventario, processo_politica
+    from app.main import app
+
+    _, db, _ = ctx
+    route = processo_politica.PATH
+    with TestClient(app) as client:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Outra empresa das evidências 5.2')
+        client.post('/inventario', data={'csrf_field': csrf, 'title': 'Política de segurança da outra empresa', 'category': 'Política'},
+                    files={'arquivo': ('outra.txt', b'Exemplo ficticio')})
+        create_client(client, csrf, 'Empresa das evidências 5.2')
+        title = 'Política de segurança da informação'
+        fields = {'csrf_field': csrf, 'title': title, 'category': 'Política', 'version': '1.0'}
+        uploaded = client.post('/inventario', data=fields, files={'arquivo': ('politica.txt', b'CONTEUDO-INTERNO-FICTICIO')},
+                               follow_redirects=False)
+        document_url = uploaded.headers['location']
+        client.post('/inventario', data={'csrf_field': csrf, 'title': 'Aprovação da política de férias', 'category': 'Ata'},
+                    files={'arquivo': ('ferias.txt', b'Registro ficticio')})
+        monkeypatch.setattr(inventario, 'storage_path', lambda *args: pytest.fail('Sugestão tentou abrir um arquivo'))
+        page = client.get(route)
+        assert title in page.text and 'Versão 1.0' in page.text
+        assert 'CONTEUDO-INTERNO-FICTICIO' not in page.text
+        assert 'política de férias' not in page.text and 'política de segurança da outra empresa' not in page.text
+        names = ('document_id', 'assessment_id', 'version_id', 'document_updated_at', 'origem')
+        old = {name: field_value(page.text, name) for name in names}
+        assert client.post('/inventario/vinculos', data={**old, 'csrf_field': 'inválido'}).status_code == 403
+        client.post(document_url, data={**fields, 'version': '2.0', 'updated_at': old['document_updated_at']})
+        stale = client.post('/inventario/vinculos', data={**old, 'csrf_field': csrf})
+        assert 'O documento mudou' in stale.text and 'Versão 2.0' in stale.text
+        current = {name: field_value(stale.text, name) for name in names}
+        linked = client.post('/inventario/vinculos', data={**current, 'csrf_field': csrf})
+        assert 'Documento vinculado como evidência' in linked.text and 'Aguardando revisão' in linked.text
+        assert title not in client.get(route).text
+        with db.connect() as conn:
+            assert conn.execute('SELECT COUNT(*) FROM inventory_links WHERE document_id=? AND assessment_id=?',
+                                (current['document_id'], current['assessment_id'])).fetchone()[0] == 1
+
+
 def test_guided_assessment(ctx):
     _, db, _ = ctx
     from app.main import app

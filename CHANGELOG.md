@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.15.0
+
+- Minuta editável do processo de política de segurança no requisito 5.2, com organização guiada local ou via provedor de IA. O usuário decide quando salvar no rascunho da avaliação.
+- Sugestões de vínculo para política, aprovação e divulgação a partir dos metadados do inventário do cliente. O vínculo exige confirmação da pessoa e confere a versão e os metadados exibidos.
+
 ## 0.14.0
 
 - Piloto de IA no requisito 5.2 com minuta de processo e orientação de coleta para política, aprovação e divulgação em um cenário fictício.

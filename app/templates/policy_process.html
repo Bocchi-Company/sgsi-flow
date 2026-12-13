@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Preparar processo e evidências · 5.2{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="/item/{{ item.id }}?etapa=resposta">Voltar ao requisito 5.2</a></div>
+<header class="page-heading">
+  <div>
+    <h1>Processo e evidências da política de segurança</h1>
+    <p>Requisito 5.2 · {{ org.name }}</p>
+  </div>
+  <a class="btn btn-outline" href="#sugestoes">Ver sugestões de evidência</a>
+</header>
+
+<div class="start-panels">
+  <form class="panel start-panel form-stack" method="post" action="{{ url_for('policy_generate').path }}">
+    <input type="hidden" name="form_org" value="{{ org.id }}">
+    <input type="hidden" name="csrf_field" value="{{ csrf }}">
+    <input type="hidden" name="revision" value="{{ revision }}">
+    <input type="hidden" name="assessment_updated_at" value="{{ item.updated_at }}">
+    <div>
+      <h2>Montar a minuta</h2>
+      <p>Descreva a prática da empresa. A minuta marca as etapas em aberto como <strong>A confirmar</strong>.</p>
+    </div>
+    {% if outdated %}
+    <p class="assessment-notice">A avaliação registrada mudou desde o último rascunho. Confira os dois antes de salvar.</p>
+    {% endif %}
+    {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+    <div class="input-grid">
+      {% for name, label, question in questions %}
+      <div>
+        <label for="process-{{ name }}">{{ label }}</label>
+        <textarea id="process-{{ name }}" name="{{ name }}" rows="3" maxlength="1000" aria-describedby="process-help-{{ name }}">{{ inputs.get(name, '') }}</textarea>
+        <small id="process-help-{{ name }}" class="field-help">{{ question }}</small>
+      </div>
+      {% endfor %}
+    </div>
+    <div>
+      <label for="process-provider">Modo de montagem</label>
+      <select id="process-provider" name="provider" aria-describedby="process-provider-help">
+        <option value="guiada">Organização guiada no SGSI Flow</option>
+        {% for name, label in provider_options %}
+        <option value="{{ name }}"{% if name == provider %} selected{% endif %}>Organizar com {{ label }}</option>
+        {% endfor %}
+      </select>
+      <small class="field-help" id="process-provider-help">Ao escolher um provedor de IA, o SGSI Flow envia apenas as quatro respostas digitadas acima. A conferência dos metadados do inventário é feita na própria aplicação.</small>
+    </div>
+    <div class="form-actions"><button type="submit" class="btn btn-outline">Montar minuta para edição</button></div>
+    <div id="minuta">
+      <label for="process-implementation">Minuta editável</label>
+      <textarea id="process-implementation" name="implementation" rows="12" maxlength="12000" aria-describedby="process-implementation-help">{{ text }}</textarea>
+      <small id="process-implementation-help" class="field-help">Revise o texto e salve no rascunho da avaliação. Quando estiver pronto, confirme pela etapa Revisar do requisito.</small>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary" formaction="{{ url_for('policy_save_draft').path }}">Salvar no rascunho do 5.2</button>
+      <a class="btn btn-outline" href="/item/{{ item.id }}?etapa=resposta">Abrir a resposta da avaliação</a>
+    </div>
+  </form>
+
+  <section class="panel start-panel" id="sugestoes" aria-labelledby="policy-evidence-heading">
+    <h2 id="policy-evidence-heading">Sugestões de vínculo pelo inventário</h2>
+    <p>Os candidatos são selecionados pelos títulos e tipos cadastrados. Abra a cópia indicada e confira a pertinência antes de vincular.</p>
+    {% for kind, label, guidance, candidates in suggestion_groups %}
+    <section class="assessment-prep" aria-labelledby="evidence-type-{{ kind }}">
+      <h3 id="evidence-type-{{ kind }}">{{ label }}</h3>
+      <p>{{ guidance }}</p>
+      {% if candidates %}
+      <ul class="assessment-files">
+        {% for document in candidates %}
+        <li class="evidence-item">
+          <div class="assessment-file-info">
+            <a class="text-link" href="/inventario/{{ document.id }}">{{ document.title }}</a>
+            <small>{{ document.category }} · Cópia {{ document.revision }}{% if document.version %} · Versão {{ document.version }}{% endif %}</small>
+            {% if document.owner or document.review_due %}
+            <small>{% if document.owner %}Responsável {{ document.owner }}{% endif %}{% if document.owner and document.review_due %} · {% endif %}{% if document.review_due %}Revisão em {{ document.review_due|date_br }}{% endif %}</small>
+            {% endif %}
+            <p>{{ document.reason }}</p>
+            {% if document.gaps %}<p class="inventory-pending">{{ document.gaps|join(' · ') }}</p>{% endif %}
+          </div>
+          <form method="post" action="/inventario/vinculos">
+            <input type="hidden" name="csrf_field" value="{{ csrf }}">
+            <input type="hidden" name="origem" value="{{ link_origin }}">
+            <input type="hidden" name="document_id" value="{{ document.id }}">
+            <input type="hidden" name="assessment_id" value="{{ item.id }}">
+            <input type="hidden" name="version_id" value="{{ document.version_id }}">
+            <input type="hidden" name="document_updated_at" value="{{ document.updated_at }}">
+            <button type="submit" class="btn btn-outline btn-small" aria-label="Vincular {{ document.title }} ao requisito 5.2">Vincular ao 5.2</button>
+          </form>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="field-help">Nenhum candidato novo pelos metadados disponíveis.</p>
+      {% endif %}
+    </section>
+    {% endfor %}
+    <div class="inventory-actions">
+      <a class="btn btn-outline" href="/item/{{ item.id }}?etapa=evidencias#documentos-vinculados">Ver evidências vinculadas</a>
+      <a class="text-link" href="/inventario">Abrir inventário</a>
+    </div>
+  </section>
+</div>
+{% endblock %}
