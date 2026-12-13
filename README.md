@@ -42,6 +42,8 @@ Com Docker Engine e o plugin Docker Compose v2 instalados, abra a pasta do proje
 
 Na primeira execução, informe o e-mail do administrador. O assistente cria o `.env` privado com uma senha inicial e uma chave de sessão, constrói a imagem e aguarda o serviço ficar saudável. O Python roda dentro do contêiner. Abra **http://localhost:8000** e entre com as credenciais exibidas no terminal.
 
+No Ubuntu, o script consulta `.env.example` antes do Compose e acrescenta ao `.env` apenas as chaves ausentes. Ele preserva os valores existentes e insere as opções de IA e backup como comentários. Para conferir e editar as novas chaves antes de reiniciar os serviços, execute `./iniciar_ubuntu.sh --sync-env`.
+
 **Configuração manual (qualquer sistema com Docker Compose):**
 
 1. Abra um terminal na raiz do repositório, na pasta que contém `docker-compose.yml`.
@@ -55,7 +57,7 @@ A porta é publicada em `127.0.0.1` por padrão. Em caso de conflito, ajuste `AP
 
 Os arquivos de evidência e do inventário podem ter até 12 MiB, e o logo pode ter até 2 MiB. O limite da requisição inclui 1 MiB para os campos e o formato do formulário. Para permitir arquivos desse tamanho atrás do Nginx, use `client_max_body_size 13m;` no bloco da aplicação.
 
-O banco e os arquivos privados ficam no volume `sgsi_data`. Para atualizar o código, mantenha o `.env` e o nome do projeto Compose da instalação e execute novamente `docker compose up --build -d --wait`. `docker compose ps` mostra o estado do serviço e `docker compose logs -f web` acompanha os logs. `docker compose down` para os contêineres e preserva o volume. A opção `--volumes` remove os dados.
+O banco e os arquivos privados ficam no volume `sgsi_data`. Para atualizar no Ubuntu, mantenha a pasta e o nome do projeto Compose da instalação e execute `git pull --ff-only` e `./iniciar_ubuntu.sh`. Para um deploy com arquivos Compose adicionais, execute primeiro `./iniciar_ubuntu.sh --sync-env` e depois o comando Compose da sua instalação. `docker compose ps` mostra o estado do serviço e `docker compose logs -f web` acompanha os logs. `docker compose down` para os contêineres e preserva o volume. A opção `--volumes` remove os dados.
 
 A construção das imagens da aplicação e do backup usa a rede e o DNS do servidor para baixar as dependências do PyPI. Se a rede padrão do builder for necessária na sua instalação, defina `SGSI_BUILD_NETWORK=default` no `.env`.
 
@@ -285,4 +287,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.15.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.15.1** · [Changelog e prioridades](CHANGELOG.md)

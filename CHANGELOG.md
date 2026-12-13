@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.1
+
+- O deploy no Ubuntu acrescenta as chaves ausentes de `.env.example` ao `.env` antes de iniciar o Docker, preservando valores existentes e apresentando as opções comentadas para configuração. O modo `--sync-env` executa somente a sincronização.
+
 ## 0.15.0
 
 - Minuta editável do processo de política de segurança no requisito 5.2, com organização guiada local ou via provedor de IA. O usuário decide quando salvar no rascunho da avaliação.

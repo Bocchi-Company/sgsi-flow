@@ -23,7 +23,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.15.0'
+VERSION = '0.15.1'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 ADD_USER_URL = '/usuarios?novo=1'
 ASSESSMENT_FIELDS = ('status', 'applicable', 'applicability_reason', 'implementation', 'owner', 'due_date', 'notes')
