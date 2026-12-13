@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.0
+
+- Assistente de IA disponível nos 23 requisitos e nos 93 controles do Anexo A. A minuta usa as perguntas e orientações do item e é aplicada por escolha da equipe ao rascunho existente.
+- Sugestões de evidência em todo o catálogo, baseadas nos metadados do inventário do cliente. O vínculo confere a versão apresentada e encaminha o arquivo para revisão.
+
 ## 0.15.1
 
 - O deploy no Ubuntu acrescenta as chaves ausentes de `.env.example` ao `.env` antes de iniciar o Docker, preservando valores existentes e apresentando as opções comentadas para configuração. O modo `--sync-env` executa somente a sincronização.

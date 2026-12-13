@@ -4,7 +4,7 @@
 
 Já tem acesso à aplicação? Consulte o [guia de primeiros passos](docs/PRIMEIROS_PASSOS.md) para cadastrar sua empresa, criar contas para a equipe e trabalhar o primeiro requisito.
 
-Para experimentar a elaboração de um processo e a orientação de evidências com dados fictícios, veja o [piloto de IA no requisito 5.2](#piloto-de-ia-no-requisito-52).
+Para montar minutas e encontrar candidatos a evidência, veja o [assistente de IA em requisitos e controles](#assistente-de-ia-em-requisitos-e-controles).
 
 ## Funcionalidades já implementadas
 
@@ -143,17 +143,19 @@ app/assets/toolkit.zip  ZIP original do usuário (modelos de documentos)
 app/assets/cronograma_original.xlsx Planilha de referência original
 ```
 
-## Piloto de IA no requisito 5.2
+## Assistente de IA em requisitos e controles
 
-Dentro da empresa, abra **Requisitos 4–10** → **5.2** → **Preparar processo e evidências**.
+Dentro da empresa, abra qualquer item em **Requisitos 4–10** ou **Controles do Anexo A** e clique em **Assistente de IA**. Administradores e colaboradores têm acesso ao fluxo nos 23 requisitos e nos 93 controles. A tela traz a pergunta de avaliação e as orientações do catálogo daquele item.
 
-1. Responda às perguntas sobre preparação, aprovação, divulgação e revisão. Escolha **Organização guiada no SGSI Flow** ou um provedor de IA configurado e clique em **Montar minuta para edição**. Etapas em branco ficam **A confirmar**. A opção guiada funciona localmente. Ao selecionar um provedor, o SGSI Flow envia só as quatro respostas digitadas nesse formulário.
-2. Revise a **Minuta editável** e clique em **Salvar no rascunho do 5.2**. O texto entra no campo de prática da empresa. Confira os demais campos e confirme a avaliação pela etapa **Revisar** quando o trabalho estiver pronto.
-3. Em **Sugestões de vínculo pelo inventário**, confira o título, tipo, versão e situação da revisão. O SGSI Flow usa apenas os metadados dos documentos ativos da empresa e apresenta candidatos para política, aprovação e divulgação. Abra o documento, confirme que ele serve e clique em **Vincular ao 5.2**. A aplicação pede nova conferência se a cópia ou os metadados mudarem. O administrador registra o parecer na etapa **Anexar evidências**.
+1. Responda às perguntas e escolha **Organização guiada no SGSI Flow** ou um provedor de IA configurado. Clique em **Montar minuta para edição**. Etapas em branco ficam **A confirmar**. Ao selecionar um provedor, o SGSI Flow envia as quatro respostas digitadas e a orientação do item do catálogo.
+2. Revise a **Minuta editável** e clique em **Salvar no rascunho**. O texto entra no campo de prática da empresa. Para controles, a decisão de aplicabilidade e sua justificativa são registradas na avaliação pela equipe. Confirme o rascunho pela etapa **Revisar** quando o trabalho estiver pronto.
+3. Em **Sugestões de vínculo pelo inventário**, confira o título, tipo, versão e situação da revisão. O SGSI Flow cruza metadados dos documentos ativos da empresa com o código, tema ou exemplos de evidência do item. Abra o documento, confirme que ele serve e clique em **Vincular**. A aplicação pede nova conferência se a cópia ou os metadados mudarem. O administrador registra o parecer na etapa **Anexar evidências**.
 
 Os metadados ficam no SGSI Flow durante a geração da minuta. O fluxo usa o rascunho e os vínculos existentes no banco Docker.
 
-Para conhecer a interface com dados fictícios, abra **Experimentar piloto de IA** no mesmo requisito. Colaboradores e administradores podem escolher **Demonstração pronta** para ver a minuta e a lista de evidências com um cenário fictício.
+### Piloto de IA no requisito 5.2
+
+Para conhecer a interface com dados fictícios, abra o requisito **5.2** e clique em **Experimentar piloto de IA**. Colaboradores e administradores podem escolher **Demonstração pronta** para ver a minuta e a lista de evidências com um cenário fictício.
 
 A geração usa os fatos fictícios mostrados na página. A minuta e as orientações aparecem na tela para consulta. O registro de evidências e a confirmação do requisito são feitos pelo responsável nas etapas da avaliação. [Estudo de integração de IA](docs/ESTUDO_INTEGRACAO_IA.md)
 
@@ -287,4 +289,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.15.1** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.16.0** · [Changelog e prioridades](CHANGELOG.md)

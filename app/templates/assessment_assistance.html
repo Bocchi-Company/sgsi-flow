@@ -1,17 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Preparar processo e evidências · 5.2{% endblock %}
+{% block title %}Assistente de IA · {{ item.code }}{% endblock %}
 {% block content %}
-<div class="breadcrumb"><a href="/item/{{ item.id }}?etapa=resposta">Voltar ao requisito 5.2</a></div>
+{% set item_type = 'controle' if item.kind == 'controle' else 'requisito' %}
+<div class="breadcrumb"><a href="/item/{{ item.id }}?etapa=resposta">Voltar ao {{ item_type }} {{ item.code }}</a></div>
 <header class="page-heading">
   <div>
-    <h1>Processo e evidências da política de segurança</h1>
-    <p>Requisito 5.2 · {{ org.name }}</p>
+    <h1>Assistente de IA</h1>
+    <p>{{ item_type|capitalize }} {{ item.code }} · {{ item.title }} · {{ org.name }}</p>
   </div>
   <a class="btn btn-outline" href="#sugestoes">Ver sugestões de evidência</a>
 </header>
 
 <div class="start-panels">
-  <form class="panel start-panel form-stack" method="post" action="{{ url_for('policy_generate').path }}">
+  <form class="panel start-panel form-stack" method="post" action="{{ generate_url }}">
     <input type="hidden" name="form_org" value="{{ org.id }}">
     <input type="hidden" name="csrf_field" value="{{ csrf }}">
     <input type="hidden" name="revision" value="{{ revision }}">
@@ -20,6 +21,12 @@
       <h2>Montar a minuta</h2>
       <p>Descreva a prática da empresa. A minuta marca as etapas em aberto como <strong>A confirmar</strong>.</p>
     </div>
+    {% if guide %}
+    <div class="assessment-prep">
+      <h3>O que reunir para este {{ item_type }}</h3>
+      <p>{{ guide }}</p>
+    </div>
+    {% endif %}
     {% if outdated %}
     <p class="assessment-notice">A avaliação registrada mudou desde o último rascunho. Confira os dois antes de salvar.</p>
     {% endif %}
@@ -41,23 +48,33 @@
         <option value="{{ name }}"{% if name == provider %} selected{% endif %}>Organizar com {{ label }}</option>
         {% endfor %}
       </select>
-      <small class="field-help" id="process-provider-help">Ao escolher um provedor de IA, o SGSI Flow envia apenas as quatro respostas digitadas acima. A conferência dos metadados do inventário é feita na própria aplicação.</small>
+      {% if provider_options %}
+      <small class="field-help" id="process-provider-help">Ao escolher um provedor de IA, o SGSI Flow envia as quatro respostas digitadas acima e a orientação deste item do catálogo. A conferência dos metadados do inventário é feita na própria aplicação.</small>
+      {% else %}
+      <small class="field-help" id="process-provider-help">A organização guiada funciona no SGSI Flow. Para habilitar OpenAI, Anthropic ou um modelo local, configure um provedor no .env do servidor.</small>
+      {% endif %}
     </div>
     <div class="form-actions"><button type="submit" class="btn btn-outline">Montar minuta para edição</button></div>
     <div id="minuta">
       <label for="process-implementation">Minuta editável</label>
       <textarea id="process-implementation" name="implementation" rows="12" maxlength="12000" aria-describedby="process-implementation-help">{{ text }}</textarea>
-      <small id="process-implementation-help" class="field-help">Revise o texto e salve no rascunho da avaliação. Quando estiver pronto, confirme pela etapa Revisar do requisito.</small>
+      <small id="process-implementation-help" class="field-help">Revise o texto e salve no rascunho da avaliação. Quando estiver pronto, confirme pela etapa Revisar.</small>
     </div>
     <div class="form-actions">
-      <button type="submit" class="btn btn-primary" formaction="{{ url_for('policy_save_draft').path }}">Salvar no rascunho do 5.2</button>
+      <button type="submit" class="btn btn-primary" formaction="{{ save_url }}">Salvar no rascunho</button>
       <a class="btn btn-outline" href="/item/{{ item.id }}?etapa=resposta">Abrir a resposta da avaliação</a>
     </div>
   </form>
 
   <section class="panel start-panel" id="sugestoes" aria-labelledby="policy-evidence-heading">
     <h2 id="policy-evidence-heading">Sugestões de vínculo pelo inventário</h2>
-    <p>Os candidatos são selecionados pelos títulos e tipos cadastrados. Abra a cópia indicada e confira a pertinência antes de vincular.</p>
+    <p>As sugestões usam metadados do inventário e referências do catálogo. Abra a cópia indicada e confira a pertinência antes de vincular.</p>
+    {% if examples %}
+    <details class="assessment-prep">
+      <summary>Consultar exemplos de evidência do catálogo</summary>
+      <p>{{ examples }}</p>
+    </details>
+    {% endif %}
     {% for kind, label, guidance, candidates in suggestion_groups %}
     <section class="assessment-prep" aria-labelledby="evidence-type-{{ kind }}">
       <h3 id="evidence-type-{{ kind }}">{{ label }}</h3>
@@ -82,7 +99,7 @@
             <input type="hidden" name="assessment_id" value="{{ item.id }}">
             <input type="hidden" name="version_id" value="{{ document.version_id }}">
             <input type="hidden" name="document_updated_at" value="{{ document.updated_at }}">
-            <button type="submit" class="btn btn-outline btn-small" aria-label="Vincular {{ document.title }} ao requisito 5.2">Vincular ao 5.2</button>
+            <button type="submit" class="btn btn-outline btn-small" aria-label="Vincular {{ document.title }} ao {{ item_type }} {{ item.code }}">Vincular ao {{ item.code }}</button>
           </form>
         </li>
         {% endfor %}

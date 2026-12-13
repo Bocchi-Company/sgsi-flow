@@ -69,8 +69,10 @@
     {% if can_edit %}<span>Situação registrada</span>{% endif %}
     <span class="status-chip status-{{ item.status }} large-chip">{{ item.status|status_name }}</span>
     {% if not is_control %}<a class="text-link" href="/verificacao?q={{ item.code }}">Ver lista deste requisito</a>{% endif %}
+    {% if can_edit %}
+    <a class="btn btn-outline" href="{{ assistance_url }}">Assistente de IA</a>
+    {% endif %}
     {% if can_edit and not is_control and item.code == '5.2' %}
-    <a class="btn btn-outline" href="{{ url_for('policy_process').path }}">Preparar processo e evidências</a>
     <a class="text-link" href="{{ url_for('ai_pilot_page').path }}">Experimentar piloto de IA</a>
     {% endif %}
     {% if is_control %}<a class="text-link" href="/riscos?controle={{ item.code }}">Ver riscos relacionados</a>{% endif %}
@@ -184,8 +186,8 @@
       {% endif %}
       <div class="inventory-evidence" id="documentos-vinculados">
         <h3 class="subheading">Documentos do inventário <span class="counter">{{ inventory_documents|length }}</span></h3>
-        {% if can_edit and not is_control and item.code == '5.2' %}
-        <p><a class="text-link" href="{{ url_for('policy_process').path }}#sugestoes">Ver sugestões de vínculo para o 5.2</a></p>
+        {% if can_edit %}
+        <p><a class="text-link" href="{{ assistance_url }}#sugestoes">Ver sugestões de vínculo deste item</a></p>
         {% endif %}
         {% if inventory_documents %}
         <ul class="assessment-files">

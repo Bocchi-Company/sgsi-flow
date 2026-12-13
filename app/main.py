@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.background import BackgroundTask
-from . import ai_pilot, db, dossie, governanca, inicio, inventario, pendencias, processo_politica, revisao_evidencias, riscos, security, verificacao
+from . import ai_pilot, assistencia, db, dossie, governanca, inicio, inventario, pendencias, revisao_evidencias, riscos, security, verificacao
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -23,7 +23,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.15.1'
+VERSION = '0.16.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 ADD_USER_URL = '/usuarios?novo=1'
 ASSESSMENT_FIELDS = ('status', 'applicable', 'applicability_reason', 'implementation', 'owner', 'due_date', 'notes')
@@ -44,7 +44,8 @@ app.add_middleware(SessionMiddleware,secret_key=secret,session_cookie='sgsi_sess
     https_only=os.getenv('COOKIE_SECURE','false').lower()=='true',same_site='lax')
 app.add_middleware(security.RequestBodyLimitMiddleware, max_bytes=FILE_MAX+1024*1024,
                    path_limits={'/configuracoes/logo': LOGO_MAX+1024*1024, ai_pilot.PATH: 8*1024,
-                                processo_politica.PATH: 200*1024, processo_politica.PATH+'/rascunho': 200*1024})
+                                assistencia.PATH: 200*1024, assistencia.PATH+'/rascunho': 200*1024,
+                                assistencia.LEGACY_PATH: 200*1024, assistencia.LEGACY_PATH+'/rascunho': 200*1024})
 app.mount('/static',StaticFiles(directory=ROOT/'app'/'static'),name='static')
 views=Jinja2Templates(directory=str(ROOT/'app'/'templates'))
 views.env.filters['status_name']=lambda x:STATUSES.get(x,x)
@@ -54,7 +55,7 @@ views.env.filters['datetime_br'] = lambda value: datetime.fromisoformat(value).a
 
 @app.middleware('http')
 async def security_headers(request,call_next):
-    if request.method in security.WRITE_METHODS and request.scope['path'] not in (ai_pilot.PATH, processo_politica.PATH):
+    if request.method in security.WRITE_METHODS and request.scope['path'] not in (ai_pilot.PATH, assistencia.PATH, assistencia.LEGACY_PATH):
         # Snapshot reads must see a consistent set of database rows and upload files.
         with db.storage_lock_path().open('rb') as lock:
             while True:
@@ -481,6 +482,7 @@ def item_detail(req:Request,item_id:int,etapa:str=''):
     return page(req, 'item_detail.html', u, nav='controles' if item['kind']=='controle' else 'requisitos',
                 item=item, answers=answers, draft=draft, outdated=outdated, step=etapa, steps=ITEM_STEPS,
                 can_edit=can_edit, evidences=evidence, evidence_recs=recs, issues=issues, gap=gap,
+                assistance_url=assistencia.item_url(item_id),
                 practical_help=requirement_help(item), guide_models=suggested_models(item),
                 inventory_documents=linked, available_inventory=available, evidence_count=evidence_count,
                 inventory_history=inventory_history, inventory_review_key=inventario.evidence_revision(linked),
@@ -625,84 +627,109 @@ def write_assessment_draft(c, oid, uid, item, answers):
     db.audit(c, oid, uid, 'item.rascunho_salvo', f"{item['item_kind']}:{item['item_code']}")
 
 
-def policy_snapshot(oid):
+def assistance_scope(req: Request, item_id: int | None = None):
+    user = must_login(req)
+    must_write(user)
+    oid = must_org(req, user)
+    if req.scope['path'] in (assistencia.LEGACY_PATH, assistencia.LEGACY_PATH+'/rascunho'):
+        return user, oid, None
+    if item_id is None:
+        raise HTTPException(404, detail='Abra o assistente pelo requisito ou controle que deseja preparar.')
+    return user, oid, item_id
+
+
+def assistance_item(c, oid, item_id):
+    return enrich(dict(policy_item(c, oid)) if item_id is None else check_item(c, oid, item_id))
+
+
+def assistance_snapshot(oid, item_id):
     with db.connect() as c:
         c.execute('BEGIN')
-        item = policy_item(c, oid)
+        item = assistance_item(c, oid, item_id)
         draft = get_assessment_draft(c, oid, item['id'])
-        suggestions = processo_politica.evidence_suggestions(c, oid, item['id'], db.local_date().isoformat())
+        suggestions = assistencia.evidence_suggestions(c, oid, item, db.local_date().isoformat())
     return item, draft, suggestions
 
 
-def render_policy_process(req, user, snapshot, *, inputs=None, provider='guiada', text=None, error=''):
+def render_assistance(req, user, snapshot, *, inputs=None, provider='guiada', text=None, error=''):
     item, draft, suggestions = snapshot
     current = json.loads(draft['answers']) if draft else {}
-    return page(req, 'policy_process.html', user, nav='requisitos', item=item,
-                provider_options=[(option.name, option.label) for option in processo_politica.providers().values()],
+    guide, examples = assistencia.guidance_for(item)
+    return page(req, 'assessment_assistance.html', user, nav='requisitos' if item['kind']=='requisito' else 'controles',
+                item=item, guide=guide, examples=examples,
+                provider_options=[(option.name, option.label) for option in assistencia.providers().values()],
                 provider=provider,
-                questions=processo_politica.QUESTIONS, inputs=inputs or {}, error=error,
+                questions=assistencia.questions_for(item), inputs=inputs or {}, error=error,
                 text=current.get('implementation', item['implementation']) if text is None else text,
                 suggestion_groups=suggestions,
                 revision=draft['revision'] if draft else '',
                 outdated=bool(draft and draft['assessment_updated_at'] != item['updated_at']),
-                link_origin=processo_politica.ORIGIN)
+                link_origin=assistencia.ORIGIN, generate_url=assistencia.item_url(item['id']),
+                save_url=assistencia.item_url(item['id'], '/rascunho'))
 
 
-@app.get(processo_politica.PATH)
-def policy_process(req: Request):
-    user = must_login(req);must_write(user);oid = must_org(req, user)
-    return render_policy_process(req, user, policy_snapshot(oid))
+@app.get(assistencia.LEGACY_PATH)
+@app.get(assistencia.PATH)
+def assessment_assistance(req: Request, scope=Depends(assistance_scope)):
+    user, oid, item_id = scope
+    return render_assistance(req, user, assistance_snapshot(oid, item_id))
 
 
-@app.post(processo_politica.PATH)
-def policy_generate(req: Request, form_org: int = Form(...), csrf_field: str = Form(...),
-                    revision: str = Form(''), assessment_updated_at: str = Form(...),
-                    provider: str = Form('guiada', max_length=16), implementation: str = Form('', max_length=12000),
-                    preparacao: str = Form('', max_length=1000), aprovacao: str = Form('', max_length=1000),
-                    divulgacao: str = Form('', max_length=1000), revisao: str = Form('', max_length=1000)):
-    user = must_login(req);must_write(user);oid = must_org(req, user);csrf(req, csrf_field)
+@app.post(assistencia.LEGACY_PATH)
+@app.post(assistencia.PATH)
+def assistance_generate(req: Request, form_org: int = Form(...), csrf_field: str = Form(...),
+                        revision: str = Form(''), assessment_updated_at: str = Form(...),
+                        provider: str = Form('guiada', max_length=16), implementation: str = Form('', max_length=12000),
+                        preparacao: str = Form('', max_length=1000), aprovacao: str = Form('', max_length=1000),
+                        divulgacao: str = Form('', max_length=1000), revisao: str = Form('', max_length=1000),
+                        scope=Depends(assistance_scope)):
+    user, oid, item_id = scope
+    csrf(req, csrf_field)
     if not form_matches_organization(req, oid, form_org):
-        return redirect(processo_politica.PATH)
-    snapshot = policy_snapshot(oid)
-    if not draft_matches(snapshot[0], snapshot[1], revision, assessment_updated_at):
+        return redirect('/itens/requisito')
+    snapshot = assistance_snapshot(oid, item_id)
+    item, draft, _ = snapshot
+    if not draft_matches(item, draft, revision, assessment_updated_at):
         flash(req, 'Outra alteração foi salva. Confira a versão atual antes de montar outra minuta.', 'error')
-        return redirect(processo_politica.PATH)
+        return redirect(assistencia.item_url(item['id']))
     inputs = dict(preparacao=preparacao, aprovacao=aprovacao, divulgacao=divulgacao, revisao=revisao)
-    selected = processo_politica.providers().get(provider)
+    selected = assistencia.providers().get(provider)
     try:
         if provider != 'guiada' and selected is None:
             raise ai_pilot.PilotError('Escolha um dos modos de montagem disponíveis.')
-        text = processo_politica.compose_draft(inputs, selected)
+        text = assistencia.compose_draft(item, inputs, selected)
     except ai_pilot.PilotError as error:
-        return render_policy_process(req, user, snapshot, inputs=inputs, provider=provider,
-                                     text=implementation, error=str(error))
-    return render_policy_process(req, user, snapshot, inputs=inputs, provider=provider, text=text)
+        return render_assistance(req, user, snapshot, inputs=inputs, provider=provider, text=implementation, error=str(error))
+    return render_assistance(req, user, snapshot, inputs=inputs, provider=provider, text=text)
 
 
-@app.post(processo_politica.PATH+'/rascunho')
-def policy_save_draft(req: Request, form_org: int = Form(...), csrf_field: str = Form(...),
-                      revision: str = Form(''), assessment_updated_at: str = Form(...),
-                      implementation: str = Form(..., max_length=12000)):
-    user = must_login(req);must_write(user);oid = must_org(req, user);csrf(req, csrf_field)
+@app.post(assistencia.LEGACY_PATH+'/rascunho')
+@app.post(assistencia.PATH+'/rascunho')
+def assistance_save_draft(req: Request, form_org: int = Form(...), csrf_field: str = Form(...),
+                          revision: str = Form(''), assessment_updated_at: str = Form(...),
+                          implementation: str = Form(..., max_length=12000), scope=Depends(assistance_scope)):
+    user, oid, item_id = scope
+    csrf(req, csrf_field)
     if not form_matches_organization(req, oid, form_org):
-        return redirect(processo_politica.PATH)
+        return redirect('/itens/requisito')
     implementation = implementation.strip()
-    if not implementation:
-        flash(req, 'Informe o texto da minuta antes de salvar.', 'error')
-        return redirect(processo_politica.PATH)
     with db.connect() as c:
         c.execute('BEGIN IMMEDIATE')
-        item = policy_item(c, oid)
+        item = assistance_item(c, oid, item_id)
+        url = assistencia.item_url(item['id'])
+        if not implementation:
+            flash(req, 'Informe o texto da minuta antes de salvar.', 'error')
+            return redirect(url)
         draft = get_assessment_draft(c, oid, item['id'])
         if not draft_matches(item, draft, revision, assessment_updated_at):
             flash(req, 'Outra alteração foi salva. Confira a versão atual antes de editar novamente.', 'error')
-            return redirect(processo_politica.PATH)
+            return redirect(url)
         current = json.loads(draft['answers']) if draft else {}
         answers = {name: current.get(name, item[name]) for name in ASSESSMENT_FIELDS}
         answers['implementation'] = implementation
         write_assessment_draft(c, oid, user['id'], item, answers)
-    flash(req, 'Minuta salva no rascunho da avaliação 5.2.', 'success')
-    return redirect(processo_politica.PATH + '#minuta')
+    flash(req, f"Minuta salva no rascunho da avaliação {item['code']}.", 'success')
+    return redirect(url + '#minuta')
 
 
 @app.post('/item/{item_id}')
@@ -986,19 +1013,19 @@ def inventory_link(req: Request, document_id: int = Form(...), assessment_id: in
         c.execute('BEGIN IMMEDIATE')
         document = inventory_document_or_404(c, oid, document_id)
         item = check_item(c, oid, assessment_id)
-        if origem == processo_politica.ORIGIN:
-            if (item['item_kind'], item['item_code']) != ('requisito', ai_pilot.REQUIREMENT):
+        if origem in (assistencia.ORIGIN, assistencia.LEGACY_ORIGIN):
+            if origem == assistencia.LEGACY_ORIGIN and not assistencia.is_policy(item):
                 raise HTTPException(404)
             current = c.execute('SELECT id FROM inventory_current_versions WHERE org_id=? AND document_id=?',
                                 (oid, document_id)).fetchone()
             if not current or current['id'] != version_id or document['updated_at'] != document_updated_at:
                 flash(req, 'O documento mudou. Confira a cópia atual antes de vincular.', 'error')
-                return redirect(processo_politica.PATH + '#sugestoes')
+                return redirect(assistencia.item_url(assessment_id) + '#sugestoes')
         inventario.link(c, oid, u['id'], document_id, assessment_id)
     flash(req, 'Documento vinculado como evidência.', 'success')
     if origem == 'item':
         return redirect(f'/item/{assessment_id}?etapa=evidencias#documentos-vinculados')
-    if origem == processo_politica.ORIGIN:
+    if origem in (assistencia.ORIGIN, assistencia.LEGACY_ORIGIN):
         return redirect(f'/item/{assessment_id}?etapa=evidencias#evidencia-inventario-{document_id}')
     return redirect(f'/inventario/{document_id}#vinculos')
 

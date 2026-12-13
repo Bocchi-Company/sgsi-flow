@@ -312,7 +312,7 @@ def test_ai_pilot_is_scoped_and_leaves_the_assessment_untouched(ctx, monkeypatch
 def test_policy_process_edits_the_existing_draft_with_explicit_save(ctx, monkeypatch):
     import json
 
-    from app import ai_pilot, processo_politica
+    from app import ai_pilot, assistencia
     from app.main import app
 
     _, db, _ = ctx
@@ -331,13 +331,13 @@ def test_policy_process_edits_the_existing_draft_with_explicit_save(ctx, monkeyp
         login(client)
         csrf = token(client.get('/clientes').text)
         create_client(client, csrf, 'Empresa do fluxo de política')
-        route = processo_politica.PATH
+        route = assistencia.LEGACY_PATH
         page = client.get(route)
         org = int(field_value(page.text, 'form_org'))
         with db.connect() as conn:
             item = conn.execute("SELECT * FROM assessments WHERE org_id=? AND item_code='5.2'", (org,)).fetchone()
         item_url = f"/item/{item['id']}"
-        assert 'Preparar processo e evidências' in client.get(item_url).text
+        assert 'Assistente de IA' in client.get(item_url).text
         client.post(item_url + '/rascunho', data={'csrf_field': csrf, 'status': 'em_andamento',
                                                 'owner': 'Pessoa responsável', 'notes': 'Acompanhar revisão',
                                                 'assessment_updated_at': item['updated_at'], 'implementation': 'Texto original'})
@@ -368,11 +368,11 @@ def test_policy_process_edits_the_existing_draft_with_explicit_save(ctx, monkeyp
 
 
 def test_policy_evidence_suggestions_use_current_inventory_metadata(ctx, monkeypatch):
-    from app import inventario, processo_politica
+    from app import assistencia, inventario
     from app.main import app
 
     _, db, _ = ctx
-    route = processo_politica.PATH
+    route = assistencia.LEGACY_PATH
     with TestClient(app) as client:
         login(client)
         csrf = token(client.get('/clientes').text)
@@ -405,6 +405,89 @@ def test_policy_evidence_suggestions_use_current_inventory_metadata(ctx, monkeyp
         with db.connect() as conn:
             assert conn.execute('SELECT COUNT(*) FROM inventory_links WHERE document_id=? AND assessment_id=?',
                                 (current['document_id'], current['assessment_id'])).fetchone()[0] == 1
+
+
+def test_assistance_opens_with_the_context_of_all_requirements_and_controls(ctx):
+    from app import assistencia
+    from app.main import app
+
+    _, db, _ = ctx
+    with TestClient(app) as client:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Ambiente da assistência completa')
+        with db.connect() as conn:
+            items = conn.execute('''SELECT a.* FROM assessments a JOIN organizations o ON o.id=a.org_id
+                                    WHERE o.name=?''', ('Ambiente da assistência completa',)).fetchall()
+        assert len(items) == 116
+        for item in items:
+            ass_url = assistencia.item_url(item['id'])
+            assert f'href="{ass_url}">Assistente de IA' in client.get(f"/item/{item['id']}").text
+            result = client.get(ass_url)
+            assert result.status_code == 200
+            assert result.context['item']['code'] == item['item_code']
+            assert result.context['item']['kind'] == item['item_kind']
+            assert result.context['questions'] and result.context['suggestion_groups']
+
+
+def test_assistance_links_inventory_metadata_and_saves_for_other_items(ctx, monkeypatch):
+    import json
+
+    from app import ai_pilot, assistencia
+    from app.main import app
+
+    _, db, _ = ctx
+    monkeypatch.setenv('OPENAI_API_KEY', 'openai-chave-ficticia-do-teste')
+    monkeypatch.setenv('SGSI_IA_OPENAI_MODELO', 'modelo-de-teste')
+    calls = []
+
+    def model(provider, headers, payload):
+        assert provider.name == 'openai'
+        assert 'A.8.13' in payload['messages'][0]['content']
+        answers = json.loads(payload['messages'][1]['content'])
+        calls.append(answers)
+        return {'choices': [{'message': {'content': json.dumps(dict.fromkeys(answers, 'Texto revisado pelo modelo'))}}]}
+
+    monkeypatch.setattr(ai_pilot, '_post_json', model)
+    with TestClient(app) as client:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Ambiente de backup e competência')
+        with db.connect() as conn:
+            oid = conn.execute('SELECT id FROM organizations WHERE name=?', ('Ambiente de backup e competência',)).fetchone()[0]
+            selected = dict(conn.execute("SELECT item_code,id FROM assessments WHERE org_id=? AND item_code IN ('7.2','A.8.13')",
+                                         (oid,)).fetchall())
+        for title, category in (('Plano de capacitação', 'Procedimento'), ('Registro A.8.13', 'Registro'),
+                                ('Relatório de backup semanal', 'Relatório'), ('Registro A.8.130', 'Registro'),
+                                ('Política de classificação das informações', 'Política')):
+            client.post('/inventario', data={'csrf_field': csrf, 'title': title, 'category': category},
+                        files={'arquivo': ('dados.txt', b'ARQUIVO-PRIVADO-DE-TESTE')})
+        competency = client.get(assistencia.item_url(selected['7.2'])).text
+        assert 'Plano de capacitação' in competency and 'Relatório de backup semanal' not in competency
+        backup_url = assistencia.item_url(selected['A.8.13'])
+        backup = client.get(backup_url).text
+        assert 'Registro A.8.13</a>' in backup and 'Relatório de backup semanal' in backup
+        assert 'Registro A.8.130' not in backup and 'ARQUIVO-PRIVADO-DE-TESTE' not in backup
+        assert 'Política de classificação das informações' not in backup
+        form = {name: field_value(backup, name) for name in ('form_org', 'revision', 'assessment_updated_at')}
+        form.update(csrf_field=csrf, preparacao='Uma descrição do teste de backup', provider='openai')
+        generate = client.post(backup_url, data=form)
+        assert 'Texto revisado pelo modelo' in generate.text
+        assert calls == [dict(preparacao=form['preparacao'], aprovacao='', divulgacao='', revisao='')]
+        save_url = assistencia.item_url(selected['A.8.13'], '/rascunho')
+        saved = client.post(save_url, data={**form, 'implementation': 'Prática editada pela equipe'})
+        assert 'Minuta salva no rascunho da avaliação A.8.13' in saved.text
+        names = ('document_id', 'assessment_id', 'version_id', 'document_updated_at', 'origem')
+        link = {name: field_value(saved.text, name) for name in names}
+        linked = client.post('/inventario/vinculos', data={**link, 'csrf_field': csrf})
+        assert 'Documento vinculado como evidência' in linked.text
+        assert 'Aguardando revisão' in linked.text
+        with db.connect() as conn:
+            row = conn.execute('SELECT * FROM assessments WHERE org_id=? AND id=?', (oid, selected['A.8.13'])).fetchone()
+            assert row['status'] == 'nao_iniciado' and row['applicable'] == 'a_definir'
+        create_client(client, csrf, 'Ambiente sem acesso ao item anterior')
+        assert client.get(backup_url).status_code == 404
+        assert client.get('/assistencia').status_code == 404
 
 
 def test_guided_assessment(ctx):
