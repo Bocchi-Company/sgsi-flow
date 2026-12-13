@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.14.0
+
+- Piloto de IA no requisito 5.2 com minuta de processo e orientação de coleta para política, aprovação e divulgação em um cenário fictício.
+- Demonstração integrada ao requisito e opção de gerar com OpenAI, Anthropic ou um servidor de modelo local compatível com a API da OpenAI.
+- Validação das respostas e configuração de provedores pelo ambiente Docker. A minuta do piloto é exibida para consulta, separada dos registros oficiais da empresa.
+
 ## 0.13.3
 
 - Trocas de senha e desativações revogam as sessões anteriores da conta. A migração 7 mantém as contas e exige um novo login após a atualização.

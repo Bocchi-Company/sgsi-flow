@@ -4,6 +4,8 @@
 
 Já tem acesso à aplicação? Consulte o [guia de primeiros passos](docs/PRIMEIROS_PASSOS.md) para cadastrar sua empresa, criar contas para a equipe e trabalhar o primeiro requisito.
 
+Para experimentar a elaboração de um processo e a orientação de evidências com dados fictícios, veja o [piloto de IA no requisito 5.2](#piloto-de-ia-no-requisito-52).
+
 ## Funcionalidades já implementadas
 
 - Autenticação por e-mail e senha, hash PBKDF2-SHA256 (600 mil iterações), sessões assinadas, proteção CSRF em formulários.
@@ -139,6 +141,52 @@ app/assets/toolkit.zip  ZIP original do usuário (modelos de documentos)
 app/assets/cronograma_original.xlsx Planilha de referência original
 ```
 
+## Piloto de IA no requisito 5.2
+
+Dentro da empresa, abra **Requisitos 4–10** → **5.2** → **Experimentar piloto de IA**. Colaboradores e administradores podem escolher **Demonstração pronta** para ver a minuta e a lista de evidências com um cenário fictício. A demonstração funciona assim que a aplicação inicia.
+
+A geração usa os fatos fictícios mostrados na página. A minuta e as orientações aparecem na tela para consulta. O registro de evidências e a confirmação do requisito são feitos pelo responsável nas etapas da avaliação. [Estudo de integração de IA](docs/ESTUDO_INTEGRACAO_IA.md)
+
+### Configurar provedores no Docker
+
+Preencha somente as opções que quer habilitar no `.env` da instalação. Colaboradores e administradores das empresas usam os provedores configurados nessa instalação. Use o identificador de um modelo disponível na sua conta ou no servidor local. As chaves ficam no `.env` privado do servidor.
+
+| Provedor | Variáveis | Capacidade usada |
+| --- | --- | --- |
+| OpenAI | `OPENAI_API_KEY`, `SGSI_IA_OPENAI_MODELO` | Chat Completions com saída por esquema JSON. |
+| Anthropic | `ANTHROPIC_API_KEY`, `SGSI_IA_ANTHROPIC_MODELO` | Messages API com chamada de ferramenta forçada para devolver os campos da minuta. |
+| Modelo local | `SGSI_IA_LOCAL_URL`, `SGSI_IA_LOCAL_MODELO`, `SGSI_IA_LOCAL_API_KEY` quando exigida | API compatível com `/v1/chat/completions` e modo JSON. A URL termina em `/v1`. |
+
+Exemplo de configuração. Substitua os valores das chaves e modelos pelas opções da sua instalação.
+
+```dotenv
+# OpenAI
+OPENAI_API_KEY=
+SGSI_IA_OPENAI_MODELO=gpt-4.1-mini
+
+# Anthropic
+ANTHROPIC_API_KEY=
+SGSI_IA_ANTHROPIC_MODELO=claude-sonnet-4-6
+
+# Modelo já disponível no Ollama, LM Studio ou servidor compatível
+SGSI_IA_LOCAL_URL=http://ollama:11434/v1
+SGSI_IA_LOCAL_MODELO=qwen2.5:7b
+SGSI_IA_LOCAL_API_KEY=
+```
+
+Para o modelo local, use um endereço alcançável **de dentro do contêiner web**. O exemplo `ollama` é o nome do serviço em uma rede Docker compartilhada. Se o serviço estiver no host Linux, pode mapear o endereço com um arquivo `compose.ia-local.yml`.
+
+```yaml
+services:
+  web:
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+```
+
+Nesse caso, use `SGSI_IA_LOCAL_URL=http://host.docker.internal:11434/v1` e permita que o serviço local receba conexões pela rede Docker. Mantenha o acesso ao servidor de modelos na rede privada. A forma padrão de aplicar as novas configurações é `docker compose up --build -d --wait`. Quando usar o arquivo adicional, inclua-o nos comandos da instalação com `docker compose -f docker-compose.yml -f compose.ia-local.yml up --build -d --wait`.
+
+Ao gerar com OpenAI ou Anthropic, aplicam-se os limites e custos da conta configurada. A interface mostra erros de autenticação, configuração ou resposta do modelo, e permite voltar para a demonstração. [OpenAI](https://developers.openai.com/api/docs/guides/structured-outputs) · [Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) · [Ollama](https://docs.ollama.com/api/openai-compatibility)
+
 ## Atualizar o banco do piloto
 
 Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. A migração 3 inicia o histórico com a cópia armazenada de cada documento. A migração 4 adiciona os registros de auditoria e direção. A migração 5 adiciona os pareceres de evidências. A migração 6 adiciona as avaliações residuais e decisões de risco, preservando os riscos existentes. A migração 7 vincula as sessões à conta e exige um novo login na primeira atualização para a versão 0.13.3. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`.
@@ -229,4 +277,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.13.3** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.14.0** · [Changelog e prioridades](CHANGELOG.md)

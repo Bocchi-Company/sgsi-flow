@@ -257,6 +257,58 @@ def test_settings_require_the_organization_shown_in_the_form(ctx):
         assert client.get('/configuracoes/logo').content == logo[1]
 
 
+def test_ai_pilot_is_scoped_and_leaves_the_assessment_untouched(ctx, monkeypatch):
+    from app import ai_pilot
+    from app.main import app
+
+    _, db, _ = ctx
+    password = 'senha-perfil-ia-piloto'
+    monkeypatch.setenv('SGSI_IA_LOCAL_URL', 'http://ollama:11434/v1')
+    monkeypatch.setenv('SGSI_IA_LOCAL_MODELO', 'modelo-de-teste')
+    used = []
+
+    def local_response(provider, headers, payload):
+        assert provider.name == 'local'
+        used.append(payload)
+        assert payload['messages'][-1]['content'] == '\n'.join(ai_pilot.SCENARIO)
+        return {'choices': [{'message': {'content': ai_pilot.DEMO_DRAFT.model_dump_json()}}]}
+
+    monkeypatch.setattr(ai_pilot, '_post_json', local_response)
+    with TestClient(app) as platform, TestClient(app) as collaborator, TestClient(app) as viewer:
+        assert platform.get(ai_pilot.PATH, follow_redirects=False).headers['location'] == '/login'
+        login(platform)
+        csrf = token(platform.get('/clientes').text)
+        create_client(platform, csrf, 'Empresa teste privada da IA')
+        with db.connect() as conn:
+            item = conn.execute("SELECT * FROM assessments WHERE item_code='5.2' AND org_id=("
+                                "SELECT id FROM organizations WHERE name=?)", ('Empresa teste privada da IA',)).fetchone()
+            item_id, org_id = item['id'], item['org_id']
+        assert 'Experimentar piloto de IA' in platform.get(f'/item/{item_id}').text
+        for role in ('editor', 'viewer'):
+            platform.post('/usuarios', data={'csrf_field': csrf, 'name': f'Piloto {role}', 'role': role,
+                                             'email': f'piloto-{role}@test.local', 'password': password})
+        login(viewer, 'piloto-viewer@test.local', password)
+        assert 'Experimentar piloto de IA' not in viewer.get(f'/item/{item_id}').text
+        assert viewer.get(ai_pilot.PATH).status_code == 403
+        login(collaborator, 'piloto-editor@test.local', password)
+        page = collaborator.get(ai_pilot.PATH)
+        assert 'Cenário fictício' in page.text and 'Modelo local' in page.text
+        data = {'csrf_field': token(page.text), 'form_org': org_id}
+        assert collaborator.post(ai_pilot.PATH, data={**data, 'provider': 'local', 'csrf_field': 'inválido'}).status_code == 403
+        assert 'O ambiente ativo mudou' in collaborator.post(ai_pilot.PATH, data={**data, 'form_org': org_id + 1,
+                                                                                'provider': 'local'}).text
+        assert 'Escolha um dos provedores' in collaborator.post(ai_pilot.PATH, data={**data, 'provider': 'outro'}).text
+        demo = collaborator.post(ai_pilot.PATH, data={**data, 'provider': 'demo'})
+        assert 'Minuta do processo' in demo.text and 'Evidências a reunir' in demo.text and not used
+        result = collaborator.post(ai_pilot.PATH, data={**data, 'provider': 'local'})
+        assert 'Minuta do processo' in result.text and 'Registro da divulgação' in result.text and len(used) == 1
+        assert 'Empresa teste privada da IA' not in str(used)
+        with db.connect() as conn:
+            assert conn.execute('SELECT * FROM assessments WHERE id=?', (item_id,)).fetchone() == item
+            assert conn.execute('SELECT COUNT(*) FROM assessment_drafts WHERE org_id=?', (org_id,)).fetchone()[0] == 0
+            assert conn.execute('SELECT COUNT(*) FROM inventory_documents WHERE org_id=?', (org_id,)).fetchone()[0] == 0
+
+
 def test_guided_assessment(ctx):
     _, db, _ = ctx
     from app.main import app

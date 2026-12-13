@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Piloto de IA · 5.2{% endblock %}
+{% block content %}
+<div class="breadcrumb"><a href="/item/{{ item_id }}?etapa=resposta">Voltar ao requisito 5.2</a></div>
+<header class="page-heading">
+  <div>
+    <h1>Piloto de IA para a política de segurança</h1>
+    <p>Monte uma minuta de demonstração e veja quais registros reunir para o requisito 5.2.</p>
+  </div>
+</header>
+
+<div class="start-panels">
+  <section class="panel start-panel" aria-labelledby="pilot-scenario">
+    <h2 id="pilot-scenario">Cenário fictício</h2>
+    <p>O provedor recebe apenas o cenário abaixo e as instruções para gerar a minuta.</p>
+    <ul class="start-doc-list">
+      {% for fact in scenario %}<li>{{ fact }}</li>{% endfor %}
+    </ul>
+  </section>
+
+  <section class="panel start-panel" aria-labelledby="pilot-provider-heading">
+    <h2 id="pilot-provider-heading">Gerar minuta do piloto</h2>
+    {% if error %}<div class="alert alert-error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" action="{{ url_for('ai_pilot_generate').path }}" class="form-stack assessment-form">
+      <input type="hidden" name="csrf_field" value="{{ csrf }}">
+      <input type="hidden" name="form_org" value="{{ org.id }}">
+      <div>
+        <label for="pilot-provider">Provedor</label>
+        <select id="pilot-provider" name="provider">
+          {% for name, label in provider_options %}
+          <option value="{{ name }}"{% if name == selected %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% if provider_options|length == 1 %}
+      <p class="field-help">A demonstração usa um exemplo pronto. Configure um provedor no servidor para gerar com um modelo.</p>
+      {% else %}
+      <p class="field-help">A demonstração usa um exemplo pronto. Escolha um dos provedores configurados para gerar com um modelo.</p>
+      {% endif %}
+      <div class="form-actions"><button class="btn btn-primary" type="submit">Gerar minuta de demonstração</button></div>
+    </form>
+  </section>
+
+  {% if draft %}
+  <section class="panel start-panel" aria-labelledby="pilot-draft-heading">
+    <h2 id="pilot-draft-heading">Minuta do processo</h2>
+    <p>Material de demonstração. Use as etapas como referência ao descrever a prática real da sua empresa.</p>
+    <dl class="assessment-review">
+      {% for key, label in sections %}
+      <div><dt>{{ label }}</dt><dd>{{ draft[key] }}</dd></div>
+      {% endfor %}
+    </dl>
+    <div class="assessment-prep">
+      <h3>Pergunta para completar o processo</h3>
+      <p>{{ draft.pergunta_pendente }}</p>
+    </div>
+  </section>
+  <section class="panel start-panel" aria-labelledby="pilot-evidence-heading">
+    <h2 id="pilot-evidence-heading">Evidências a reunir</h2>
+    <dl class="assessment-review">
+      {% for key, label, state in evidence %}
+      <div class="review-wide"><dt>{{ label }}</dt><dd><strong>{{ state }}</strong><br>{{ draft[key] }}</dd></div>
+      {% endfor %}
+    </dl>
+    <a class="btn btn-outline" href="/item/{{ item_id }}?etapa=evidencias">Abrir evidências do requisito</a>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

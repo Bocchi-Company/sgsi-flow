@@ -12,7 +12,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.background import BackgroundTask
-from . import db, dossie, governanca, inicio, inventario, pendencias, revisao_evidencias, riscos, security, verificacao
+from . import ai_pilot, db, dossie, governanca, inicio, inventario, pendencias, revisao_evidencias, riscos, security, verificacao
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -23,7 +23,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.13.3'
+VERSION = '0.14.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 ADD_USER_URL = '/usuarios?novo=1'
 
@@ -42,7 +42,7 @@ if not os.getenv('SESSION_SECRET'):
 app.add_middleware(SessionMiddleware,secret_key=secret,session_cookie='sgsi_session',max_age=28800,
     https_only=os.getenv('COOKIE_SECURE','false').lower()=='true',same_site='lax')
 app.add_middleware(security.RequestBodyLimitMiddleware, max_bytes=FILE_MAX+1024*1024,
-                   path_limits={'/configuracoes/logo': LOGO_MAX+1024*1024})
+                   path_limits={'/configuracoes/logo': LOGO_MAX+1024*1024, ai_pilot.PATH: 8*1024})
 app.mount('/static',StaticFiles(directory=ROOT/'app'/'static'),name='static')
 views=Jinja2Templates(directory=str(ROOT/'app'/'templates'))
 views.env.filters['status_name']=lambda x:STATUSES.get(x,x)
@@ -52,7 +52,7 @@ views.env.filters['datetime_br'] = lambda value: datetime.fromisoformat(value).a
 
 @app.middleware('http')
 async def security_headers(request,call_next):
-    if request.method in security.WRITE_METHODS:
+    if request.method in security.WRITE_METHODS and request.scope['path'] != ai_pilot.PATH:
         # Snapshot reads must see a consistent set of database rows and upload files.
         with db.storage_lock_path().open('rb') as lock:
             while True:
@@ -484,6 +484,50 @@ def item_detail(req:Request,item_id:int,etapa:str=''):
                 inventory_history=inventory_history, inventory_review_key=inventario.evidence_revision(linked),
                 evidence_reviews=evidence_reviews, latest_reviews=latest_reviews,
                 evidence_decisions=revisao_evidencias.DECISIONS, awaiting_review=revisao_evidencias.AWAITING)
+
+
+def ai_pilot_context(req):
+    user = must_login(req)
+    must_write(user)
+    org_id = must_org(req, user)
+    with db.connect() as c:
+        item = c.execute("SELECT id FROM assessments WHERE org_id=? AND item_kind='requisito' AND item_code=?",
+                         (org_id, ai_pilot.REQUIREMENT)).fetchone()
+    if not item:
+        raise HTTPException(404)
+    return user, org_id, item['id']
+
+
+def render_ai_pilot(req, user, item_id, providers, *, selected='demo', draft=None, error=''):
+    values = draft.model_dump() if draft else None
+    return page(req, 'ai_pilot.html', user, nav='requisitos', item_id=item_id, scenario=ai_pilot.SCENARIO,
+                provider_options=[(option.name, option.label) for option in providers.values()],
+                selected=selected, draft=values, sections=ai_pilot.SECTIONS, evidence=ai_pilot.EVIDENCE, error=error)
+
+
+@app.get(ai_pilot.PATH)
+def ai_pilot_page(req: Request):
+    user, _, item_id = ai_pilot_context(req)
+    return render_ai_pilot(req, user, item_id, ai_pilot.providers())
+
+
+@app.post(ai_pilot.PATH)
+def ai_pilot_generate(req: Request, provider: str = Form(..., max_length=16), form_org: int = Form(...),
+                      csrf_field: str = Form(...)):
+    user, org_id, item_id = ai_pilot_context(req)
+    csrf(req, csrf_field)
+    if not form_matches_organization(req, org_id, form_org):
+        return redirect(ai_pilot.PATH)
+    providers = ai_pilot.providers()
+    selected = providers.get(provider)
+    if selected is None:
+        return render_ai_pilot(req, user, item_id, providers, error='Escolha um dos provedores disponíveis.')
+    # A requisição usa um cenário fixo. Nenhum contexto do cliente é entregue ao adaptador.
+    try:
+        draft = ai_pilot.generate(selected)
+    except ai_pilot.PilotError as error:
+        return render_ai_pilot(req, user, item_id, providers, selected=provider, error=str(error))
+    return render_ai_pilot(req, user, item_id, providers, selected=provider, draft=draft)
 
 def assessment_form(status: str = Form(...), applicable: str = Form('a_definir'),
                     applicability_reason: str = Form(''), implementation: str = Form(''),
