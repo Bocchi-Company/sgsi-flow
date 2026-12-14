@@ -181,6 +181,9 @@
       <p class="assessment-notice">Para concluir esta avaliação, vincule um documento do inventário ou anexe outra evidência.</p>
       {% endif %}
       {% endif %}
+      {% if can_edit or evidence_count %}
+      <div class="form-actions"><a class="btn btn-outline" href="{{ evidence_analysis_url }}">{{ 'Analisar evidências' if can_edit else 'Consultar análise das evidências' }}</a></div>
+      {% endif %}
       {% if evidence_count %}
       <p class="field-help">Os pareceres são registrados para cada arquivo neste requisito ou controle. Ao substituir um arquivo, a nova cópia fica aguardando revisão.</p>
       {% endif %}

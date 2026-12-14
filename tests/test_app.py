@@ -490,6 +490,109 @@ def test_assistance_links_inventory_metadata_and_saves_for_other_items(ctx, monk
         assert client.get('/assistencia').status_code == 404
 
 
+def test_evidence_report_validates_citation_text_and_gaps(ctx):
+    from app import ai_pilot, evidence_analysis
+
+    preview = [{'ref': 'T1', 'text': 'Decisão registrada na ata de teste.', 'location': 'Página 1', 'source': 'anexo:1'}]
+    citation = {'ref': 'T1', 'trecho': 'Decisão registrada'}
+    located = dict(titulo='Registro da decisão', estado='localizado', explicacao='Texto no recorte.',
+                   acao='', citacoes=[citation])
+    report = evidence_analysis.Report.model_validate({'pontos': [located]})
+    assert evidence_analysis.validate_report(report, preview)[0]['citacoes'][0]['location'] == 'Página 1'
+    incorrect = {**located, 'citacoes': [{**citation, 'trecho': 'Texto de exemplo ausente do recorte.'}]}
+    with pytest.raises(ai_pilot.PilotError, match='citação'):
+        evidence_analysis.validate_report(evidence_analysis.Report.model_validate({'pontos': [incorrect]}), preview)
+    gap = {**located, 'estado': 'nao_localizado', 'citacoes': []}
+    with pytest.raises(ai_pilot.PilotError, match='incompleto'):
+        evidence_analysis.validate_report(evidence_analysis.Report.model_validate({'pontos': [gap]}), preview)
+
+
+def test_evidence_analysis_previews_then_records_gaps_and_expires_by_version(ctx, monkeypatch):
+    import json
+
+    from app import ai_pilot, evidence_analysis
+    from app.main import app
+    from test_evidence_analysis import sample_pdf
+
+    _, db, _ = ctx
+    monkeypatch.setenv('OPENAI_API_KEY', 'chave-ficticia-evidencias')
+    monkeypatch.setenv('SGSI_IA_OPENAI_MODELO', 'modelo-teste-evidencias')
+    sent = []
+
+    def provider_response(provider, headers, payload):
+        assert provider.name == 'openai'
+        context = json.loads(payload['messages'][1]['content'])
+        sent.append(context)
+        assert context['item'] == '5.2'
+        assert 'Empresa privada de evidências' not in str(context)
+        assert 'Título confidencial' not in str(context)
+        excerpts = {entry['ref']: entry['texto'] for entry in context['recortes']}
+        assert len(excerpts) >= 2
+        pdf_ref = next(ref for ref, text in excerpts.items() if 'Decisao registrada' in text)
+        assert any('Texto de política' in text for text in excerpts.values())
+        result = {'pontos': [
+            dict(titulo='Aprovação', estado='localizado', explicacao='A decisão aparece entre os trechos.',
+                 acao='', citacoes=[dict(ref=pdf_ref, trecho='Decisao registrada')]),
+            dict(titulo='Divulgação', estado='nao_localizado', explicacao='O comunicado ainda precisa ser localizado.',
+                 acao='Reúna o registro de publicação da política vigente.', citacoes=[]),
+        ]}
+        return {'choices': [{'message': {'content': json.dumps(result)}}]}
+
+    monkeypatch.setattr(ai_pilot, '_post_json', provider_response)
+    with TestClient(app) as client, TestClient(app) as viewer:
+        login(client)
+        csrf = token(client.get('/clientes').text)
+        create_client(client, csrf, 'Empresa privada de evidências')
+        with db.connect() as conn:
+            item = conn.execute("""SELECT a.* FROM assessments a JOIN organizations o ON o.id=a.org_id
+                                   WHERE o.name=? AND a.item_code='5.2'""", ('Empresa privada de evidências',)).fetchone()
+        item_id, oid = item['id'], item['org_id']
+        route = evidence_analysis.item_url(item_id)
+        preview_route = evidence_analysis.item_url(item_id, evidence_analysis.PREVIEW_PATH)
+        client.post(f'/item/{item_id}/evidencias', data={'csrf_field': csrf},
+                    files={'arquivo': ('ata.pdf', sample_pdf('Decisao registrada na ata de teste.'))})
+        doc = Document()
+        doc.add_paragraph('Texto de política preparado pela equipe.')
+        out = io.BytesIO()
+        doc.save(out)
+        metadata = {'csrf_field': csrf, 'title': 'Título confidencial', 'category': 'Política', 'version': '1.0'}
+        client.post('/inventario', data={**metadata, 'assessment_id': item_id},
+                    files={'arquivo': ('politica.docx', out.getvalue())})
+        screen = client.get(route)
+        keys = re.findall(r'name="sources" value="([^"]+)"', screen.text)
+        form = {'csrf_field': csrf, 'form_org': oid, 'provider': 'openai', 'sources': keys}
+        assert len(keys) == 2
+        assert client.post(preview_route, data={**form, 'csrf_field': 'inválido'}).status_code == 403
+        preview = client.post(preview_route, data=form)
+        assert 'Prévia do envio' in preview.text and 'Página 1' in preview.text
+        assert 'Texto de política preparado pela equipe.' in preview.text and not sent
+        confirmation = field_value(preview.text, 'confirmation')
+        submit = {'csrf_field': csrf, 'form_org': oid, 'confirmation': confirmation}
+        assert 'A prévia expirou ou é inválida' in client.post(route, data={**submit, 'confirmation': 'inválida'}).text
+        assert not sent
+        analyzed = client.post(route, data=submit)
+        assert 'Análise registrada' in analyzed.text and 'Reúna o registro de publicação' in analyzed.text and len(sent) == 1
+        assert 'Reúna o registro de publicação' in client.get('/verificacao?q=5.2').text
+        assert 'Os arquivos anexados ou vinculados mudaram' not in client.get('/verificacao?q=5.2').text
+        client.post('/usuarios', data={'csrf_field': csrf, 'name': 'Leitor evidências IA', 'role': 'viewer',
+                                       'email': 'leitor-evidencias-ia@test.local', 'password': 'senha-evidencias-leitura'})
+        login(viewer, 'leitor-evidencias-ia@test.local', 'senha-evidencias-leitura')
+        view = viewer.get(route)
+        assert 'Reúna o registro de publicação' in view.text and 'Preparar prévia dos trechos' not in view.text
+        assert viewer.post(preview_route, data=form).status_code == 403
+        with db.connect() as conn:
+            document = conn.execute('SELECT id,updated_at FROM inventory_documents WHERE org_id=?', (oid,)).fetchone()
+            assert conn.execute('SELECT COUNT(*) FROM assessment_evidence_reviews WHERE org_id=?', (oid,)).fetchone()[0] == 0
+        client.post(f"/inventario/{document['id']}", data={**metadata, 'version': '2.0', 'updated_at': document['updated_at']})
+        assert 'As evidências do item mudaram' in client.get(route).text
+        checklist = client.get('/verificacao?q=5.2').text
+        assert 'Atualizar análise de evidências' in checklist and 'Reúna o registro de publicação' not in checklist
+        assert 'As evidências, a análise ou o provedor mudaram' in client.post(route, data=submit).text
+        assert len(sent) == 1
+        create_client(client, csrf, 'Empresa sem acesso às evidências analisadas')
+        assert client.get(route).status_code == 404
+
+
 def test_guided_assessment(ctx):
     _, db, _ = ctx
     from app.main import app
@@ -606,7 +709,7 @@ def test_draft_migration_preserves_legacy_assessments(ctx, monkeypatch, tmp_path
     db.init_db()
     db.init_db()
     with db.connect() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 7
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 8
         assert conn.execute("SELECT implementation FROM assessments WHERE org_id=? AND item_code='4.1'", (oid,)).fetchone()[0] == 'Registro pré-existente'
         assert conn.execute('SELECT COUNT(*) FROM assessments WHERE org_id=?', (oid,)).fetchone()[0] == 116
         assert conn.execute('SELECT COUNT(*) FROM assessment_drafts').fetchone()[0] == 0
@@ -1012,7 +1115,7 @@ def test_inventory_migration_imports_existing_copy_without_adding_confirmations(
     db.init_db()
     db.init_db()
     with db.connect() as conn:
-        assert conn.execute('PRAGMA user_version').fetchone()[0] == 7
+        assert conn.execute('PRAGMA user_version').fetchone()[0] == 8
         revision = conn.execute('SELECT * FROM inventory_versions WHERE org_id=? AND document_id=?', (oid, did)).fetchone()
         assert revision['revision'] == 1 and revision['version'] == '2.0'
         assert revision['created_by'] is None and revision['storage_name'] == 'legado.txt'

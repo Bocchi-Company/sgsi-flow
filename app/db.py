@@ -389,6 +389,19 @@ MIGRATIONS = {
     7: '''
         ALTER TABLE users ADD COLUMN session_version INTEGER NOT NULL DEFAULT 0;
     ''',
+    8: '''
+        CREATE TABLE IF NOT EXISTS assessment_evidence_analyses (
+            org_id INTEGER NOT NULL,
+            assessment_id INTEGER NOT NULL,
+            evidence_signature TEXT NOT NULL,
+            report TEXT NOT NULL,
+            provider TEXT NOT NULL,
+            created_by INTEGER NOT NULL REFERENCES users(id),
+            created_at TEXT NOT NULL,
+            PRIMARY KEY (org_id,assessment_id),
+            FOREIGN KEY (org_id,assessment_id) REFERENCES assessments(org_id,id) ON DELETE CASCADE
+        );
+    ''',
 }
 
 

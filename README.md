@@ -199,9 +199,17 @@ Nesse caso, use `SGSI_IA_LOCAL_URL=http://host.docker.internal:11434/v1` e permi
 
 Ao gerar com OpenAI ou Anthropic, aplicam-se os limites e custos da conta configurada. A interface mostra erros de autenticação, configuração ou resposta do modelo, e permite voltar para a demonstração. [OpenAI](https://developers.openai.com/api/docs/guides/structured-outputs) · [Anthropic](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools) · [Ollama](https://docs.ollama.com/api/openai-compatibility)
 
+### Analisar o conteúdo das evidências
+
+1. Abra um requisito ou controle e vá a **Anexar evidências → Analisar evidências**. Escolha o provedor e selecione até três PDFs com texto ou DOCX, entre anexos diretos e cópias vinculadas do inventário.
+2. Clique em **Preparar prévia dos trechos**. O SGSI Flow extrai o texto localmente e mostra os recortes e a origem. Depois da conferência, clique em **Enviar estes trechos e analisar** para enviar somente o texto exibido, junto com a orientação do catálogo. Use um modelo na rede privada da empresa quando o documento exigir processamento interno.
+3. Confira o resultado. Os achados citam a página ou a seção e o parágrafo. As sugestões de complemento trazem uma próxima ação na tela e na **Lista de verificação** do requisito. Cada análise registra o último conjunto selecionado por item. Se um arquivo anexado ou vinculado mudar, a lista pede nova análise. Os pareceres continuam a ser registrados por administradores em **Anexar evidências**.
+
+A prévia mostra até três recortes por arquivo, a partir das primeiras 25 páginas do PDF ou dos primeiros 250 parágrafos do DOCX. PDFs escaneados, prints e arquivos sem texto extraído são encaminhados para conferência manual. A análise descreve o que foi encontrado nos recortes, e a equipe avalia a suficiência dos registros. O banco guarda os achados e suas citações sob as permissões da empresa.
+
 ## Atualizar o banco do piloto
 
-Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. A migração 3 inicia o histórico com a cópia armazenada de cada documento. A migração 4 adiciona os registros de auditoria e direção. A migração 5 adiciona os pareceres de evidências. A migração 6 adiciona as avaliações residuais e decisões de risco, preservando os riscos existentes. A migração 7 vincula as sessões à conta e exige um novo login na primeira atualização para a versão 0.13.3. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`.
+Faça uma cópia do banco SQLite e do diretório privado de arquivos antes da atualização. A migração 3 inicia o histórico com a cópia armazenada de cada documento. A migração 4 adiciona os registros de auditoria e direção. A migração 5 adiciona os pareceres de evidências. A migração 6 adiciona as avaliações residuais e decisões de risco, preservando os riscos existentes. A migração 7 vincula as sessões à conta e exige um novo login na primeira atualização para a versão 0.13.3. A migração 8 cria a tabela de análises de evidências. O esquema é versionado por `PRAGMA user_version`. Use a mesma configuração de banco, armazenamento e sessão da instalação anterior. No Docker, mantenha o projeto Compose e o volume `sgsi_data`.
 
 ## Backup e restauração no Docker
 
@@ -289,4 +297,4 @@ Para verificar manualmente, abra um controle como editor, salve uma resposta, vo
 - ISO/IEC 27001:2022 e ISO/IEC 27001:2022/Amd 1:2024: https://www.iso.org/standard/88435.html
 - A versão 2022 do Anexo A agrupa 93 controles em quatro categorias. **A base textual e os exemplos de evidência do sistema vêm da planilha anexada**, e não constituem uma reprodução autorizada da íntegra das normas ISO.
 
-Versão **0.16.0** · [Changelog e prioridades](CHANGELOG.md)
+Versão **0.17.0** · [Changelog e prioridades](CHANGELOG.md)

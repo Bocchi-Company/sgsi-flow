@@ -10,9 +10,10 @@ from fastapi import FastAPI,Request,Form,UploadFile,File,Depends,HTTPException
 from fastapi.responses import RedirectResponse,FileResponse,HTMLResponse,StreamingResponse,JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from itsdangerous import BadData, URLSafeTimedSerializer
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.background import BackgroundTask
-from . import ai_pilot, assistencia, db, dossie, governanca, inicio, inventario, pendencias, revisao_evidencias, riscos, security, verificacao
+from . import ai_pilot, assistencia, db, dossie, evidence_analysis, governanca, inicio, inventario, pendencias, revisao_evidencias, riscos, security, verificacao
 from .documentos import generate,generate_soa,document_fields,approve_file
 from .orientacao import applicability_task, build_journey, item_task, requirement_help, suggested_models
 
@@ -23,7 +24,7 @@ GROUPS=['Organizacionais','Pessoas','Físicos','Tecnológicos']
 ALLOWED_EXT={'.pdf','image/png','.png','.jpg','.jpeg','.docx','.xlsx','.csv','.txt'}
 FILE_MAX=12*1024*1024
 LOGO_MAX=2*1024*1024
-VERSION = '0.16.0'
+VERSION = '0.17.0'
 ITEM_STEPS = {'resposta': 'Responder', 'evidencias': 'Anexar evidências', 'revisao': 'Revisar'}
 ADD_USER_URL = '/usuarios?novo=1'
 ASSESSMENT_FIELDS = ('status', 'applicable', 'applicability_reason', 'implementation', 'owner', 'due_date', 'notes')
@@ -38,6 +39,7 @@ async def lifespan(app:FastAPI):
 
 app=FastAPI(title='SGSI Flow • ISO 27001',version=VERSION,docs_url=None,redoc_url=None,lifespan=lifespan)
 secret=os.getenv('SESSION_SECRET') or secrets.token_urlsafe(48)
+evidence_preview = URLSafeTimedSerializer(secret, salt='sgsi-previa-evidencias-v1')
 if not os.getenv('SESSION_SECRET'):
     print('[SEGURANÇA] SESSION_SECRET ausente: segredo temporário; configure para uso persistente.')
 app.add_middleware(SessionMiddleware,secret_key=secret,session_cookie='sgsi_session',max_age=28800,
@@ -45,7 +47,8 @@ app.add_middleware(SessionMiddleware,secret_key=secret,session_cookie='sgsi_sess
 app.add_middleware(security.RequestBodyLimitMiddleware, max_bytes=FILE_MAX+1024*1024,
                    path_limits={'/configuracoes/logo': LOGO_MAX+1024*1024, ai_pilot.PATH: 8*1024,
                                 assistencia.PATH: 200*1024, assistencia.PATH+'/rascunho': 200*1024,
-                                assistencia.LEGACY_PATH: 200*1024, assistencia.LEGACY_PATH+'/rascunho': 200*1024})
+                                assistencia.LEGACY_PATH: 200*1024, assistencia.LEGACY_PATH+'/rascunho': 200*1024,
+                                evidence_analysis.PATH: 8*1024, evidence_analysis.PREVIEW_PATH: 8*1024})
 app.mount('/static',StaticFiles(directory=ROOT/'app'/'static'),name='static')
 views=Jinja2Templates(directory=str(ROOT/'app'/'templates'))
 views.env.filters['status_name']=lambda x:STATUSES.get(x,x)
@@ -55,7 +58,8 @@ views.env.filters['datetime_br'] = lambda value: datetime.fromisoformat(value).a
 
 @app.middleware('http')
 async def security_headers(request,call_next):
-    if request.method in security.WRITE_METHODS and request.scope['path'] not in (ai_pilot.PATH, assistencia.PATH, assistencia.LEGACY_PATH):
+    unlocked = (ai_pilot.PATH, assistencia.PATH, assistencia.LEGACY_PATH, evidence_analysis.PREVIEW_PATH, evidence_analysis.PATH)
+    if request.method in security.WRITE_METHODS and request.scope['path'] not in unlocked:
         # Snapshot reads must see a consistent set of database rows and upload files.
         with db.storage_lock_path().open('rb') as lock:
             while True:
@@ -483,6 +487,7 @@ def item_detail(req:Request,item_id:int,etapa:str=''):
                 item=item, answers=answers, draft=draft, outdated=outdated, step=etapa, steps=ITEM_STEPS,
                 can_edit=can_edit, evidences=evidence, evidence_recs=recs, issues=issues, gap=gap,
                 assistance_url=assistencia.item_url(item_id),
+                evidence_analysis_url=evidence_analysis.item_url(item_id),
                 practical_help=requirement_help(item), guide_models=suggested_models(item),
                 inventory_documents=linked, available_inventory=available, evidence_count=evidence_count,
                 inventory_history=inventory_history, inventory_review_key=inventario.evidence_revision(linked),
@@ -790,6 +795,123 @@ def confirm_item(req: Request, item_id: int, revision: str = Form(...), csrf_fie
         c.execute('DELETE FROM assessment_drafts WHERE org_id=? AND assessment_id=?', (oid, item_id))
     flash(req, 'Avaliação atualizada com sucesso.', 'success')
     return redirect(review_url)
+
+
+def analysis_snapshot(oid, item_id):
+    with db.connect() as c:
+        c.execute('BEGIN')
+        item = enrich(check_item(c, oid, item_id))
+        sources = evidence_analysis.sources(c, oid, item_id)
+        record = c.execute('SELECT * FROM assessment_evidence_analyses WHERE org_id=? AND assessment_id=?',
+                           (oid, item_id)).fetchone()
+    return item, sources, record
+
+
+def render_evidence_analysis(req, user, snapshot, *, selected=(), chosen='', excerpts=(),
+                             warnings=(), confirmation='', error=''):
+    item, sources, record = snapshot
+    options = assistencia.providers()
+    return page(req, 'evidence_analysis.html', user, nav='requisitos' if item['kind']=='requisito' else 'controles',
+                item=item, sources_by_key={evidence_analysis.source_key(s): s for s in sources},
+                supported={evidence_analysis.source_key(s) for s in sources
+                           if evidence_analysis.extension(s) in evidence_analysis.FORMATS},
+                can_edit=user['role'] != 'viewer',
+                providers={name: option.label for name, option in options.items()}, selected=selected,
+                chosen=chosen, excerpts=excerpts, warnings=warnings, confirmation=confirmation, error=error,
+                report=evidence_analysis.current_report(record, sources), states=evidence_analysis.STATES,
+                preview_url=evidence_analysis.item_url(item['id'], evidence_analysis.PREVIEW_PATH),
+                analysis_url=evidence_analysis.item_url(item['id']))
+
+
+def analysis_identity(user, oid, item_id, rows, record, provider):
+    return {'user': user['id'], 'org': oid, 'item': item_id, 'sources': evidence_analysis.signature(rows),
+            'previous': record['created_at'] if record else '',
+            'destination': evidence_analysis.digest((provider.name, provider.url, provider.model))}
+
+
+@app.get(evidence_analysis.PATH)
+def evidence_analysis_page(req: Request, item_id: int):
+    user = must_login(req)
+    oid = must_org(req, user)
+    return render_evidence_analysis(req, user, analysis_snapshot(oid, item_id))
+
+
+@app.post(evidence_analysis.PREVIEW_PATH)
+def evidence_analysis_preview(req: Request, item_id: int, form_org: int = Form(...),
+                              csrf_field: str = Form(...), provider: str = Form(..., max_length=16),
+                              sources: list[str] = Form(default=[])):
+    user = must_login(req);must_write(user);oid = must_org(req, user);csrf(req, csrf_field)
+    if not form_matches_organization(req, oid, form_org):
+        return redirect('/itens/requisito')
+    snapshot = analysis_snapshot(oid, item_id)
+    item, rows, record = snapshot
+    option = assistencia.providers().get(provider)
+    if not option:
+        return render_evidence_analysis(req, user, snapshot, selected=sources, error='Selecione um provedor configurado.')
+    try:
+        excerpts, warnings = evidence_analysis.prepare(item, rows, sources)
+    except ai_pilot.PilotError as error:
+        return render_evidence_analysis(req, user, snapshot, selected=sources, chosen=provider, error=str(error))
+    confirmation = ''
+    if excerpts:
+        identity = analysis_identity(user, oid, item_id, rows, record, option)
+        confirmation = evidence_preview.dumps({**identity, 'selection': sources, 'provider': provider,
+                                                'content': evidence_analysis.digest(evidence_analysis.provider_payload(item, excerpts))})
+    return render_evidence_analysis(req, user, snapshot, selected=sources, chosen=provider, excerpts=excerpts,
+                                    warnings=warnings, confirmation=confirmation,
+                                    error='' if excerpts else 'Escolha arquivos em que seja possível extrair texto para a análise.')
+
+
+@app.post(evidence_analysis.PATH)
+def evidence_analysis_run(req: Request, item_id: int, form_org: int = Form(...),
+                          csrf_field: str = Form(...), confirmation: str = Form(..., max_length=3000)):
+    user = must_login(req);must_write(user);oid = must_org(req, user);csrf(req, csrf_field)
+    if not form_matches_organization(req, oid, form_org):
+        return redirect('/itens/requisito')
+    url = evidence_analysis.item_url(item_id)
+    try:
+        approved = evidence_preview.loads(confirmation, max_age=evidence_analysis.TOKEN_AGE)
+    except BadData:
+        flash(req, 'A prévia expirou ou é inválida. Prepare outra antes de enviar.', 'error')
+        return redirect(url)
+    item, rows, record = analysis_snapshot(oid, item_id)
+    option = assistencia.providers().get(approved['provider'])
+    if not option or any(approved[key] != value for key, value in analysis_identity(user, oid, item_id, rows, record, option).items()):
+        flash(req, 'As evidências, a análise ou o provedor mudaram. Confira e prepare outra prévia.', 'error')
+        return redirect(url)
+    try:
+        excerpts, _ = evidence_analysis.prepare(item, rows, approved['selection'])
+        payload = evidence_analysis.provider_payload(item, excerpts)
+        if not excerpts or evidence_analysis.digest(payload) != approved['content']:
+            raise ai_pilot.PilotError('Os trechos disponíveis mudaram. Prepare outra prévia.')
+        with db.connect() as c:
+            current_rows = evidence_analysis.sources(c, oid, item_id)
+        if evidence_analysis.signature(current_rows) != approved['sources']:
+            raise ai_pilot.PilotError('As evidências mudaram. Confira os arquivos e prepare outra prévia.')
+        report = ai_pilot.generate_structured(option, evidence_analysis.INSTRUCTIONS, json.dumps(payload, ensure_ascii=False),
+                                              evidence_analysis.Report)
+        findings = evidence_analysis.validate_report(report, excerpts)
+    except ai_pilot.PilotError as error:
+        flash(req, str(error), 'error')
+        return redirect(url)
+
+    # A extração e a chamada externa terminam antes da seção compartilhada com o backup.
+    with db.storage_lock_path().open('rb') as lock:
+        fcntl.flock(lock, fcntl.LOCK_SH)
+        with db.connect() as c:
+            c.execute('BEGIN IMMEDIATE')
+            check_item(c, oid, item_id)
+            current_rows = evidence_analysis.sources(c, oid, item_id)
+            latest = c.execute('SELECT created_at FROM assessment_evidence_analyses WHERE org_id=? AND assessment_id=?',
+                               (oid, item_id)).fetchone()
+            if (evidence_analysis.signature(current_rows) != approved['sources']
+                    or (latest['created_at'] if latest else '') != approved['previous']):
+                flash(req, 'As evidências ou a análise mudaram. Confira os arquivos antes de analisar novamente.', 'error')
+                return redirect(url)
+            evidence_analysis.save(c, oid, item_id, user['id'], option.label, current_rows, findings,
+                                   list(dict.fromkeys(excerpt['source'] for excerpt in excerpts)))
+    flash(req, 'Análise registrada. Confira os trechos e as ações sugeridas.', 'success')
+    return redirect(url + '#resultado')
 
 
 @app.post('/item/{item_id}/evidencias')

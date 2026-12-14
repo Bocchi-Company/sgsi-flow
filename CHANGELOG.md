@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.17.0
+
+- Análise assistida de anexos PDF com texto e DOCX em requisitos e controles, com extração local e prévia dos trechos antes de enviar ao provedor escolhido.
+- Sugestões de coleta na Lista de verificação, citações verificadas e indicação de nova análise após alterações nas evidências. O parecer continua a cargo da equipe.
+- Migração 8 para armazenar a análise mais recente de cada item e as citações por cópia.
+
 ## 0.16.0
 
 - Assistente de IA disponível nos 23 requisitos e nos 93 controles do Anexo A. A minuta usa as perguntas e orientações do item e é aplicada por escolha da equipe ao rascunho existente.

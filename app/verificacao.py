@@ -3,7 +3,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
 
-from . import governanca, inventario, pendencias, revisao_evidencias
+from . import evidence_analysis, governanca, inventario, pendencias, revisao_evidencias
 from .db import CATALOG_BY_KEY
 from .orientacao import requirement_help
 
@@ -78,6 +78,31 @@ def inventory_checks(conn, oid, today, can_edit):
                                                   due_date=document['review_due'])
 
 
+def analysis_checks(conn, oid):
+    records = conn.execute('''SELECT r.* FROM assessment_evidence_analyses r
+        JOIN assessments a ON a.org_id=r.org_id AND a.id=r.assessment_id
+        WHERE r.org_id=? AND a.item_kind='requisito' ''', (oid,)).fetchall()
+    if not records:
+        return
+    by_item = defaultdict(list)
+    for source in evidence_analysis.sources(conn, oid):
+        by_item[source['assessment_id']].append(source)
+    for record in records:
+        item_id = record['assessment_id']
+        url = evidence_analysis.item_url(item_id) + '#resultado'
+        report = evidence_analysis.current_report(record, by_item[item_id])
+        if report['outdated']:
+            yield item_id, Check('Atualizar análise de evidências', 'Os arquivos anexados ou vinculados mudaram.',
+                                 url, 'Conferir análise')
+            continue
+        gaps = [point for point in report['findings'] if point['estado'] != 'localizado']
+        if not gaps:
+            yield item_id, Check('Análise assistida registrada', 'Confira os trechos e registre o parecer da equipe.',
+                                 url, 'Ver análise', pending=False)
+        for point in gaps:
+            yield item_id, Check(f"Sugestão de IA · {point['titulo']}", point['acao'], url, 'Ver análise')
+
+
 def governance_checks(conn, oid, items, can_edit):
     audits = governanca.audit_list(conn, oid)
     if audits:
@@ -150,6 +175,8 @@ def build_checklist(conn, org, role, today):
         )
     by_assessment = defaultdict(list)
     for assessment_id, check in inventory_checks(conn, oid, today, can_edit):
+        by_assessment[assessment_id].append(check)
+    for assessment_id, check in analysis_checks(conn, oid):
         by_assessment[assessment_id].append(check)
 
     requirements = []
